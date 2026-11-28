@@ -9,6 +9,7 @@
         content="width=device-width, initial-scale=1.0">
 
   <script src="cart-currency.js"></script>
+  <script src="admin-shortcut.js" defer></script>
 
   <meta name="description"
         content="@TENACIOUS — Resilient by Choice. A modern luxury streetwear and lifestyle atelier.">
@@ -637,6 +638,13 @@
 
       position:
         relative;
+
+    }
+
+    .admin-nav-link {
+
+      opacity:
+        0.65;
 
     }
 
@@ -5366,6 +5374,15 @@ object-position: center;
 
     </a>
 
+    <a href="admin-customers.html"
+       class="mobile-link"
+       data-admin-shortcut
+       hidden>
+
+      Admin Dashboard
+
+    </a>
+
   </div>
 
 </div>
@@ -5442,6 +5459,14 @@ object-position: center;
            class="nav-link">
 
           Messages
+
+        </a>
+        <a href="admin-customers.html"
+           class="nav-link admin-nav-link"
+           data-admin-shortcut
+           hidden>
+
+          Admin
 
         </a>
         <div class="currency-selector">

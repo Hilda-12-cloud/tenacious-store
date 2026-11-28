@@ -350,6 +350,7 @@
   }
 
   function denyAccess() {
+    sessionStorage.removeItem("tenaciousAdminShortcut");
     adminToken = "";
     signinInput.value = "";
     overlay.hidden = false;
@@ -376,6 +377,7 @@
   signinForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (!signinForm.reportValidity()) return;
+    sessionStorage.removeItem("tenaciousAdminShortcut");
     adminToken = signinInput.value.trim();
     signinButton.disabled = true;
     signinInput.disabled = true;
@@ -383,6 +385,7 @@
     try {
       const params = new URLSearchParams({ page: "1", limit: String(PAGE_SIZE) });
       const body = await api("/admin/customers?" + params.toString());
+      sessionStorage.setItem("tenaciousAdminShortcut", "1");
       listData(body);
       currentPage = 1;
       overlay.hidden = true;
@@ -390,6 +393,7 @@
       document.getElementById("signout").hidden = false;
       await loadCustomers();
     } catch (error) {
+      sessionStorage.removeItem("tenaciousAdminShortcut");
       adminToken = "";
       signinInput.value = "";
       setStatus(signinStatus, error.status === 401 || error.status === 403
@@ -425,6 +429,7 @@
     detailSection.hidden = true;
   });
   document.getElementById("signout").addEventListener("click", function () {
+    sessionStorage.removeItem("tenaciousAdminShortcut");
     adminToken = "";
     overlay.hidden = false;
     signinInput.value = "";

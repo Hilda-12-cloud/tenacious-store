@@ -186,6 +186,9 @@ test("native confirmation and prompt dialogs use translated text", async ({ page
   const selector = page.locator("#tenacious-language");
   await expect(selector).toBeVisible();
   await selector.selectOption("es");
+  await expect.poll(() => page.evaluate(() => window.t(
+    "Block this member? Blocking prevents further contact."
+  ))).toBe("¿Bloquear a este miembro? El bloqueo impedirá que vuelva a ponerse en contacto contigo.");
 
   const dialogs = [];
   page.on("dialog", async dialog => {

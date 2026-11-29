@@ -467,7 +467,9 @@
         meta.append(element("strong", "", displayName({
           display_name: value(post, ["display_name", "author_name", "sender_name", "name"])
         })), element("time", "", timestamp(value(post, ["created_at", "timestamp", "posted_at"]))));
-        card.append(meta, element("div", "post-content", value(post, ["body", "content", "message", "text"]) || ""));
+        const content = element("div", "post-content", value(post, ["body", "content", "message", "text"]) || "");
+        content.setAttribute("data-no-translate", "");
+        card.append(meta, content);
         const authorId = value(post, ["author_id", "customer_id", "user_id", "sender_id"]);
         const postId = value(post, ["message_id", "post_id", "id"]);
         if (authorId !== null && postId !== null) {

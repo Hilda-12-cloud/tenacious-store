@@ -1,0 +1,371 @@
+import collections
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+IGNORED_PAGES = {"admin-customers.html"}
+IGNORED_NAMES = {
+    "@TENACIOUS",
+    "@TENACIOUS.",
+    "@Tenacious",
+    "TENACIOUS",
+    "Maison",
+    "Tenacious Circle",
+    "Resilient by Choice",
+    "Resilient by Choice.",
+    "RESILIENT BY CHOICE",
+    "RESILIENT BY CHOICE.",
+    "BUILT TO ENDURE",
+    "BUILT TO",
+    "ENDURE.",
+    "Burro",
+    "Black",
+    "Burgundy",
+    "Cranberry",
+    "Charcoal Melange",
+    "GOLD, POWER & THE ART OF CONTRAST",
+    "Heather",
+    "Kelly",
+    "Khaki",
+    "Navy",
+    "Pebble Blue",
+    "Pistachio",
+    "Pink",
+    "Raspberry",
+    "Royal",
+    "Sherbet Rainbow",
+    "Spruce",
+    "Stone",
+    "Camo",
+    "Australia",
+    "Belgium",
+    "Canada",
+    "Denmark",
+    "France",
+    "Germany",
+    "Ghana",
+    "Ireland",
+    "Italy",
+    "Japan",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Portugal",
+    "South Africa",
+    "Spain",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom",
+    "United States",
+    "United Arab Emirates",
+    "USD",
+    "GHS",
+    "GBP",
+    "EUR",
+    "TOTAL",
+    "↑",
+    "∞",
+    "◈",
+    "☰",
+    "🌍",
+    "Facebook",
+    "Instagram",
+    "Pinterest",
+    "TikTok",
+    "MAISON D'ARTISANAT & ECOSYSTEM",
+    "@TENACIOUS — MAISON D'ARTISANAT & ECOSYSTEM",
+}
+VOID_ELEMENTS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+    "meta", "param", "source", "track", "wbr",
+}
+
+
+def normalize(value):
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def language_independent(value):
+    if value in IGNORED_NAMES:
+        return True
+    if re.fullmatch(r"(?:USD|GHS|GBP|EUR)(?: —)? [$€£₵]", value):
+        return True
+    if re.fullmatch(r"(?:USD|GHS|GBP|EUR) — [A-Za-z ]+", value):
+        return True
+    if re.fullmatch(r"(?:XXS|XS|S|M|L|XL|2XL|3XL|4XL)(?: — [$€£₵][\d,.]+)", value):
+        return True
+    if re.fullmatch(r"(?:XXS|XS|S|M|L|XL|\d+XL|\d+XS|\d+T)(?: — [$€£₵][\d,.]+)", value):
+        return True
+    if re.fullmatch(r"\d+T", value):
+        return True
+    if re.fullmatch(r"\d+(?: — [$€£₵][\d,.]+)", value):
+        return True
+    if re.fullmatch(r"\d+\s*/\s*[\d,.]+", value):
+        return True
+    if re.search(r"\b(?:Burro|Heather|Kelly|Royal|Navy|Raspberry|Red|Pink|Burgundy|Cranberry|Charcoal|Spruce|Pebble|Khaki|Pistachio|Burnt Orange)\b.*\b(?:Hoodie|Beanie|Dad Hat|T-Shirt|Sweatshirt|Vest)\b", value, re.I):
+        return True
+    if re.search(r"\b(?:iPhone|Snap Case|MacBook|Pixel)\b.*—\s[$€£₵][\d,.]+", value, re.I):
+        return True
+    if re.search(r"\b(?:iPhone|Snap Case)\b", value, re.I):
+        return True
+    if re.search(r"\bUPF\s*50\+", value, re.I):
+        return True
+    if re.search(r"^[^@\s]+@[^\s]+$", value):
+        return True
+    if value in {"+233...", "+233"}:
+        return True
+    if re.fullmatch(r"[$€£₵]?[\d,.]+", value):
+        return True
+    return bool(re.fullmatch(r"[\s@×✦•✓✅←→…—–\-+%$€£₵]+", value))
+
+
+def dynamic_customer_strings():
+    names = {
+        "messages.js",
+        "customer-account.js",
+        "cart-access.js",
+        "language.js",
+    }
+    customer_methods = (
+        "textContent", "setAttribute", "innerHTML", "alert(", "confirm(",
+        "prompt(", "placeholder", "emptyState(", "actionButton(",
+        "setStatus(", "showSignIn(", "element(",
+    )
+    strings = set()
+    for name in names:
+        path = ROOT / name
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not any(method in line for method in customer_methods):
+                continue
+            for match in re.findall(r"""["']([^"'\\]{3,})["']""", line):
+                value = normalize(match)
+                if (
+                    value
+                    and not language_independent(value)
+                    and not re.match(r"^(?:https?://|[a-z][a-z0-9_-]*$)", value, re.I)
+                    and not value.startswith((",", ".", "/"))
+                    and not re.search(r"[\[\]()]|,\s|\b(?:sender|timestamp|title|element|value)\b", value, re.I)
+                ):
+                    strings.add(value)
+    return strings
+
+
+class CustomerCopy(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.strings = []
+
+    def handle_starttag(self, tag, raw_attributes):
+        attributes = dict(raw_attributes)
+        classes = set((attributes.get("class") or "").split())
+        blocked = (
+            tag in {"script", "style", "noscript"}
+            or "data-no-translate" in attributes
+            or "data-admin-shortcut" in attributes
+            or bool(classes & {"message-body", "order-ref"})
+            or attributes.get("id") in {"welcome-name", "welcome-email"}
+        )
+        self.stack.append((tag, blocked))
+
+        for name in ("alt", "title", "placeholder", "aria-label", "aria-description"):
+            value = normalize(attributes.get(name) or "")
+            if value:
+                self.strings.append(value)
+        if tag == "meta" and attributes.get("name", "").lower() == "description":
+            value = normalize(attributes.get("content") or "")
+            if value:
+                self.strings.append(value)
+
+    def handle_startendtag(self, tag, attributes):
+        self.handle_starttag(tag, attributes)
+        self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        if any(blocked for _, blocked in self.stack):
+            return
+        value = normalize(data)
+        if value:
+            self.strings.append(value)
+
+
+def main():
+    source = json.loads((ROOT / "locales" / "en.json").read_text(encoding="utf-8"))
+    locale_codes = ("fr", "es", "de", "pt", "tw", "ar")
+    locales = {
+        code: json.loads(
+            (ROOT / "locales" / f"{code}.json").read_text(encoding="utf-8")
+        )
+        for code in locale_codes
+    }
+    occurrences = []
+    pages = []
+    page_coverage = []
+    all_strings = collections.defaultdict(lambda: {
+        "occurrenceCount": 0,
+        "pages": collections.Counter(),
+    })
+    for path in sorted(ROOT.rglob("*.html")):
+        relative = path.relative_to(ROOT)
+        if (
+            path.name in IGNORED_PAGES
+            or any(
+                part in {"node_modules", ".git", "playwright-report", "test-results"}
+                for part in relative.parts
+            )
+        ):
+            continue
+        parser = CustomerCopy()
+        parser.feed(path.read_text(encoding="utf-8", errors="replace"))
+        pages.append(relative.as_posix())
+        occurrences.extend((relative.as_posix(), value) for value in parser.strings)
+        customer_copy = [
+            value for value in parser.strings if not language_independent(value)
+        ]
+        for value in customer_copy:
+            all_strings[value]["occurrenceCount"] += 1
+            all_strings[value]["pages"][relative.as_posix()] += 1
+        locale_coverage = {}
+        for code in locale_codes:
+            untranslated = collections.Counter(
+                value for value in customer_copy
+                if value not in locales[code] or locales[code][value] == value
+            )
+            distinct_copy = set(customer_copy)
+            locale_coverage[code] = {
+                "translatedOccurrenceCount": len(customer_copy) - sum(untranslated.values()),
+                "translatedDistinctCount": len({
+                    value for value in distinct_copy
+                    if value in locales[code] and locales[code][value] != value
+                }),
+                "coveragePercent": round(
+                    100 * (len(distinct_copy) - len(untranslated)) /
+                    max(1, len(distinct_copy)),
+                    1,
+                ),
+                "missingDistinctCount": len(untranslated),
+            }
+        page_coverage.append({
+            "page": relative.as_posix(),
+            "occurrenceCount": len(customer_copy),
+            "distinctStringCount": len(set(customer_copy)),
+            "indexedOccurrenceCount": sum(1 for value in customer_copy if value in source),
+            "indexedDistinctCount": len(set(customer_copy) & source.keys()),
+            "localeCoverage": locale_coverage,
+        })
+
+    missing = collections.Counter(
+        value for _, value in occurrences
+        if value not in source and not language_independent(value)
+    )
+    examples = []
+    for value, count in missing.most_common(20):
+        page = next(page for page, candidate in occurrences if candidate == value)
+        examples.append({"page": page, "count": count, "text": value[:180]})
+
+    customer_occurrences = [
+        value for _, value in occurrences if not language_independent(value)
+    ]
+    customer_distinct = set(customer_occurrences)
+    language_coverage = {}
+    for code in locale_codes:
+        untranslated = {
+            value for value in customer_distinct
+            if value not in locales[code] or locales[code][value] == value
+        }
+        translated_distinct = {
+            value for value in customer_distinct
+            if value in locales[code] and locales[code][value] != value
+        }
+        language_coverage[code] = {
+            "translatedOccurrenceCount": sum(
+                1 for value in customer_occurrences
+                if value in locales[code] and locales[code][value] != value
+            ),
+            "occurrenceCount": len(customer_occurrences),
+            "translatedDistinctCount": len(translated_distinct),
+            "distinctStringCount": len(customer_distinct),
+            "untranslatedDistinctCount": len(untranslated),
+            "untranslatedOccurrenceCount": sum(
+                1 for value in customer_occurrences
+                if value not in locales[code] or locales[code][value] == value
+            ),
+            "coveragePercent": round(
+                100 * len(translated_distinct) / max(1, len(customer_distinct)),
+                1,
+            ),
+        }
+    exact_missing = [
+        {
+            "text": value,
+            "occurrenceCount": details["occurrenceCount"],
+            "missingLanguages": [
+                code for code in locale_codes
+                if code != "tw"
+                and (value not in locales[code] or locales[code][value] == value)
+            ],
+            "pages": [
+                {"page": page, "occurrenceCount": count}
+                for page, count in sorted(details["pages"].items())
+            ],
+        }
+        for value, details in sorted(
+            all_strings.items(),
+            key=lambda item: (-item[1]["occurrenceCount"], item[0]),
+        )
+        if any(
+            value not in locales[code] or locales[code][value] == value
+            for code in locale_codes
+            if code != "tw"
+        )
+    ]
+    dynamic_strings = dynamic_customer_strings()
+    dynamic_missing = [
+        {
+            "text": value,
+            "missingLanguages": [
+                code for code in locale_codes
+                if code != "tw"
+                and (value not in locales[code] or locales[code][value] == value)
+            ],
+        }
+        for value in sorted(dynamic_strings)
+        if any(
+            value not in locales[code] or locales[code][value] == value
+            for code in locale_codes
+            if code != "tw"
+        )
+    ]
+
+    print(json.dumps({
+        "pageCount": len(pages),
+        "occurrenceCount": len(occurrences),
+        "distinctStringCount": len(set(value for _, value in occurrences)),
+        "indexedOccurrenceCount": sum(1 for _, value in occurrences if value in source),
+        "indexedDistinctCount": len({
+            value for _, value in occurrences if value in source
+        }),
+        "unindexedDistinctCount": len(missing),
+        "unindexedOccurrenceCount": sum(missing.values()),
+        "pageCoverage": page_coverage,
+        "languageCoverage": language_coverage,
+        "missingStrings": exact_missing,
+        "dynamicMissingStrings": dynamic_missing,
+        "examples": examples,
+    }))
+
+
+if __name__ == "__main__":
+    main()

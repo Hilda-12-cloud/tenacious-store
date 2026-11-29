@@ -94,8 +94,16 @@
 
   window.t = translate;
   const nativeAlert = window.alert.bind(window);
+  const nativeConfirm = window.confirm.bind(window);
+  const nativePrompt = window.prompt.bind(window);
   window.alert = function (message) {
     nativeAlert(translate(String(message)));
+  };
+  window.confirm = function (message) {
+    return nativeConfirm(translate(String(message)));
+  };
+  window.prompt = function (message, defaultValue) {
+    return nativePrompt(translate(String(message)), defaultValue);
   };
   window.TenaciousLanguage = {
     getLanguage: function () { return activeLanguage; },
@@ -108,7 +116,7 @@
     if (!node.nodeValue || !node.nodeValue.trim()) return;
     const parent = node.parentElement;
     if (!parent || parent.closest(
-      "script, style, noscript, [data-no-translate], .message-body, .post-content, .order-ref, #welcome-name, #welcome-email"
+      "script, style, noscript, [data-no-translate], .message-body, .order-ref, #welcome-name, #welcome-email"
     )) return;
     const original = sourceForText.has(node)
       ? sourceForText.get(node)
@@ -124,9 +132,13 @@
 
   function translateElement(element) {
     if (element.matches(
-      "script, style, noscript, [data-no-translate], .message-body, .post-content, .order-ref, #welcome-name, #welcome-email"
+      "script, style, noscript, [data-no-translate], .message-body, .order-ref, #welcome-name, #welcome-email"
     )) return;
-    ["placeholder", "aria-label", "title"].forEach(function (attribute) {
+    const translatableAttributes = ["placeholder", "aria-label", "aria-description", "title", "alt"];
+    if (element.matches('meta[name="description"], meta[property="og:description"]')) {
+      translatableAttributes.push("content");
+    }
+    translatableAttributes.forEach(function (attribute) {
       if (!element.hasAttribute(attribute)) return;
       let saved = sourceForAttribute.get(element);
       if (!saved) {
@@ -275,9 +287,11 @@
     }
 
     try {
-      activeDictionary = language === "en" ? {} : await loadLocale(language);
+      const dictionary = language === "en" ? {} : await loadLocale(language);
       if (request !== languageRequest) return;
+      activeDictionary = dictionary;
       reverseDictionary = buildReverseDictionary(activeDictionary);
+      if (document.head) translateTree(document.head);
       if (document.body) translateTree(document.body);
       const visibleLabel = document.querySelector(".tenacious-language-label");
       if (visibleLabel) visibleLabel.textContent = translate("Language");
@@ -311,7 +325,7 @@
       childList: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["placeholder", "aria-label", "title"]
+      attributeFilter: ["placeholder", "aria-label", "aria-description", "title", "alt"]
     });
     selectLanguage(readSavedLanguage());
   }

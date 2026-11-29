@@ -1,6 +1,8 @@
 name: Language observer Playwright
 
 on:
+  push:
+    branches: [fix/language-switch-observer-loop-main]
   pull_request:
     branches: [main]
     paths:

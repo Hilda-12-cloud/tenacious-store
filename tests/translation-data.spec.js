@@ -1,0 +1,196 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+const { test, expect } = require("@playwright/test");
+
+const localeCodes = ["en", "fr", "es", "de", "pt", "tw", "ar"];
+const releaseLocaleCodes = ["fr", "es", "de", "pt", "ar"];
+const localeDirectory = path.join(__dirname, "..", "locales");
+const brandNames = new Set([
+  "Maison",
+  "Tenacious Circle",
+  "Resilient by Choice",
+  "Resilient by Choice.",
+  "RESILIENT BY CHOICE",
+  "RESILIENT BY CHOICE.",
+  "BUILT TO ENDURE",
+  "BUILT TO",
+  "ENDURE.",
+  "+233...",
+  "-$0.00",
+  "/ 2,000",
+  "0 / 2,000",
+  "10 — $72.00",
+  "Burro",
+  "Black",
+  "Burgundy",
+  "Cranberry",
+  "Charcoal Melange",
+  "GOLD, POWER & THE ART OF CONTRAST",
+  "Heather",
+  "Kelly",
+  "Khaki",
+  "Navy",
+  "Pebble Blue",
+  "Pistachio",
+  "Pink",
+  "Raspberry",
+  "Royal",
+  "Sherbet Rainbow",
+  "Spruce",
+  "Stone",
+  "Camo"
+  ,
+  "Australia",
+  "Belgium",
+  "Canada",
+  "Denmark",
+  "France",
+  "Germany",
+  "Ghana",
+  "Ireland",
+  "Italy",
+  "Japan",
+  "Netherlands",
+  "New Zealand",
+  "Nigeria",
+  "Norway",
+  "Portugal",
+  "South Africa",
+  "Spain",
+  "Sweden",
+  "Switzerland",
+  "United Kingdom",
+  "United States",
+  "United Arab Emirates",
+  "USD",
+  "GHS",
+  "GBP",
+  "EUR"
+  ,
+  "TOTAL",
+  "↑",
+  "∞",
+  "◈",
+  "☰",
+  "🌍",
+  "Facebook",
+  "Instagram",
+  "Pinterest",
+  "TikTok"
+]);
+
+function readLocale(code) {
+  const file = path.join(localeDirectory, `${code}.json`);
+  const contents = fs.readFileSync(file, "utf8");
+  const keys = Array.from(contents.matchAll(/^\s*"((?:[^"\\]|\\.)+)"\s*:/gm), match =>
+    JSON.parse(`"${match[1]}"`)
+  );
+  expect(new Set(keys).size, `${code}.json contains duplicate keys`).toBe(keys.length);
+  return JSON.parse(contents);
+}
+
+function placeholders(value) {
+  return Array.from(value.matchAll(/\{([^}]+)\}/g), match => match[1]).sort();
+}
+
+test("indexed locale catalogs have matching keys and placeholders", () => {
+  const source = readLocale("en");
+  const sourceKeys = Object.keys(source).sort();
+
+  expect(sourceKeys.length).toBeGreaterThan(0);
+  for (const key of sourceKeys) {
+    expect(source[key], `English source key ${key}`).toBe(key);
+  }
+
+  for (const code of releaseLocaleCodes) {
+    const locale = readLocale(code);
+    expect(Object.keys(locale).sort(), `${code}.json key coverage`).toEqual(sourceKeys);
+    for (const key of sourceKeys) {
+      expect(typeof locale[key], `${code}.${key} must be a string`).toBe("string");
+      expect(locale[key].trim(), `${code}.${key} must not be empty`).not.toBe("");
+      expect(placeholders(locale[key]), `${code}.${key} placeholders`).toEqual(placeholders(key));
+      if (!brandNames.has(key) &&
+          !/^-?\$[\d,.]+$/.test(key) &&
+          !/^(?:XXS|XS|S|M|L|XL|\d+XL|\d+XS|\d+T)\s—\s[$€£₵][\d,.]+$/.test(key) &&
+          !/^\d+T$/.test(key) &&
+          !/^\d+\s—\s[$€£₵][\d,.]+$/.test(key) &&
+          !/^(?:USD|GHS|GBP|EUR)\s—\s[A-Za-z ]+$/.test(key) &&
+          !/^\d+\s\/\s[\d,.]+$/.test(key) &&
+          !/\b(?:iPhone|Snap Case|MacBook|Pixel)\b.*—\s[$€£₵][\d,.]+/i.test(key) &&
+          !/\b(?:iPhone|Snap Case)\b/i.test(key) &&
+          !/\bUPF\s*50\+/i.test(key) &&
+          !/^[^@\s]+@[^\s]+$/.test(key) &&
+          !/\b(?:Burro|Heather|Kelly|Royal|Navy|Raspberry|Red|Pink|Burgundy|Cranberry|Charcoal|Spruce|Pebble|Khaki|Pistachio|Burnt Orange)\b.*\b(?:Hoodie|Beanie|Dad Hat|T-Shirt|Sweatshirt|Vest)\b/i.test(key)) {
+        expect(locale[key], `${code}.${key} must be translated`).not.toBe(key);
+      }
+    }
+  }
+});
+
+test("customer-facing static copy is indexed for translation", () => {
+  const audit = JSON.parse(execFileSync(
+    "python3",
+    [path.join(__dirname, "translation-coverage.py")],
+    { encoding: "utf8" }
+  ));
+  const examples = audit.missingStrings
+    .slice(0, 20)
+    .map(example => `${example.pages[0]?.page}: ${example.text}`)
+    .join("\n");
+
+  expect(audit.unindexedDistinctCount, [
+    `Scanned ${audit.occurrenceCount} customer-facing strings across ${audit.pageCount} pages.`,
+    `${audit.unindexedDistinctCount} distinct strings (${audit.unindexedOccurrenceCount} occurrences) are not indexed.`,
+    examples
+  ].join("\n")).toBe(0);
+});
+
+test("known customer-facing dynamic strings are indexed", () => {
+  const audit = JSON.parse(execFileSync(
+    "python3",
+    [path.join(__dirname, "translation-coverage.py")],
+    { encoding: "utf8" }
+  ));
+  const examples = (audit.dynamicMissingStrings || [])
+    .slice(0, 20)
+    .map(example => example.text)
+    .join("\n");
+  expect(audit.dynamicMissingStrings?.length || 0, [
+    "Dynamic customer-facing strings are missing locale entries:",
+    examples
+  ].join("\n")).toBe(0);
+});
+
+test("product catalogue copy translates descriptions, specifications, and image alt text", async ({ page }) => {
+  await page.goto("/all-over-print-large-tote-bag.html", { waitUntil: "domcontentloaded" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+  await selector.selectOption("es");
+
+  await expect(page.locator("h1")).toHaveText("Bolso tote grande con bolsillo e impresión integral");
+  await expect(page.locator(".description")).toContainText(
+    "Un básico espacioso para el día a día, diseñado para moverte con estilo y resiliencia."
+  );
+  await expect(page.getByAltText("Vista frontal del bolso tote").first()).toBeVisible();
+  await expect(page.getByText("• Peso máximo: 44 lbs (20 kg)")).toBeVisible();
+  await expect(page.getByLabel("Seleccionar moneda")).toBeVisible();
+});
+
+test("blanket listing translates product copy without changing its variant price", async ({ page }) => {
+  await page.goto("/blanket.html", { waitUntil: "domcontentloaded" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+  await selector.selectOption("es");
+
+  await expect(page.locator("h1")).toHaveText("Manta Sherpa premium bordada");
+  await expect(page.locator(".description")).toContainText(
+    "Abrígate con la calidez y el confort excepcionales de la manta Sherpa premium bordada."
+  );
+  await expect(page.getByAltText("Parte delantera de la manta Sherpa").first()).toBeVisible();
+  const variant = page.locator("option").filter({ hasText: "Talla única — $99.00" });
+  await expect(variant).toContainText("Talla única — $99.00");
+  await expect(variant).toHaveAttribute("value", "One Size");
+  await expect(variant).toHaveAttribute("data-price", "99");
+  await expect(page.getByText("• Forro polar 100 % poliéster por una cara")).toBeVisible();
+});

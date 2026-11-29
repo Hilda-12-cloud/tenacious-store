@@ -46,15 +46,21 @@ const test = base.extend({
 
 const languageSequence = [
   { code: "en", direction: "ltr", label: "Language" },
-  { code: "tw", direction: "ltr", label: "Kasa" },
   { code: "fr", direction: "ltr", label: "Langue" },
+  { code: "es", direction: "ltr", label: "Idioma" },
+  { code: "de", direction: "ltr", label: "Sprache" },
+  { code: "pt", direction: "ltr", label: "Idioma" },
+  { code: "tw", direction: "ltr", label: "Kasa" },
   { code: "ar", direction: "rtl", label: "اللغة" },
   { code: "en", direction: "ltr", label: "Language" }
 ];
 
 const translations = {
-  tw: { "Choose language": "Paw kasa" },
   fr: { "Choose language": "Choisir la langue" },
+  es: { "Choose language": "Elegir idioma" },
+  de: { "Choose language": "Sprache auswählen" },
+  pt: { "Choose language": "Escolher idioma" },
+  tw: { "Choose language": "Paw kasa" },
   ar: { "Choose language": "اختر اللغة" }
 };
 
@@ -127,12 +133,14 @@ test("language switching settles without observer loops or affecting cart/curren
       label: await page.locator(".tenacious-language-label").textContent(),
       ariaLabel: await selector.getAttribute("aria-label"),
       documentLanguage: await page.locator("html").getAttribute("lang"),
-      direction: await page.locator("html").getAttribute("dir")
+      direction: await page.locator("html").getAttribute("dir"),
+      bodyDirection: await page.locator("body").evaluate(element => getComputedStyle(element).direction)
     })).toEqual({
       label: language.label,
       ariaLabel: expectedAriaLabel,
       documentLanguage: language.code,
-      direction: language.direction
+      direction: language.direction,
+      bodyDirection: language.direction
     });
 
     await page.waitForTimeout(300);
@@ -154,7 +162,7 @@ test("language switching settles without observer loops or affecting cart/curren
     await verifySettled(language);
   }
 
-  for (const code of ["tw", "fr", "ar"]) {
+  for (const code of ["fr", "es", "de", "pt", "tw", "ar"]) {
     expect(
       diagnostics.localeResponses.filter(entry => entry.url.includes(`/locales/${code}.json`))
     ).toEqual([{ url: expect.stringContaining(`/locales/${code}.json`), status: 200 }]);
@@ -170,4 +178,76 @@ test("language switching settles without observer loops or affecting cart/curren
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   expect(await page.evaluate(() => localStorage.getItem("tenaciousLanguage"))).toBe("tw");
 
+});
+
+test("native confirmation and prompt dialogs use translated text", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+  await selector.selectOption("es");
+
+  const dialogs = [];
+  page.on("dialog", async dialog => {
+    dialogs.push({
+      type: dialog.type(),
+      message: dialog.message(),
+      defaultValue: dialog.defaultValue()
+    });
+    await dialog.accept(dialog.type() === "prompt" ? dialog.defaultValue() : undefined);
+  });
+
+  expect(await page.evaluate(() => window.confirm(
+    "Block this member? Blocking prevents further contact."
+  ))).toBe(true);
+  expect(await page.evaluate(() => window.prompt(
+    "Additional details (optional):",
+    "prefilled"
+  ))).toBe("prefilled");
+  expect(dialogs).toEqual([
+    {
+      type: "confirm",
+      message: "¿Bloquear a este miembro? El bloqueo impedirá que vuelva a ponerse en contacto contigo.",
+      defaultValue: ""
+    },
+    {
+      type: "prompt",
+      message: "Detalles adicionales (opcional):",
+      defaultValue: "prefilled"
+    }
+  ]);
+});
+
+test("Arabic RTL preserves form direction and brand orientation", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
+  await page.goto("/messages.html", { waitUntil: "domcontentloaded" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+  await selector.selectOption("ar");
+
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  const layout = await page.evaluate(() => ({
+    bodyDirection: getComputedStyle(document.body).direction,
+    bodyAlignment: getComputedStyle(document.body).textAlign,
+    textAreaDirection: getComputedStyle(document.querySelector("#message-body")).direction,
+    textAreaAlignment: getComputedStyle(document.querySelector("#message-body")).textAlign,
+    brandDirection: getComputedStyle(document.querySelector(".brand")).direction,
+    brandTransform: getComputedStyle(document.querySelector(".brand")).transform
+  }));
+  expect(layout).toEqual({
+    bodyDirection: "rtl",
+    bodyAlignment: "start",
+    textAreaDirection: "rtl",
+    textAreaAlignment: "start",
+    brandDirection: "ltr",
+    brandTransform: "none"
+  });
+
+  await page.goto("/account.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#tenacious-language").selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(await page.locator("#email").evaluate(element => ({
+    direction: getComputedStyle(element).direction,
+    alignment: getComputedStyle(element).textAlign
+  }))).toEqual({ direction: "ltr", alignment: "start" });
 });

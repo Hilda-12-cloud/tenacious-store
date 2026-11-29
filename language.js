@@ -119,8 +119,6 @@
       const leading = node.nodeValue.match(/^\s*/)[0];
       const trailing = node.nodeValue.match(/\s*$/)[0];
       node.nodeValue = leading + translated + trailing;
-    } else if (node.nodeValue !== original) {
-      node.nodeValue = original;
     }
   }
 
@@ -141,7 +139,9 @@
       saved[attribute] = source;
       const translated = translate(source);
       if (translated !== source) {
-        element.setAttribute(attribute, translated);
+        if (element.getAttribute(attribute) !== translated) {
+          element.setAttribute(attribute, translated);
+        }
       } else if (element.getAttribute(attribute) !== source) {
         element.setAttribute(attribute, source);
       }

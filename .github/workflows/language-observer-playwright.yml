@@ -1,0 +1,44 @@
+name: Language observer Playwright
+
+on:
+  push:
+    branches: [fix/language-switch-observer-loop-main]
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/language-observer-playwright.yml"
+      - "language.js"
+      - "locales/**"
+      - "index.html"
+      - "cart-currency.js"
+      - "playwright.config.js"
+      - "package.json"
+      - "package-lock.json"
+      - "tests/language-observer.spec.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Upload Playwright diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: language-observer-playwright
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore

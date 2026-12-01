@@ -179,6 +179,31 @@ test("customer-facing static copy is indexed for translation", () => {
   ].join("\n")).toBe(0);
 });
 
+test("public support links and customer email forms use the approved address", async ({ page }) => {
+  const supportEmail = "support@maisontenacious.com";
+
+  for (const pagePath of ["index.html", "shipping-policy.html", "return-policy.html"]) {
+    await page.goto(`/${pagePath}`);
+    const contactLinks = page.locator('a[href^="mailto:"]');
+    await expect(contactLinks).toHaveCount(1);
+    await expect(contactLinks).toHaveAttribute("href", `mailto:${supportEmail}`);
+  }
+
+  for (const pagePath of ["account.html", "pay.html"]) {
+    await page.goto(`/${pagePath}`);
+    const emailInputs = page.locator('input[type="email"]');
+    await expect(emailInputs).toHaveCount(1);
+    await expect(emailInputs).toHaveAttribute("placeholder", "Email address");
+    await expect(emailInputs).toHaveAttribute("required", "");
+  }
+
+  for (const code of localeCodes) {
+    const locale = readLocale(code);
+    const addresses = JSON.stringify(locale).match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+    expect(new Set(addresses), `${code}.json public email addresses`).toEqual(new Set([supportEmail]));
+  }
+});
+
 test("known customer-facing dynamic strings are indexed", () => {
   const audit = JSON.parse(execFileSync(
     "python3",

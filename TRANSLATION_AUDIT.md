@@ -51,6 +51,12 @@ The repository has no dedicated checkout/payment end-to-end test in its
 configured Playwright suite. No payment, checkout, Printful, shipping, order,
 or account implementation files were changed.
 
+The Twi catalog and storefront coverage assertions are part of
+`tests/translation-data.spec.js`. The Pages workflow runs the complete browser
+suite on pull requests and requires it to pass before deploying `main`. The
+GitHub Pages publishing source is GitHub Actions; the deployment job also
+validates the production artifact before publishing it.
+
 ## Deployment
 
 The translation release was committed as

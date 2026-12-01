@@ -2,23 +2,17 @@ name: Language observer Playwright
 
 on:
   push:
-    branches: [fix/language-switch-observer-loop-main]
+    branches: [main]
   pull_request:
     branches: [main]
-    paths:
-      - ".github/workflows/language-observer-playwright.yml"
-      - "language.js"
-      - "locales/**"
-      - "index.html"
-      - "cart-currency.js"
-      - "playwright.config.js"
-      - "package.json"
-      - "package-lock.json"
-      - "tests/language-observer.spec.js"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   chromium:
@@ -30,8 +24,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Verify Twi translation coverage
+        run: npx playwright test tests/translation-data.spec.js --grep "Twi catalog"
       - run: npm run test:browser
       - name: Upload Playwright diagnostics
         if: always()
@@ -42,3 +41,59 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: chromium
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare tracked site files
+        run: |
+          mkdir _site-source
+          git archive HEAD | tar -x -C _site-source
+          rm -rf _site-source/.github _site-source/tests
+          rm -f _site-source/.gitignore _site-source/HILDA_INTEGRATION.md _site-source/TRANSLATION_AUDIT.md _site-source/package.json _site-source/package-lock.json _site-source/playwright.config.js
+      - name: Build GitHub Pages site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: _site-source
+          destination: ./_site
+      - name: Validate production artifact
+        run: |
+          test -s _site/index.html
+          test -s _site/locales/tw.json
+          test -s _site/language.js
+          test -s _site/CNAME
+          test ! -e _site/.github
+          test ! -e _site/tests
+          test ! -e _site/package.json
+          test ! -e _site/HILDA_INTEGRATION.md
+          test ! -e _site/TRANSLATION_AUDIT.md
+          node <<'NODE'
+          const fs = require("node:fs");
+          const source = JSON.parse(fs.readFileSync("_site/locales/en.json", "utf8"));
+          const twi = JSON.parse(fs.readFileSync("_site/locales/tw.json", "utf8"));
+          const sourceKeys = Object.keys(source).sort();
+          const twiKeys = Object.keys(twi).sort();
+          if (JSON.stringify(sourceKeys) !== JSON.stringify(twiKeys) ||
+              twiKeys.some(key => typeof twi[key] !== "string" || !twi[key].trim())) {
+            throw new Error("Twi production catalog is incomplete or contains empty values");
+          }
+          NODE
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

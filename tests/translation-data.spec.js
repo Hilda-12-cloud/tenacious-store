@@ -39,8 +39,7 @@ const brandNames = new Set([
   "Sherbet Rainbow",
   "Spruce",
   "Stone",
-  "Camo"
-  ,
+  "Camo",
   "Australia",
   "Belgium",
   "Canada",
@@ -66,8 +65,7 @@ const brandNames = new Set([
   "USD",
   "GHS",
   "GBP",
-  "EUR"
-  ,
+  "EUR",
   "TOTAL",
   "↑",
   "∞",
@@ -77,7 +75,8 @@ const brandNames = new Set([
   "Facebook",
   "Instagram",
   "Pinterest",
-  "TikTok"
+  "TikTok",
+  "Snap Case for iPhone"
 ]);
 
 function readLocale(code) {
@@ -117,8 +116,8 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
           !/^\d+\s—\s[$€£₵][\d,.]+$/.test(key) &&
           !/^(?:USD|GHS|GBP|EUR)\s—\s[A-Za-z ]+$/.test(key) &&
           !/^\d+\s\/\s[\d,.]+$/.test(key) &&
-          !/\b(?:iPhone|Snap Case|MacBook|Pixel)\b.*—\s[$€£₵][\d,.]+/i.test(key) &&
-          !/\b(?:iPhone|Snap Case)\b/i.test(key) &&
+          !/^iPhone \d{1,2}(?: [A-Za-z0-9]+)* — [$€£₵][\d,.]+$/i.test(key) &&
+          !/^Snap Case iPhone \d{1,2}(?: [A-Za-z0-9]+)*$/i.test(key) &&
           !/\bUPF\s*50\+/i.test(key) &&
           !/^[^@\s]+@[^\s]+$/.test(key) &&
           !/\b(?:Burro|Heather|Kelly|Royal|Navy|Raspberry|Red|Pink|Burgundy|Cranberry|Charcoal|Spruce|Pebble|Khaki|Pistachio|Burnt Orange)\b.*\b(?:Hoodie|Beanie|Dad Hat|T-Shirt|Sweatshirt|Vest)\b/i.test(key)) {
@@ -126,6 +125,40 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
       }
     }
   }
+});
+
+test("Twi catalog has complete, non-empty translations with matching placeholders", () => {
+  const source = readLocale("en");
+  readLocale("tw");
+  const audit = JSON.parse(execFileSync(
+    "python3",
+    [path.join(__dirname, "translation-coverage.py")],
+    { encoding: "utf8" }
+  ));
+  const coverage = audit.catalogCoverage.tw;
+
+  expect(coverage, [
+    `Twi catalog integrity for ${coverage.sourceKeyCount} English keys:`,
+    `missing keys: ${coverage.missingKeyExamples.join(", ")}`,
+    `untranslated keys: ${coverage.untranslatedKeyExamples.join(", ")}`
+  ].join("\n")).toMatchObject({
+    sourceKeyCount: Object.keys(source).length,
+    localeKeyCount: Object.keys(source).length,
+    missingKeyCount: 0,
+    extraKeyCount: 0,
+    emptyValueCount: 0,
+    placeholderMismatchCount: 0,
+    htmlTagMismatchCount: 0,
+    formattingTokenMismatchCount: 0,
+    numericMismatchCount: 0,
+    measurementSymbolMismatchCount: 0,
+    currencyMismatchCount: 0,
+    untranslatedKeyCount: 0
+  });
+  expect(audit.languageCoverage.tw, "Twi storefront static copy").toMatchObject({
+    coveragePercent: 100,
+    untranslatedDistinctCount: 0
+  });
 });
 
 test("customer-facing static copy is indexed for translation", () => {
@@ -189,6 +222,20 @@ test("product catalogue copy translates descriptions, specifications, and image 
   await expect(page.getByAltText("Vista frontal del bolso tote").first()).toBeVisible();
   await expect(page.getByText("• Peso máximo: 44 lbs (20 kg)")).toBeVisible();
   await expect(page.getByLabel("Seleccionar moneda")).toBeVisible();
+});
+
+test("Twi storefront translates product copy without changing the product price", async ({ page }) => {
+  await page.goto("/all-over-print-large-tote-bag.html", { waitUntil: "domcontentloaded" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+  const productPrice = await page.locator(".price").textContent();
+  await selector.selectOption("tw");
+
+  await expect(page.locator("h1")).toHaveText("Kotoku kɛse a wɔde mfonini akata so, a ɛwɔ kotoku mu");
+  await expect(page.locator(".description")).toContainText(
+    "Kotoku kɛse a ɛfata da biara, a wɔyɛe sɛ ɛbɛboa wo ma woatu kwan wɔ ɔkwan a ɛyɛ fɛ na ɛyɛ den so."
+  );
+  await expect(page.locator(".price")).toHaveText(productPrice);
 });
 
 test("blanket listing translates product copy without changing its variant price", async ({ page }) => {

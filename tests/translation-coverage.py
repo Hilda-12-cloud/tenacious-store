@@ -13,6 +13,9 @@ IGNORED_NAMES = {
     "@Tenacious",
     "TENACIOUS",
     "Maison",
+    "Email:",
+    "FAQ",
+    "Ⓐ",
     "Tenacious Circle",
     "Resilient by Choice",
     "Resilient by Choice.",
@@ -100,6 +103,8 @@ def language_independent(value):
         return True
     if re.fullmatch(r"(?:XXS|XS|S|M|L|XL|\d+XL|\d+XS|\d+T)(?: — [$€£₵][\d,.]+)", value):
         return True
+    if re.fullmatch(r"\d+[″′′] — [$€£₵][\d,.]+", value):
+        return True
     if re.fullmatch(r"\d+T", value):
         return True
     if re.fullmatch(r"\d+(?: — [$€£₵][\d,.]+)", value):
@@ -110,15 +115,13 @@ def language_independent(value):
         return True
     if re.search(r"\b(?:iPhone|Snap Case|MacBook|Pixel)\b.*—\s[$€£₵][\d,.]+", value, re.I):
         return True
-    if re.search(r"\b(?:iPhone|Snap Case)\b", value, re.I):
-        return True
     if re.search(r"\bUPF\s*50\+", value, re.I):
         return True
     if re.search(r"^[^@\s]+@[^\s]+$", value):
         return True
     if value in {"+233...", "+233"}:
         return True
-    if re.fullmatch(r"[$€£₵]?[\d,.]+", value):
+    if re.fullmatch(r"-?[$€£₵]?[\d,.]+", value):
         return True
     return bool(re.fullmatch(r"[\s@×✦•✓✅←→…—–\-+%$€£₵]+", value))
 
@@ -222,6 +225,77 @@ def main():
         )
         for code in locale_codes
     }
+    catalog_coverage = {}
+    source_keys = set(source)
+    for code, locale in locales.items():
+        locale_keys = set(locale)
+        missing_keys = sorted(source_keys - locale_keys)
+        extra_keys = sorted(locale_keys - source_keys)
+        empty_values = [
+            key for key, value in locale.items()
+            if not isinstance(value, str) or not value.strip()
+        ]
+        placeholder_mismatches = [
+            key for key in source_keys & locale_keys
+            if not isinstance(locale[key], str)
+            or sorted(re.findall(r"\{([^}]+)\}", key))
+            != sorted(re.findall(r"\{([^}]+)\}", locale[key]))
+        ]
+        html_tag_mismatches = [
+            key for key in source_keys & locale_keys
+            if not isinstance(locale[key], str)
+            or sorted(re.findall(r"</?[A-Za-z][^>]*>", key))
+            != sorted(re.findall(r"</?[A-Za-z][^>]*>", locale[key]))
+        ]
+        formatting_token_mismatches = [
+            key for key in source_keys & locale_keys
+            if not isinstance(locale[key], str)
+            or sorted(re.findall(r"%(?:\d+\$)?[sdif]", key))
+            != sorted(re.findall(r"%(?:\d+\$)?[sdif]", locale[key]))
+        ]
+        numeric_mismatches = [
+            key for key in source_keys & locale_keys
+            if not isinstance(locale[key], str)
+            or re.findall(r"\d+(?:[,.]\d+)*", key)
+            != re.findall(r"\d+(?:[,.]\d+)*", locale[key])
+        ]
+        measurement_symbol_mismatches = [
+            key for key in source_keys & locale_keys
+            if not isinstance(locale[key], str)
+            or collections.Counter(re.findall(r"[²³″′]", key))
+            != collections.Counter(re.findall(r"[²³″′]", locale[key]))
+        ]
+        currency_mismatches = [
+            key for key in source_keys & locale_keys
+            if not isinstance(locale[key], str)
+            or re.findall(r"[$€£₵]\s*[\d,.]+|\b(?:GHS|USD|GBP|EUR)\b", key)
+            != re.findall(
+                r"[$€£₵]\s*[\d,.]+|\b(?:GHS|USD|GBP|EUR)\b",
+                locale[key],
+            )
+        ]
+        untranslated_keys = sorted(
+            key for key in source_keys & locale_keys
+            if isinstance(locale[key], str)
+            and locale[key] == key
+            and not language_independent(key)
+        )
+        catalog_coverage[code] = {
+            "sourceKeyCount": len(source_keys),
+            "localeKeyCount": len(locale_keys),
+            "missingKeyCount": len(missing_keys),
+            "missingKeyExamples": missing_keys[:10],
+            "extraKeyCount": len(extra_keys),
+            "emptyValueCount": len(empty_values),
+            "placeholderMismatchCount": len(placeholder_mismatches),
+            "htmlTagMismatchCount": len(html_tag_mismatches),
+            "formattingTokenMismatchCount": len(formatting_token_mismatches),
+            "numericMismatchCount": len(numeric_mismatches),
+            "measurementSymbolMismatchCount": len(measurement_symbol_mismatches),
+            "currencyMismatchCount": len(currency_mismatches),
+            "untranslatedKeyCount": len(untranslated_keys),
+            "untranslatedKeyExamples": untranslated_keys[:10],
+        }
     occurrences = []
     pages = []
     page_coverage = []
@@ -325,8 +399,7 @@ def main():
             "occurrenceCount": details["occurrenceCount"],
             "missingLanguages": [
                 code for code in locale_codes
-                if code != "tw"
-                and (value not in locales[code] or locales[code][value] == value)
+                if value not in locales[code] or locales[code][value] == value
             ],
             "pages": [
                 {"page": page, "occurrenceCount": count}
@@ -340,7 +413,6 @@ def main():
         if any(
             value not in locales[code] or locales[code][value] == value
             for code in locale_codes
-            if code != "tw"
         )
     ]
     hilda_strings = hilda_customer_strings()
@@ -365,19 +437,18 @@ def main():
             "text": value,
             "missingLanguages": [
                 code for code in locale_codes
-                if code != "tw"
-                and (value not in locales[code] or locales[code][value] == value)
+                if value not in locales[code] or locales[code][value] == value
             ],
         }
         for value in sorted(dynamic_strings)
         if any(
             value not in locales[code] or locales[code][value] == value
             for code in locale_codes
-            if code != "tw"
         )
     ]
 
     print(json.dumps({
+        "catalogCoverage": catalog_coverage,
         "pageCount": len(pages),
         "occurrenceCount": len(occurrences),
         "distinctStringCount": len(set(value for _, value in occurrences)),

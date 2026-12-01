@@ -471,6 +471,9 @@ async function initializePayment(payload) {
 
     sessionStorage.setItem("tenaciousCheckoutEmail", payload.email);
     sessionStorage.setItem("tenaciousCheckoutOrderRef", result.order_ref || "");
+    const checkoutLanguage = getCheckoutLanguage();
+    sessionStorage.setItem("tenaciousLanguage", checkoutLanguage);
+    sessionStorage.setItem("tenaciousCheckoutLanguage", checkoutLanguage);
     window.location.assign(result.data.authorization_url);
   } catch (error) {
     showNotice(error.message || "Checkout could not be completed. Please try again.", true);
@@ -481,6 +484,29 @@ async function initializePayment(payload) {
       payButton.textContent = "Continue to Secure Payment";
     }
   }
+}
+
+function getCheckoutLanguage() {
+  const supportedLanguages = TenaciousLanguage.getLanguages();
+  const isSupported = language =>
+    Object.prototype.hasOwnProperty.call(supportedLanguages, language);
+
+  try {
+    const activeLanguage = TenaciousLanguage.getLanguage();
+    if (isSupported(activeLanguage)) return activeLanguage;
+  } catch (error) {
+    console.warn("Could not read the active language before payment:", error);
+  }
+
+  for (const storageName of ["localStorage", "sessionStorage"]) {
+    try {
+      const savedLanguage = window[storageName].getItem("tenaciousLanguage");
+      if (isSupported(savedLanguage)) return savedLanguage;
+    } catch (error) {
+      console.warn("Could not read a saved language before payment:", error);
+    }
+  }
+  return "en";
 }
 
 async function verifyReturnedPayment() {

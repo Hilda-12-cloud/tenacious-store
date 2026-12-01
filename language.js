@@ -22,11 +22,17 @@
   function readSavedLanguage() {
     try {
       const saved = localStorage.getItem(languageKey);
-      return Object.prototype.hasOwnProperty.call(languages, saved) ? saved : "en";
+      if (Object.prototype.hasOwnProperty.call(languages, saved)) return saved;
     } catch (error) {
       console.warn("Could not read the saved language preference:", error);
-      return "en";
     }
+    try {
+      const saved = sessionStorage.getItem(languageKey);
+      if (Object.prototype.hasOwnProperty.call(languages, saved)) return saved;
+    } catch (error) {
+      console.warn("Could not read the session language preference:", error);
+    }
+    return "en";
   }
 
   function setDocumentLanguage(language) {
@@ -284,6 +290,11 @@
       localStorage.setItem(languageKey, language);
     } catch (error) {
       console.warn("Could not save the language preference:", error);
+    }
+    try {
+      sessionStorage.setItem(languageKey, language);
+    } catch (error) {
+      console.warn("Could not save the session language preference:", error);
     }
 
     try {

@@ -64,10 +64,7 @@ jobs:
           rm -rf _site-source/.github _site-source/tests
           rm -f _site-source/.gitignore _site-source/HILDA_INTEGRATION.md _site-source/TRANSLATION_AUDIT.md _site-source/package.json _site-source/package-lock.json _site-source/playwright.config.js
       - name: Build GitHub Pages site
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: _site-source
-          destination: ./_site
+        run: mv _site-source _site
       - name: Validate production artifact
         run: |
           test -s _site/index.html

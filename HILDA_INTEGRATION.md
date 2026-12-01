@@ -26,6 +26,30 @@ Messages are sent to the AI service to generate replies; visitors are told not
 to share passwords or payment-card details. The frontend does not read accounts,
 orders, cart contents, or payment information.
 
+## Customer communication policy
+
+Hilda must answer product and store questions using verified storefront,
+shipping, returns, checkout, and payment information. For questions that need
+human assistance, use this exact English escalation (translate it naturally
+for the selected site language):
+
+> For further assistance, please contact our dedicated support team at
+> support@maisontenacious.com. Our team handles customer enquiries through
+> email.
+
+The only public support address is `support@maisontenacious.com`. Do not
+provide personal email addresses or telephone numbers, suggest calls, promise
+email sending or ticket creation, or direct customers to WhatsApp, SMS,
+Telegram, social messaging, or personal contact. The storefront keeps a
+visible mail link to the approved support address. Its client also replaces
+recognized non-approved contact details in generated replies with the
+localized email escalation.
+
+The Hilda Worker is managed outside this repository. These response rules
+must also be configured in its system instructions and knowledge base by the
+Worker operator; a static-site deployment cannot change or guarantee the
+Worker's underlying knowledge.
+
 ## Request and response
 
 ```json

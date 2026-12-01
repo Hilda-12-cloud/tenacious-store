@@ -61,6 +61,13 @@ test("Hilda is available on customer pages and keeps recent conversation context
   await expect(panel).toContainText(
     "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge."
   );
+  await expect(panel.locator(".hilda-support")).toContainText(
+    "For further assistance, please contact our dedicated support team at support@maisontenacious.com. Our team handles customer enquiries through email."
+  );
+  await expect(panel.locator(".hilda-support-email")).toHaveAttribute(
+    "href",
+    "mailto:support@maisontenacious.com"
+  );
   await page.locator(".hilda-input").fill("Hello Hilda");
   await page.locator(".hilda-send").click();
   await expect(page.locator(".hilda-typing")).toBeVisible();
@@ -154,6 +161,42 @@ test("Hilda shows a translated error when the AI service is unavailable", async 
   await page.locator(".hilda-input").fill("Bonjour");
   await page.locator(".hilda-send").click();
   await expect(page.getByText(
-    "Hilda ne peut pas se connecter pour le moment. Réessayez ou écrivez à support@maisontenacious.com."
+    "Hilda ne peut pas se connecter pour le moment. Réessayez. Pour obtenir de l’aide, veuillez utiliser l’adresse d’assistance ci-dessous."
   )).toBeVisible();
+});
+
+test("Hilda replaces unsafe direct-contact details with the official email escalation", async ({ page }) => {
+  const unsafeReplies = [
+    "You can call 055 339 3529.",
+    "Contact us on WhatsApp.",
+    "Write to the owner's private email at owner@example.com."
+  ];
+  await mockHilda(page, async () => ({
+    body: {
+      reply: unsafeReplies.shift(),
+      assistant: "Hilda",
+      model: "test-model"
+    }
+  }));
+
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Open Hilda concierge" }).click();
+  const escalation =
+    "For further assistance, please contact our dedicated support team at support@maisontenacious.com. Our team handles customer enquiries through email.";
+  const assistantReplies = page.locator(".hilda-message-assistant");
+  for (const [index, prompt] of [
+    "How can I reach a person?",
+    "Can I use WhatsApp?",
+    "May I email the owner?"
+  ].entries()) {
+    await page.locator(".hilda-input").fill(prompt);
+    await page.locator(".hilda-send").click();
+    await expect(assistantReplies).toHaveCount(index + 1);
+    await expect(assistantReplies.nth(index)).toHaveText(escalation);
+  }
+  await expect(assistantReplies).toHaveText([
+    escalation,
+    escalation,
+    escalation
+  ]);
 });

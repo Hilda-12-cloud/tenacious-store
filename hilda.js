@@ -2,6 +2,9 @@
   "use strict";
 
   const API_BASE_URL = "https://tenacious-hilda-ai.hildaocran3.workers.dev";
+  const SUPPORT_EMAIL = "support@maisontenacious.com";
+  const ESCALATION_COPY =
+    "For further assistance, please contact our dedicated support team at {email}. Our team handles customer enquiries through email.";
   const MAX_MESSAGE_LENGTH = 1200;
   const HISTORY_LIMIT = 8;
   const history = [];
@@ -14,8 +17,8 @@
     return;
   }
 
-  function translate(key) {
-    return window.TenaciousLanguage.translate(key);
+  function translate(key, values) {
+    return window.TenaciousLanguage.translate(key, values);
   }
 
   function element(tagName, className, text) {
@@ -105,6 +108,13 @@
   });
 
   const privacyNote = element("p", "hilda-privacy");
+  const supportHint = element("p", "hilda-support");
+  supportHint.dataset.noTranslate = "";
+  const supportEmail = element("a", "hilda-support-email", SUPPORT_EMAIL);
+  supportEmail.href = "mailto:" + SUPPORT_EMAIL;
+  const supportPrefix = document.createTextNode("");
+  const supportSuffix = document.createTextNode("");
+  supportHint.append(supportPrefix, supportEmail, supportSuffix);
   const form = element("form", "hilda-form");
   const input = element("input", "hilda-input");
   input.type = "text";
@@ -114,7 +124,7 @@
   sendButton.type = "submit";
   form.append(input, sendButton);
 
-  panel.append(header, conversation, suggestions, privacyNote, form);
+  panel.append(header, conversation, suggestions, privacyNote, supportHint, form);
   document.body.append(launcher, panel);
 
   function renderLanguage() {
@@ -139,6 +149,9 @@
     privacyNote.textContent = translate(
       "Your messages are sent to Hilda's AI service to generate replies. Please do not share passwords or payment card details."
     );
+    const escalation = translate(ESCALATION_COPY).split("{email}");
+    supportPrefix.nodeValue = escalation[0] || "";
+    supportSuffix.nodeValue = escalation[1] || "";
     input.placeholder = translate("Ask Hilda a question...");
     input.setAttribute("aria-label", translate("Ask Hilda a question..."));
     sendButton.textContent = translate("Send");
@@ -160,6 +173,20 @@
     bubble.appendChild(copy);
     conversation.insertBefore(bubble, typing);
     conversation.scrollTop = conversation.scrollHeight;
+  }
+
+  function containsUnsafeContactDetails(reply) {
+    const emailAddresses = reply.match(
+      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi
+    ) || [];
+    if (emailAddresses.some(address => address.toLowerCase() !== SUPPORT_EMAIL)) {
+      return true;
+    }
+
+    return /(?:\btel:\s*|\bwa\.me\b|\bwhatsapp\b|\btelegram\b|\bsms\s*:|\bsignal\.me\b|\bm\.me\/|\bmessenger\.com)/i.test(reply) ||
+      /\b(?:call|phone|telephone|text|message)\s+(?:me|us|the owner|our team|support)\b|\b(?:contact|reach)\s+(?:me|the owner|the owner personally)\b|\b(?:my|our|personal|owner(?:'s)?)\s+(?:phone|telephone|number|email)\b|\bphone\s+number\b/i.test(reply) ||
+      /\b(?:call|phone|telephone|text|message|number|line)\b.{0,30}\+?\d(?:[\s().-]*\d){6,}/i.test(reply) ||
+      /(?:\+\s?\d{1,3}|00\s?\d{1,3})(?:[\s().-]*\d){7,}/.test(reply);
   }
 
   async function sendMessage(rawMessage) {
@@ -208,14 +235,17 @@
         throw new Error("Hilda service returned an invalid response.");
       }
       if (currentRequest !== requestNumber) return;
-      history.push({ role: "assistant", content: result.reply });
-      addMessage("assistant", result.reply);
+      const reply = containsUnsafeContactDetails(result.reply)
+        ? translate(ESCALATION_COPY, { email: SUPPORT_EMAIL })
+        : result.reply;
+      history.push({ role: "assistant", content: reply });
+      addMessage("assistant", reply);
     } catch (error) {
       if (currentRequest !== requestNumber) return;
       console.warn("Hilda could not complete the conversation request:", error);
       addMessage(
         "error",
-        translate("Hilda could not connect right now. Please try again, or email support@maisontenacious.com.")
+        translate("Hilda could not connect right now. Please try again. For further assistance, please use the support email below.")
       );
     } finally {
       window.clearTimeout(timeout);

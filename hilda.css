@@ -32,6 +32,7 @@
 
 .hilda-launcher:focus-visible,
 .hilda-panel button:focus-visible,
+.hilda-panel a:focus-visible,
 .hilda-input:focus-visible {
   outline: 2px solid #c5a059;
   outline-offset: 3px;
@@ -235,6 +236,21 @@
   padding: 0 15px 9px;
   color: #99938a;
   font: 400 9px/1.5 Montserrat, Arial, sans-serif;
+}
+
+.hilda-support {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 15px 10px;
+  color: #c9c1b2;
+  font: 400 9px/1.5 Montserrat, Arial, sans-serif;
+}
+
+.hilda-support-email {
+  color: #e4c47f;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .hilda-form {

@@ -153,11 +153,6 @@
       margin-top: 5px;
     }
 
-    .bulk-order-support {
-      color: #cccccc;
-      margin-top: 12px !important;
-    }
-
     .bulk-order-progress {
       margin-top: 18px;
       padding: 10px 14px;
@@ -165,7 +160,7 @@
       color: #c5a059;
     }
 
-    .whatsapp-cart-button {
+    .bulk-email-button {
       display: block;
       width: 100%;
       padding: 12px 16px;
@@ -178,15 +173,15 @@
       border: 1px solid #c5a059;
     }
 
-    .whatsapp-cart-button:hover,
-    .whatsapp-cart-button:focus-visible {
+    .bulk-email-button:hover,
+    .bulk-email-button:focus-visible {
       background: #c5a059;
       color: #0b0b0b;
     }
 
     .bulk-order-panel[hidden],
     .bulk-order-progress[hidden],
-    .whatsapp-cart-button[hidden] {
+    .bulk-email-button[hidden] {
       display: none;
     }
 
@@ -252,14 +247,13 @@
       <p>Total quantity: <span id="bulk-order-quantity"></span> items.</p>
       <p>Bulk discount: 5%.</p>
       <p>Your order qualifies for our bulk-order discount.</p>
-      <p class="bulk-order-support">Need assistance with a bulk order? Speak with our team about quantities, sizes, colours and special requirements.</p>
+      <p>For a considered quote about quantities, sizes, colours or special requirements, please email our support team.</p>
       <a
-        id="whatsapp-order-button"
-        class="whatsapp-cart-button"
-        target="_blank"
-        rel="noopener noreferrer"
+        id="bulk-email-button"
+        class="bulk-email-button"
+        href="mailto:support@maisontenacious.com?subject=Bulk%20Order%20Enquiry"
         hidden>
-        Discuss Bulk Order on WhatsApp
+        Email About a Bulk Order
       </a>
     </section>
 
@@ -354,8 +348,8 @@ function displayCart() {
 
   const cartTotal =
     document.getElementById("cart-total");
-  const whatsappOrderButton =
-    document.getElementById("whatsapp-order-button");
+  const bulkEmailButton =
+    document.getElementById("bulk-email-button");
   const bulkOrderPanel =
     document.getElementById("bulk-order-panel");
   const bulkOrderProgress =
@@ -368,7 +362,7 @@ function displayCart() {
   );
   const qualifiesForBulk = totalQuantity >= 10;
 
-  whatsappOrderButton.hidden = !qualifiesForBulk;
+  bulkEmailButton.hidden = !qualifiesForBulk;
   bulkOrderPanel.hidden = !qualifiesForBulk;
   bulkOrderProgress.hidden = true;
 
@@ -574,7 +568,7 @@ function displayCart() {
 
       return [`${name}${variantText} × ${quantity}`];
     });
-    const message = [
+    const body = [
       "Hello @TENACIOUS team,",
       "",
       "I would like assistance with this bulk order request:",
@@ -588,11 +582,15 @@ function displayCart() {
       }`,
       "Bulk discount eligibility: 5% (please confirm the final discount in your quote).",
       "",
-      "Please help confirm the final bulk order and shipping quote. I understand the business will confirm the final order and shipping details."
+      "Please help confirm the final bulk order and shipping quote."
     ].join("\n");
 
-    whatsappOrderButton.href =
-      `https://wa.me/233553393529?text=${encodeURIComponent(message)}`;
+    const query = new URLSearchParams({
+      subject: "Bulk Order Enquiry",
+      body
+    });
+    bulkEmailButton.href =
+      `mailto:support@maisontenacious.com?${query.toString()}`;
   }
 
 }

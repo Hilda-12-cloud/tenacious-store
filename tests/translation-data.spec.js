@@ -182,11 +182,22 @@ test("customer-facing static copy is indexed for translation", () => {
 test("public support links and customer email forms use the approved address", async ({ page }) => {
   const supportEmail = "support@maisontenacious.com";
 
-  for (const pagePath of ["index.html", "shipping-policy.html", "return-policy.html"]) {
+  for (const pagePath of [
+    "index.html",
+    "contact.html",
+    "shipping-policy.html",
+    "return-policy.html"
+  ]) {
     await page.goto(`/${pagePath}`);
     const contactLinks = page.locator('a[href^="mailto:"]');
-    await expect(contactLinks).toHaveCount(1);
-    await expect(contactLinks).toHaveAttribute("href", `mailto:${supportEmail}`);
+    const contactLinkCount = await contactLinks.count();
+    expect(contactLinkCount, `${pagePath} must expose email support`).toBeGreaterThan(0);
+    for (let index = 0; index < contactLinkCount; index += 1) {
+      await expect(contactLinks.nth(index)).toHaveAttribute(
+        "href",
+        new RegExp(`^mailto:${supportEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[?#]|$)`)
+      );
+    }
   }
 
   for (const pagePath of ["account.html", "pay.html"]) {
@@ -202,6 +213,93 @@ test("public support links and customer email forms use the approved address", a
     const addresses = JSON.stringify(locale).match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
     expect(new Set(addresses), `${code}.json public email addresses`).toEqual(new Set([supportEmail]));
   }
+});
+
+test("contact experience is translated in all languages and keeps Arabic RTL", async ({ page }) => {
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('a[href="contact.html"]')).toHaveCount(1);
+
+  await page.goto("/contact.html", { waitUntil: "domcontentloaded" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+
+  for (const code of localeCodes) {
+    const locale = readLocale(code);
+    await selector.selectOption(code);
+    await expect(page.locator("html")).toHaveAttribute("lang", code);
+    await expect(page.locator("html")).toHaveAttribute(
+      "dir",
+      code === "ar" ? "rtl" : "ltr"
+    );
+    await expect(page.locator(".contact-eyebrow")).toHaveText(
+      locale["PRIVATE, PERSONALIZED ASSISTANCE"]
+    );
+    await expect(page.locator(".contact-copy p").nth(0)).toHaveText(
+      locale["At @TENACIOUS, we believe exceptional service deserves thoughtful attention."]
+    );
+    await expect(page.locator(".contact-copy p").nth(1)).toHaveText(
+      locale["For product enquiries, order assistance, shipping questions and other customer support matters, please contact our dedicated support address."]
+    );
+    await expect(page.locator(".contact-copy p").nth(2)).toHaveText(
+      locale["Our communication is handled exclusively through email, allowing us to provide considered, documented and attentive assistance."]
+    );
+    await expect(page.locator(".contact-email")).toHaveText(
+      locale["Email the support team"]
+    );
+    await expect(page.locator(".contact-email")).toHaveAttribute(
+      "href",
+      "mailto:support@maisontenacious.com"
+    );
+    await expect(page.locator(".email-address")).toHaveText(
+      "support@maisontenacious.com"
+    );
+  }
+});
+
+test("customer pages expose no direct-contact links and bulk orders use official email", async ({ page }) => {
+  const prohibitedContactLinks =
+    'a[href^="tel:"], a[href*="wa.me"], a[href*="whatsapp"], a[href*="telegram"], a[href^="sms:"]';
+  for (const pagePath of [
+    "index.html",
+    "contact.html",
+    "cart.html",
+    "checkout.html",
+    "shipping-policy.html",
+    "return-policy.html",
+    "iphone-snap-case.html"
+  ]) {
+    await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(prohibitedContactLinks), pagePath).toHaveCount(0);
+    await expect(page.getByText(/WhatsApp/i), pagePath).toHaveCount(0);
+  }
+
+  await page.goto("/checkout.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('#phone[type="tel"]')).toHaveCount(1);
+  await page.goto("/tenacious-circle.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('#delivery-phone[type="tel"]')).toHaveCount(1);
+
+  await page.addInitScript(() => {
+    localStorage.setItem("tenaciousCart", JSON.stringify([
+      { id: "bulk-test-item", name: "Bulk test item", quantity: 10, price: 20 }
+    ]));
+  });
+  await page.goto("/cart.html", { waitUntil: "domcontentloaded" });
+  const bulkEmailLink = page.locator("#bulk-email-button");
+  await expect(bulkEmailLink).toBeVisible();
+  const bulkEmailHref = await bulkEmailLink.getAttribute("href");
+  expect(bulkEmailHref).toMatch(/^mailto:support@maisontenacious\.com\?/);
+  const bulkEmailQuery = new URLSearchParams(bulkEmailHref.split("?")[1]);
+  expect(bulkEmailQuery.get("subject")).toBe("Bulk Order Enquiry");
+  expect(bulkEmailQuery.get("body")).toContain("Bulk test item × 10");
+
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#cartToggle").click();
+  const homepageBulkEmailLink = page.locator("#bulkEmailButton");
+  await expect(homepageBulkEmailLink).toBeVisible();
+  const homepageBulkQuery = new URLSearchParams(
+    (await homepageBulkEmailLink.getAttribute("href")).split("?")[1]
+  );
+  expect(homepageBulkQuery.get("body")).toContain("Bulk test item × 10");
 });
 
 test("known customer-facing dynamic strings are indexed", () => {

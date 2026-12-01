@@ -430,7 +430,7 @@
 
     }
 
-    .btn-whatsapp-secondary {
+    .btn-email-secondary {
 
       background:
         transparent;
@@ -444,7 +444,7 @@
     }
 
 
-    .btn-whatsapp-secondary:hover {
+    .btn-email-secondary:hover {
 
       background:
         var(--gold);
@@ -6761,8 +6761,8 @@ object-position: center;
             <p>
 
               Customers purchasing ten or more products receive
-              a 5% discount and can complete their order directly
-              through our WhatsApp bulk-order service.
+              a 5% discount. For a tailored quote, please email
+              our support team.
 
             </p>
 
@@ -6782,7 +6782,7 @@ object-position: center;
 
               <li>
 
-                Direct WhatsApp assistance
+                Email support for bulk orders
 
               </li>
 
@@ -6977,7 +6977,7 @@ object-position: center;
     FAQ
   </a>
 
-  <a href="mailto:support@maisontenacious.com">
+  <a href="contact.html">
     Contact
   </a>
 
@@ -7151,13 +7151,14 @@ object-position: center;
           </button>
 
 
-          <button class="btn btn-whatsapp-secondary"
-                  id="whatsappButton"
-                  style="display:none;">
+          <a class="btn btn-email-secondary"
+             id="bulkEmailButton"
+             href="mailto:support@maisontenacious.com?subject=Bulk%20Order%20Enquiry"
+             style="display:none;">
 
-            Discuss Bulk Order on WhatsApp
+            Email About a Bulk Order
 
-          </button>
+          </a>
 
         </div>
 
@@ -9633,8 +9634,8 @@ images: [
     const bulkNoticeContainer =
       document.getElementById("bulkNoticeContainer");
 
-    const whatsappButton =
-      document.getElementById("whatsappButton");
+    const bulkEmailButton =
+      document.getElementById("bulkEmailButton");
 
     /* =========================================
    CURRENCY SYSTEM
@@ -10593,7 +10594,7 @@ function renderCart() {
 
     bulkNoticeContainer.innerHTML = "";
 
-    whatsappButton.style.display = "none";
+    bulkEmailButton.style.display = "none";
 
     return;
 
@@ -10762,13 +10763,13 @@ function renderCart() {
         <p>Total quantity: ${totalQuantity} items.</p>
         <p>Bulk discount: 5%.</p>
         <p>Your order qualifies for our bulk-order discount.</p>
-        <p>Need assistance with a bulk order? Speak with our team about quantities, sizes, colours and special requirements.</p>
+        <p>Need assistance with a bulk order? For quantities, sizes, colours or special requirements, please email our support team.</p>
 
       </div>
 
     `;
 
-    whatsappButton.style.display = "flex";
+    bulkEmailButton.style.display = "flex";
 
   }
 
@@ -10778,7 +10779,7 @@ function renderCart() {
 
     bulkNoticeContainer.innerHTML = "";
 
-    whatsappButton.style.display = "none";
+    bulkEmailButton.style.display = "none";
 
   }
 
@@ -10793,6 +10794,8 @@ function renderCart() {
 
   cartTotal.textContent =
     formatPrice(finalTotal);
+
+  updateBulkEmailLink();
 
                }
 
@@ -10865,93 +10868,68 @@ function renderCart() {
 
 
     /* =========================================
-       WHATSAPP BULK ORDER
+       EMAIL BULK ORDER
     ========================================= */
 
-    document
-      .getElementById("whatsappButton")
-      .addEventListener(
-        "click",
-        function() {
+    function updateBulkEmailLink() {
+      const totalQuantity = getCartQuantity();
+      if (totalQuantity < 10) return;
 
-          const totalQuantity =
-            getCartQuantity();
+      let subtotal = 0;
+      let subtotalAvailable = true;
+      const orderLines = cart.flatMap(item => {
+        const quantity = getValidCartItemQuantity(item);
+        if (!quantity) return [];
 
+        const product = products.find(candidate => candidate.id === item.id);
+        const name = item.name || (product && product.name) || "Product";
+        const variants = [
+          item.size ? `Size: ${item.size}` : "",
+          item.color ? `Colour: ${item.color}` : ""
+        ].filter(Boolean);
+        const variantText = variants.length ? ` (${variants.join(", ")})` : "";
+        const price = Number(item.price);
+        const hasValidPrice =
+          item.price !== null &&
+          item.price !== undefined &&
+          !(typeof item.price === "string" && item.price.trim() === "") &&
+          Number.isFinite(price) &&
+          price >= 0;
 
-          if (
-            totalQuantity < 10
-          ) {
-
-            alert(
-              "Bulk WhatsApp ordering requires at least 10 products."
-            );
-
-            return;
-
-          }
-
-          let subtotal = 0;
-          let subtotalAvailable = true;
-          const orderLines = cart.flatMap(item => {
-            const quantity =
-              getValidCartItemQuantity(item);
-            if (!quantity) return [];
-
-            const product =
-              products.find(
-                product =>
-                  product.id === item.id
-              );
-            const name =
-              item.name || (product && product.name) || "Product";
-            const variants = [
-              item.size ? `Size: ${item.size}` : "",
-              item.color ? `Colour: ${item.color}` : ""
-            ].filter(Boolean);
-            const variantText = variants.length
-              ? ` (${variants.join(", ")})`
-              : "";
-            const price = Number(item.price);
-            const hasValidPrice =
-              item.price !== null &&
-              item.price !== undefined &&
-              !(typeof item.price === "string" && item.price.trim() === "") &&
-              Number.isFinite(price) &&
-              price >= 0;
-
-            if (hasValidPrice) {
-              subtotal += price * quantity;
-            } else {
-              subtotalAvailable = false;
-            }
-
-            return [`• ${name}${variantText} × ${quantity}`];
-          });
-
-          const message = [
-            "Hello @TENACIOUS team,",
-            "",
-            "Please assist me with this bulk order request:",
-            ...orderLines,
-            "",
-            `Total quantity: ${totalQuantity} items`,
-            `Merchandise subtotal: ${
-              subtotalAvailable
-                ? formatPrice(subtotal)
-                : "unavailable from cart price data"
-            }`,
-            "Bulk discount eligibility: 5% (please confirm the discount in your quote).",
-            "",
-            "Please help confirm the final bulk order and shipping quote. I understand the business will confirm the final order and shipping details."
-          ].join("\n");
-          window.open(
-            `https://wa.me/233553393529?text=${encodeURIComponent(message)}`,
-            "_blank",
-            "noopener,noreferrer"
-          );
-
+        if (hasValidPrice) {
+          subtotal += price * quantity;
+        } else {
+          subtotalAvailable = false;
         }
-      );
+
+        return [`• ${name}${variantText} × ${quantity}`];
+      });
+
+      const body = [
+        "Hello @TENACIOUS team,",
+        "",
+        "Please assist me with this bulk order request:",
+        ...orderLines,
+        "",
+        `Total quantity: ${totalQuantity} items`,
+        `Merchandise subtotal: ${
+          subtotalAvailable
+            ? formatPrice(subtotal)
+            : "unavailable from cart price data"
+        }`,
+        "Bulk discount eligibility: 5% (please confirm the discount in your quote).",
+        "",
+        "Please help confirm the final bulk order and shipping quote."
+      ].join("\n");
+      const query = new URLSearchParams({
+        subject: "Bulk Order Enquiry",
+        body
+      });
+      bulkEmailButton.href =
+        `mailto:support@maisontenacious.com?${query.toString()}`;
+    }
+
+    updateBulkEmailLink();
 
          /* =========================================
        CHECKOUT

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Private, personalized email assistance from @TENACIOUS.">
+  <title>Contact | @TENACIOUS</title>
+  <script src="language.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Montserrat, Arial, sans-serif;
+      background: #080808;
+      color: #f5f3ef;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 20%, rgb(197 160 89 / 12%), transparent 48%),
+        #080808;
+    }
+
+    .contact-header {
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px max(24px, calc((100vw - 1120px) / 2));
+      border-bottom: 1px solid #29251e;
+    }
+
+    .brand {
+      color: #f5f3ef;
+      font: 500 18px/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.18em;
+      text-decoration: none;
+    }
+
+    .brand span {
+      color: #c5a059;
+    }
+
+    .contact-main {
+      display: grid;
+      min-height: calc(100vh - 82px);
+      place-items: center;
+      padding: 72px 24px;
+    }
+
+    .contact-card {
+      width: min(100%, 760px);
+      padding: clamp(30px, 7vw, 76px);
+      border: 1px solid rgb(197 160 89 / 42%);
+      background: linear-gradient(145deg, rgb(24 23 21 / 94%), rgb(10 10 10 / 98%));
+      box-shadow: 0 24px 80px rgb(0 0 0 / 42%);
+      text-align: center;
+    }
+
+    .contact-eyebrow {
+      margin: 0 0 18px;
+      color: #c5a059;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+    }
+
+    h1 {
+      margin: 0 auto 28px;
+      font: 400 clamp(31px, 6vw, 52px)/1.12 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.035em;
+    }
+
+    .contact-copy {
+      max-width: 590px;
+      margin: 0 auto;
+      color: #d1cec7;
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .contact-copy p {
+      margin: 0 0 20px;
+    }
+
+    .contact-email {
+      display: inline-flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 15px;
+      padding: 14px 26px;
+      border: 1px solid #c5a059;
+      background: #c5a059;
+      color: #111;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .contact-email:hover,
+    .contact-email:focus-visible {
+      background: transparent;
+      color: #e4c47f;
+    }
+
+    .contact-email:focus-visible,
+    .brand:focus-visible {
+      outline: 2px solid #c5a059;
+      outline-offset: 4px;
+    }
+
+    .email-address {
+      display: block;
+      margin-top: 20px;
+      color: #e4c47f;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      letter-spacing: 0.015em;
+    }
+
+    @media (max-width: 520px) {
+      .contact-header {
+        min-height: 72px;
+        padding-inline: 16px;
+      }
+
+      .brand {
+        font-size: 15px;
+      }
+
+      .contact-main {
+        min-height: calc(100vh - 72px);
+        padding: 38px 16px;
+      }
+
+      .contact-copy {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="contact-header">
+    <a class="brand" href="index.html" aria-label="@TENACIOUS home">
+      <span>@</span>TENACIOUS
+    </a>
+    <nav aria-label="Primary navigation">
+      <a class="brand" href="index.html" data-i18n="Return to the Maison">Return to the Maison</a>
+    </nav>
+  </header>
+  <main class="contact-main">
+    <section class="contact-card" aria-labelledby="contact-title">
+      <p class="contact-eyebrow" data-i18n="PRIVATE, PERSONALIZED ASSISTANCE">PRIVATE, PERSONALIZED ASSISTANCE</p>
+      <h1 id="contact-title" data-i18n="Contact">Contact</h1>
+      <div class="contact-copy">
+        <p data-i18n="At @TENACIOUS, we believe exceptional service deserves thoughtful attention.">
+          At @TENACIOUS, we believe exceptional service deserves thoughtful attention.
+        </p>
+        <p data-i18n="For product enquiries, order assistance, shipping questions and other customer support matters, please contact our dedicated support address.">
+          For product enquiries, order assistance, shipping questions and other customer support matters, please contact our dedicated support address.
+        </p>
+        <p data-i18n="Our communication is handled exclusively through email, allowing us to provide considered, documented and attentive assistance.">
+          Our communication is handled exclusively through email, allowing us to provide considered, documented and attentive assistance.
+        </p>
+      </div>
+      <a class="contact-email" href="mailto:support@maisontenacious.com" data-i18n="Email the support team">
+        Email the support team
+      </a>
+      <p class="email-address">support@maisontenacious.com</p>
+    </section>
+  </main>
+</body>
+</html>

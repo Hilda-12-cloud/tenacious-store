@@ -47,8 +47,10 @@ after 35 seconds, and the customer receives a localized retry/support message.
 
 Run the browser suite with `npm run test:browser`. The Pages workflow runs this
 suite on pull requests and before publishing `main`, including the Twi
-translation coverage gate. GitHub Pages is configured to publish through
-GitHub Actions, and the `main` deployment job runs only after the checks pass.
+translation coverage gate. The `main` deployment job waits for those checks.
+GitHub Pages must use the GitHub Actions publishing source for the gate to
+control production deployment; a repository admin must select it in Settings
+> Pages > Build and deployment > Source.
 Hilda's UI tests stub the Worker for deterministic checks of payloads,
 conversation context, locale switching, Arabic direction, and error handling.
 After deployment, verify the live service by sending a request from an approved

@@ -2618,5 +2618,21 @@
   "☰": "?",
   "✅ Payment successful! Reference: {reference}. Amount: {amount} {currency}.": "✅ تم الدفع بنجاح! المرجع: {reference}. المبلغ: {amount} {currency}.",
   "🌍": "?",
-  "🔒 Secure checkout": "مراقبة آمنة"
+  "🔒 Secure checkout": "مراقبة آمنة",
+  "HILDA — The @TENACIOUS AI Concierge": "هيلدا — المساعدة الذكية من @TENACIOUS",
+  "The @TENACIOUS AI Concierge": "المساعدة الذكية من @TENACIOUS",
+  "Open Hilda concierge": "افتحي خدمة هيلدا",
+  "Close Hilda concierge": "أغلقي خدمة هيلدا",
+  "Clear chat": "امسحي المحادثة",
+  "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge. How may I make your experience exceptional today?": "مرحباً بك في Maison Tenacious. أنا هيلدا، مساعدتك الشخصية من @Tenacious. كيف يمكنني أن أجعل تجربتك استثنائية اليوم؟",
+  "What makes Maison Tenacious different?": "ما الذي يميز Maison Tenacious؟",
+  "Can you recommend a product?": "هل يمكنك اقتراح منتج لي؟",
+  "Tell me about shipping and returns.": "أخبريني عن الشحن والإرجاع.",
+  "Your messages are sent to Hilda's AI service to generate replies. Please do not share passwords or payment card details.": "تُرسل رسائلك إلى خدمة هيلدا للذكاء الاصطناعي لإنشاء الردود. يُرجى عدم مشاركة كلمات المرور أو بيانات بطاقات الدفع.",
+  "Ask Hilda a question...": "اطرحي سؤالاً على هيلدا...",
+  "Hilda is thinking...": "هيلدا تفكر...",
+  "Please enter a message.": "يرجى كتابة رسالة.",
+  "Please keep your message to 1,200 characters or fewer.": "يُرجى ألا يتجاوز طول رسالتك ١٢٠٠ حرف.",
+  "Hilda could not connect right now. Please try again, or email support@maisontenacious.com.":   "تعذّر اتصال هيلدا الآن. يُرجى المحاولة مجدداً أو مراسلة support@maisontenacious.com.",
+  "Speak with Hilda": "تحدثي مع هيلدا"
 }

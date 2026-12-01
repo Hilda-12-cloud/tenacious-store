@@ -310,6 +310,7 @@
 
   function start() {
     attachSelector();
+    loadHilda();
     const observer = new MutationObserver(function (records) {
       records.forEach(function (record) {
         if (record.type === "characterData") {
@@ -328,6 +329,19 @@
       attributeFilter: ["placeholder", "aria-label", "aria-description", "title", "alt"]
     });
     selectLanguage(readSavedLanguage());
+  }
+
+  function loadHilda() {
+    if (document.querySelector("script[data-tenacious-hilda]")) return;
+    const languageScript = document.querySelector('script[src$="language.js"]');
+    if (!languageScript || !languageScript.src) return;
+    const script = document.createElement("script");
+    script.src = new URL("hilda.js", languageScript.src).href;
+    script.dataset.tenaciousHilda = "";
+    script.onerror = function () {
+      console.error("Hilda concierge could not be loaded.");
+    };
+    document.head.appendChild(script);
   }
 
   setDocumentLanguage(readSavedLanguage());

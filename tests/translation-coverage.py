@@ -156,6 +156,18 @@ def dynamic_customer_strings():
     return strings
 
 
+def hilda_customer_strings():
+    path = ROOT / "hilda.js"
+    if not path.exists():
+        return set()
+    source = path.read_text(encoding="utf-8", errors="replace")
+    strings = set(re.findall(r"""translate\(\s*["'](.*?)["']\s*\)""", source, re.S))
+    suggestions = re.search(r"const suggestionKeys = \[(.*?)\];", source, re.S)
+    if suggestions:
+        strings.update(re.findall(r"""["']([^"']+)["']""", suggestions.group(1)))
+    return {normalize(value) for value in strings if normalize(value)}
+
+
 class CustomerCopy(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -331,7 +343,23 @@ def main():
             if code != "tw"
         )
     ]
-    dynamic_strings = dynamic_customer_strings()
+    hilda_strings = hilda_customer_strings()
+    dynamic_strings = dynamic_customer_strings() | hilda_strings
+    hilda_locale_coverage = {}
+    for code in ("en", *locale_codes):
+        locale = source if code == "en" else locales[code]
+        untranslated = sorted(
+            value for value in hilda_strings
+            if value not in locale
+            or not isinstance(locale[value], str)
+            or not locale[value].strip()
+            or (code != "en" and locale[value] == value)
+        )
+        hilda_locale_coverage[code] = {
+            "translatedStringCount": len(hilda_strings) - len(untranslated),
+            "stringCount": len(hilda_strings),
+            "missingStrings": untranslated,
+        }
     dynamic_missing = [
         {
             "text": value,
@@ -363,6 +391,7 @@ def main():
         "languageCoverage": language_coverage,
         "missingStrings": exact_missing,
         "dynamicMissingStrings": dynamic_missing,
+        "hildaLocaleCoverage": hilda_locale_coverage,
         "examples": examples,
     }))
 

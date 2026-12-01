@@ -15,6 +15,27 @@ untranslated string, its page occurrences, and the target languages missing
 it. JavaScript-generated copy is not yet exhaustively inventoried by this
 scanner.
 
+## Current status — 1 December 2026
+
+- The English catalog had 2,620 keys before the concierge additions and now
+  has 2,636. Twi now has 383 corresponding entries, including 16 new Hilda UI
+  translations; 2,253 English keys are still missing. The existing Twi values
+  are not all quality-reviewed, and no fluent Twi speaker has reviewed the
+  catalog in this work.
+- The latest coverage run reports 229/2,299 distinct customer-facing strings
+  translated into Twi (10.0%), covering 471/2,657 occurrences. It reports
+  2,070 untranslated distinct strings and 2,186 untranslated occurrences.
+  These are static storefront measurements, not translation-quality scores.
+- The five release locales continue to have full catalog parity; Arabic
+  language switching retains `dir="rtl"`.
+- Hilda's static frontend has been integrated with the pre-existing AI Worker.
+  The Worker health check reports `aiConfigured: true`; real requests using
+  the official site origin returned replies for all seven language codes.
+  This does not establish Twi or Arabic response quality, Worker knowledge
+  base accuracy, or successful operation through the changed website.
+- Do not deploy this work as a completed release while Twi coverage and
+  fluent-speaker review remain outstanding.
+
 ## Findings
 
 ## Final release update

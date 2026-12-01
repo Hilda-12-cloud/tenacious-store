@@ -1,0 +1,159 @@
+const { test, expect } = require("@playwright/test");
+
+const CHAT_URL = "https://tenacious-hilda-ai.hildaocran3.workers.dev/chat";
+
+function hildaCorsHeaders(origin) {
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-max-age": "86400"
+  };
+}
+
+async function mockHilda(page, onMessage) {
+  await page.route(CHAT_URL, async route => {
+    const request = route.request();
+    const origin = request.headers().origin || "http://127.0.0.1:4173";
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({
+        status: 204,
+        headers: hildaCorsHeaders(origin)
+      });
+      return;
+    }
+
+    const body = request.postDataJSON();
+    const response = await onMessage(body);
+    await route.fulfill({
+      status: response.status || 200,
+      headers: {
+        ...hildaCorsHeaders(origin),
+        "content-type": "application/json"
+      },
+      body: JSON.stringify(response.body)
+    });
+  });
+}
+
+test("Hilda is available on customer pages and keeps recent conversation context", async ({ page }) => {
+  const requests = [];
+  await mockHilda(page, async body => {
+    requests.push(body);
+    await new Promise(resolve => setTimeout(resolve, 180));
+    return {
+      body: {
+        reply: requests.length === 1 ? "Welcome. What would you like to know?" : "I can help with that.",
+        assistant: "Hilda",
+        model: "test-model"
+      }
+    };
+  });
+
+  await page.goto("/hoodie.html", { waitUntil: "domcontentloaded" });
+  const launcher = page.getByRole("button", { name: "Open Hilda concierge" });
+  await expect(launcher).toBeVisible();
+  await expect(launcher).toContainText("Speak with Hilda");
+  await launcher.click();
+
+  const panel = page.getByRole("dialog", { name: "HILDA — The @TENACIOUS AI Concierge" });
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText(
+    "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge."
+  );
+  await page.locator(".hilda-input").fill("Hello Hilda");
+  await page.locator(".hilda-send").click();
+  await expect(page.locator(".hilda-typing")).toBeVisible();
+  await expect(page.getByText("Welcome. What would you like to know?")).toBeVisible();
+
+  await page.locator(".hilda-input").fill("Can you recommend a hoodie?");
+  await page.locator(".hilda-send").click();
+  await expect(page.getByText("I can help with that.")).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[0]).toMatchObject({
+    language: "en",
+    pageContext: "/hoodie.html",
+    messages: [{ role: "user", content: "Hello Hilda" }]
+  });
+  expect(requests[1].messages).toEqual([
+    { role: "user", content: "Hello Hilda" },
+    { role: "assistant", content: "Welcome. What would you like to know?" },
+    { role: "user", content: "Can you recommend a hoodie?" }
+  ]);
+
+  await page.goto("/stories/beanie.html", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Open Hilda concierge" })).toBeVisible();
+});
+
+test("Hilda follows Twi and Arabic language selection and can clear session context", async ({ page }) => {
+  const requests = [];
+  await mockHilda(page, async body => {
+    requests.push(body);
+    return { body: { reply: "A helpful answer.", assistant: "Hilda", model: "test-model" } };
+  });
+
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  const languageSelector = page.locator("#tenacious-language");
+  const languageLabels = {
+    en: "Open Hilda concierge",
+    fr: "Ouvrir la conciergerie Hilda",
+    es: "Abrir el servicio de conserjería de Hilda",
+    de: "Hilda-Concierge öffnen",
+    pt: "Abrir a concierge Hilda",
+    tw: "Bue Hilda concierge no",
+    ar: "افتحي خدمة هيلدا"
+  };
+  for (const [code, label] of Object.entries(languageLabels)) {
+    await languageSelector.selectOption(code);
+    await expect(page.locator(".hilda-launcher")).toHaveAttribute("aria-label", label);
+    await expect(page.locator("#hilda-panel")).toHaveAttribute(
+      "dir",
+      code === "ar" ? "rtl" : "ltr"
+    );
+  }
+  await languageSelector.selectOption("tw");
+  await page.getByRole("button", { name: "Bue Hilda concierge no" }).click();
+  await page.locator(".hilda-input").fill("Mepa wo kyɛw, boa me.");
+  await page.locator(".hilda-send").click();
+  await expect(page.getByText("A helpful answer.")).toBeVisible();
+
+  await languageSelector.selectOption("ar");
+  const panel = page.locator("#hilda-panel");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(panel).toHaveAttribute("dir", "rtl");
+  await page.locator(".hilda-input").fill("هل يمكنك مساعدتي؟");
+  await page.locator(".hilda-send").click();
+  await expect(page.getByText("A helpful answer.").nth(1)).toBeVisible();
+
+  expect(requests.map(request => request.language)).toEqual(["tw", "ar"]);
+  expect(requests[1].messages.map(message => message.role)).toEqual([
+    "user",
+    "assistant",
+    "user"
+  ]);
+  expect(requests[1].messages[0].content).toBe("Mepa wo kyɛw, boa me.");
+
+  await page.getByRole("button", { name: "امسحي المحادثة" }).click();
+  await expect(page.locator(".hilda-message-user")).toHaveCount(0);
+  await page.locator(".hilda-input").fill("مرحبا");
+  await page.locator(".hilda-send").click();
+  await expect(page.getByText("A helpful answer.")).toBeVisible();
+  expect(requests[2].messages).toEqual([{ role: "user", content: "مرحبا" }]);
+});
+
+test("Hilda shows a translated error when the AI service is unavailable", async ({ page }) => {
+  await mockHilda(page, async () => ({
+    status: 503,
+    body: { error: "service unavailable" }
+  }));
+
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#tenacious-language").selectOption("fr");
+  await page.getByRole("button", { name: "Ouvrir la conciergerie Hilda" }).click();
+  await expect(page.locator(".hilda-launcher")).toContainText("Parler avec Hilda");
+  await page.locator(".hilda-input").fill("Bonjour");
+  await page.locator(".hilda-send").click();
+  await expect(page.getByText(
+    "Hilda ne peut pas se connecter pour le moment. Réessayez ou écrivez à support@maisontenacious.com."
+  )).toBeVisible();
+});

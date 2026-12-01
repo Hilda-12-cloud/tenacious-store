@@ -162,6 +162,20 @@ test("known customer-facing dynamic strings are indexed", () => {
   ].join("\n")).toBe(0);
 });
 
+test("Hilda interface copy has translations in all seven website languages", () => {
+  const audit = JSON.parse(execFileSync(
+    "python3",
+    [path.join(__dirname, "translation-coverage.py")],
+    { encoding: "utf8" }
+  ));
+  for (const code of localeCodes) {
+    expect(
+      audit.hildaLocaleCoverage[code].missingStrings,
+      `${code} Hilda interface translations`
+    ).toEqual([]);
+  }
+});
+
 test("product catalogue copy translates descriptions, specifications, and image alt text", async ({ page }) => {
   await page.goto("/all-over-print-large-tote-bag.html", { waitUntil: "domcontentloaded" });
   const selector = page.locator("#tenacious-language");

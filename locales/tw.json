@@ -365,5 +365,21 @@
   "← Back to Shop": "← San kɔ dwadibea",
   "← CONTINUE SHOPPING": "← Kɔ so yɛ adetɔ",
   "← Return to Journal": "← San Kɔ Nsɛmma Nhoma no So",
-  "✅ Payment successful! Reference: {reference}. Amount: {amount} {currency}.": "✅ Yɛatua ka no! Nɔma: {reference}. Sika: {amount} {currency}."
+  "✅ Payment successful! Reference: {reference}. Amount: {amount} {currency}.": "✅ Yɛatua ka no! Nɔma: {reference}. Sika: {amount} {currency}.",
+  "HILDA — The @TENACIOUS AI Concierge": "HILDA — @TENACIOUS AI Concierge no",
+  "The @TENACIOUS AI Concierge": "@TENACIOUS AI Concierge no",
+  "Open Hilda concierge": "Bue Hilda concierge no",
+  "Close Hilda concierge": "To Hilda concierge no",
+  "Clear chat": "Yi nkɔmmɔ no fi hɔ",
+  "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge. How may I make your experience exceptional today?": "Akwaaba Maison Tenacious. Me din de Hilda, w'ankasa @Tenacious AI Concierge. Mɛyɛ dɛn aboa ama wo suahu ayɛ soronko nnɛ?",
+  "What makes Maison Tenacious different?": "Dɛn na ɛma Maison Tenacious yɛ soronko?",
+  "Can you recommend a product?": "Wubetumi apaw ade bi ama me?",
+  "Tell me about shipping and returns.": "Ka nneɛma a wɔde mena ne nneɛma a wotumi san de ba ho asɛm kyerɛ me.",
+  "Your messages are sent to Hilda's AI service to generate replies. Please do not share passwords or payment card details.": "Wɔde wo nkra kɔ Hilda AI dwumadi no nkyɛn na wɔde yɛ mmuae. Mfa wo password anaa sika tua kaad ho nsɛm nkyɛ.",
+  "Ask Hilda a question...": "Bisa Hilda asɛm bi...",
+  "Hilda is thinking...": "Hilda redwene...",
+  "Please enter a message.": "Kyerɛw nkra bi ansa.",
+  "Please keep your message to 1,200 characters or fewer.": "Yɛsrɛ wo, ma wo nkra nyɛ nkyerɛwde 1,200 anaa nea ɛsua.",
+  "Hilda could not connect right now. Please try again, or email support@maisontenacious.com.":   "Hilda ntumi mmue seesei. Yɛsrɛ wo, san sɔ hwɛ anaa kyerɛw email support@maisontenacious.com.",
+  "Speak with Hilda": "Wo ne Hilda nkasa"
 }

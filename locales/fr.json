@@ -2618,5 +2618,21 @@
   "☰": "Les",
   "✅ Payment successful! Reference: {reference}. Amount: {amount} {currency}.": "✅ Paiement réussi ! Référence : {reference}. Montant : {amount} {currency}.",
   "🌍": "*",
-  "🔒 Secure checkout": "Paiement sécurisé"
+  "🔒 Secure checkout": "Paiement sécurisé",
+  "HILDA — The @TENACIOUS AI Concierge": "HILDA — La conciergerie IA @TENACIOUS",
+  "The @TENACIOUS AI Concierge": "La conciergerie IA @TENACIOUS",
+  "Open Hilda concierge": "Ouvrir la conciergerie Hilda",
+  "Close Hilda concierge": "Fermer la conciergerie Hilda",
+  "Clear chat": "Effacer la conversation",
+  "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge. How may I make your experience exceptional today?": "Bienvenue chez Maison Tenacious. Je suis Hilda, votre concierge IA personnelle @Tenacious. Comment puis-je rendre votre expérience exceptionnelle aujourd'hui ?",
+  "What makes Maison Tenacious different?": "Qu'est-ce qui distingue Maison Tenacious ?",
+  "Can you recommend a product?": "Pouvez-vous me recommander un article ?",
+  "Tell me about shipping and returns.": "Parlez-moi de la livraison et des retours.",
+  "Your messages are sent to Hilda's AI service to generate replies. Please do not share passwords or payment card details.": "Vos messages sont envoyés au service d'IA de Hilda afin de générer des réponses. Ne partagez pas vos mots de passe ni les coordonnées de votre carte bancaire.",
+  "Ask Hilda a question...": "Posez une question à Hilda...",
+  "Hilda is thinking...": "Hilda réfléchit...",
+  "Please enter a message.": "Veuillez saisir un message.",
+  "Please keep your message to 1,200 characters or fewer.": "Votre message doit contenir au maximum 1 200 caractères.",
+  "Hilda could not connect right now. Please try again, or email support@maisontenacious.com.":   "Hilda ne peut pas se connecter pour le moment. Réessayez ou écrivez à support@maisontenacious.com.",
+  "Speak with Hilda": "Parler avec Hilda"
 }

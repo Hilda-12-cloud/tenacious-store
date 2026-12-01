@@ -53,6 +53,19 @@ or account implementation files were changed.
 
 ## Deployment
 
-Production deployment and live-site verification are pending. Do not treat
-the automated 100% result as evidence of fluent Twi or as a substitute for
-review by a fluent speaker.
+The translation release was committed as
+`58e3c6a5199c906cff5faba44d51b62a941d72ad` and pushed to `main`. GitHub Pages
+deployment run
+[46558628417](https://github.com/Hilda-12-cloud/tenacious-store/actions/runs/46558628417)
+completed successfully for that commit.
+
+The production home page, `/locales/tw.json`, `/hilda.js`, and `/hilda.css`
+returned HTTP 200. The live Twi catalog hash matches the committed file; the
+live Hilda JS/CSS hashes match the repository. Selecting Twi in the live
+interface set the UI language to `tw`; a Twi message reached the live Worker
+with `language: "tw"` and received a Twi-language reply. The live reply still
+used English product/technical terms, so this is integration verification,
+not proof of fluent response quality.
+
+Do not treat the automated 100% result or the live conversation as evidence
+of fluent Twi or as a substitute for review by a fluent speaker.

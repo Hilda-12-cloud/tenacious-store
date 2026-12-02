@@ -1,0 +1,140 @@
+const { test, expect } = require("@playwright/test");
+const { readdirSync } = require("node:fs");
+const { randomUUID } = require("node:crypto");
+const { join, relative, sep } = require("node:path");
+
+const ADMIN_API = "https://tenacious-payments.hildaocran3.workers.dev";
+
+test.use({ trace: "off" });
+
+function findHtmlPages(directory = process.cwd()) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const absolutePath = join(directory, entry.name);
+    if (entry.isDirectory() && ![".git", "node_modules", "test-results", "playwright-report"].includes(entry.name)) {
+      return findHtmlPages(absolutePath);
+    }
+    return entry.isFile() && entry.name.endsWith(".html")
+      ? [relative(process.cwd(), absolutePath).split(sep).join("/")]
+      : [];
+  });
+}
+
+const htmlPages = findHtmlPages();
+
+test("public admin entry validates, rejects, and clears administrator access", async ({ page }) => {
+  const acceptedToken = randomUUID();
+  const requests = [];
+
+  await page.route(`${ADMIN_API}/admin/customers**`, async route => {
+    const request = route.request();
+    const authorization = request.headers().authorization || "";
+    const url = new URL(request.url());
+    const authorized = authorization === `Bearer ${acceptedToken}`;
+    requests.push({
+      authorized,
+      hasAuthorization: Boolean(authorization),
+      urlHasCredential: url.searchParams.has("token") || url.searchParams.has("authorization")
+    });
+    await route.fulfill({
+      status: authorized ? 200 : 401,
+      contentType: "application/json",
+      body: JSON.stringify(authorized
+        ? { customers: [{ id: "customer-1", name: "Test Customer", email: "customer@example.com" }], total: 1, total_pages: 1, page: 1 }
+        : { error: "Unauthorized" })
+    });
+  });
+
+  await page.goto("/admin/");
+  await expect(page).toHaveURL(/\/admin-customers\.html$/);
+  await expect(page.getByRole("heading", { name: "Administrator sign in" })).toBeVisible();
+  await expect(page.locator("#signin-overlay")).toBeVisible();
+
+  const rejectedToken = randomUUID();
+  await page.locator("#admin-token").fill(rejectedToken);
+  await page.locator("#signin-button").click();
+  await expect(page.locator("#signin-status")).toContainText("Access denied");
+  await expect(page.locator("#signin-overlay")).toBeVisible();
+  await expect(page.locator("#admin-token")).toHaveValue("");
+  expect(await page.evaluate(() => ({
+    local: localStorage.length,
+    session: Object.keys(sessionStorage).filter(key => key !== "tenaciousAdminShortcut")
+  }))).toEqual({ local: 0, session: [] });
+
+  await page.locator("#admin-token").fill(acceptedToken);
+  await page.locator("#signin-button").click();
+  await expect(page.locator("#signin-overlay")).toBeHidden();
+  await expect(page.locator("#signout")).toBeVisible();
+  await expect(page.locator("#customer-rows")).toContainText("Test Customer");
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("tenaciousAdminShortcut"))).toBe("1");
+  expect(await page.evaluate(() => ({
+    local: localStorage.length,
+    sessionKeys: Object.keys(sessionStorage)
+  }))).toEqual({ local: 0, sessionKeys: ["tenaciousAdminShortcut"] });
+
+  await page.locator("#signout").click();
+  await expect(page.locator("#signin-overlay")).toBeVisible();
+  await expect(page.locator("#signout")).toBeHidden();
+  await expect(page.locator("#admin-token")).toHaveValue("");
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(requests).toEqual([
+    { authorized: false, hasAuthorization: true, urlHasCredential: false },
+    { authorized: true, hasAuthorization: true, urlHasCredential: false },
+    { authorized: true, hasAuthorization: true, urlHasCredential: false }
+  ]);
+});
+
+test("storefront administrator footer link and product grid fit every configured viewport", async ({ page }) => {
+  await page.goto("/index.html");
+  const adminLink = page.locator("footer a[href='/admin/']");
+  await expect(adminLink).toHaveText("Administrator");
+  await expect(adminLink).toBeVisible();
+  await page.locator("#tenacious-language").selectOption("fr");
+  await expect(adminLink).toHaveText("Administrateur");
+  await page.locator("#tenacious-language").selectOption("en");
+  await expect(adminLink).toHaveText("Administrator");
+  await expect(page.locator("#productGrid .product-card").first()).toBeVisible();
+
+  const layout = await page.evaluate(() => ({
+    width: window.innerWidth,
+    viewportWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    columns: getComputedStyle(document.querySelector("#productGrid"))
+      .gridTemplateColumns.split(" ").length
+  }));
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  if (layout.width >= 1360) {
+    expect(layout.columns).toBe(4);
+  } else if (layout.width > 1000) {
+    expect(layout.columns).toBe(3);
+  } else {
+    expect(layout.columns).toBe(2);
+  }
+});
+
+test("all static pages fit the desktop viewport without horizontal overflow", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Full-page layout audit runs on desktop only");
+  test.setTimeout(120000);
+  const overflow = [];
+
+  for (const htmlPath of htmlPages) {
+    await page.goto(`/${encodeURI(htmlPath)}`, { waitUntil: "domcontentloaded" });
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+      offenders: Array.from(document.body.querySelectorAll("*"))
+        .map(element => ({
+          tag: element.tagName,
+          className: typeof element.className === "string" ? element.className : "",
+          right: Math.round(element.getBoundingClientRect().right),
+          width: Math.round(element.getBoundingClientRect().width)
+        }))
+        .filter(element => element.right > document.documentElement.clientWidth + 1)
+        .slice(0, 5)
+    }));
+    if (widths.content > widths.viewport + 1) {
+      overflow.push({ page: htmlPath, excess: widths.content - widths.viewport, offenders: widths.offenders });
+    }
+  }
+
+  expect(overflow).toEqual([]);
+});

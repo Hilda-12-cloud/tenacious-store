@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IGNORED_PAGES = {"admin-customers.html"}
+IGNORED_PAGES = {"admin-customers.html", "admin/index.html"}
 IGNORED_NAMES = {
     "@TENACIOUS",
     "@TENACIOUS.",
@@ -307,6 +307,7 @@ def main():
         relative = path.relative_to(ROOT)
         if (
             path.name in IGNORED_PAGES
+            or relative.as_posix() in IGNORED_PAGES
             or any(
                 part in {"node_modules", ".git", "playwright-report", "test-results"}
                 for part in relative.parts

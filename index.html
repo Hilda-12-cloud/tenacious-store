@@ -1539,6 +1539,7 @@ object-fit: contain;
 object-position: center;
 }
 }
+}
 
     /* =========================
        MARQUEE
@@ -5271,6 +5272,115 @@ object-position: center;
       40px 20px;
 
   }
+}
+
+  @media (min-width: 1001px) {
+    :root {
+      --gold: #c5a059;
+      --max-width: 1440px;
+    }
+
+    .container {
+      width: min(calc(100% - 96px), var(--max-width));
+    }
+
+    header {
+      padding-top: 22px;
+    }
+
+    .navbar {
+      height: 92px;
+      gap: clamp(18px, 2.2vw, 34px);
+    }
+
+    .nav-left,
+    .nav-right {
+      gap: clamp(13px, 1.45vw, 22px);
+    }
+
+    .nav-link {
+      font-size: 9px;
+      letter-spacing: 1.3px;
+      white-space: nowrap;
+    }
+
+    .logo {
+      font-size: 25px;
+      letter-spacing: 4.5px;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(48px, 6vw, 92px);
+      padding-top: 130px;
+    }
+
+    .hero h1 {
+      max-width: 9ch;
+      font-size: clamp(60px, 6vw, 100px);
+      line-height: 1.03;
+    }
+
+    .hero-description {
+      max-width: 50ch;
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .section {
+      padding: clamp(100px, 8vw, 140px) 0;
+    }
+
+    .section-title {
+      font-size: clamp(40px, 4vw, 62px);
+    }
+
+    .shop-controls {
+      gap: 32px;
+      margin: 48px 0 32px;
+    }
+
+    .product-grid {
+      gap: 36px 22px;
+    }
+
+    .product-image {
+      height: clamp(340px, 29vw, 420px);
+      border: 1px solid rgba(245, 243, 239, 0.1);
+    }
+
+    .product-name {
+      font-size: 10px;
+      letter-spacing: 1.4px;
+    }
+
+    .product-price {
+      font-size: 13px;
+    }
+
+    .footer-grid {
+      gap: clamp(40px, 5vw, 80px);
+      padding-bottom: 72px;
+    }
+
+    .admin-entry-link {
+      opacity: 0.7;
+      font-size: 10px !important;
+      letter-spacing: 0.04em;
+    }
+
+    .admin-entry-link:hover {
+      color: var(--gold) !important;
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 1360px) {
+    .product-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
 
   </style>
 
@@ -6979,6 +7089,10 @@ object-position: center;
 
   <a href="contact.html">
     Contact
+  </a>
+
+  <a class="admin-entry-link" href="/admin/">
+    Administrator
   </a>
 
 </div>

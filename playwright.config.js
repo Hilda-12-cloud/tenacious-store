@@ -20,6 +20,10 @@ module.exports = defineConfig({
       use: { viewport: { width: 1365, height: 900 } }
     },
     {
+      name: "tablet-chromium",
+      use: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true }
+    },
+    {
       name: "mobile-chromium",
       use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
     }

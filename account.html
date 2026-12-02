@@ -73,6 +73,9 @@
     .empty{padding:36px 20px;text-align:center;border:1px dashed #393630;color:var(--muted)}
     .empty strong{display:block;color:var(--white);font-weight:500;margin-bottom:5px}
     footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:#777;font-size:10px;letter-spacing:.12em}
+    .footer-admin-link{color:inherit;font-size:9px;letter-spacing:.08em;opacity:.72}
+    .footer-admin-link:hover{color:var(--gold);opacity:1}
+    @media(min-width:1001px){.topbar{height:82px;padding-inline:clamp(40px,7vw,100px)}.toplinks{gap:30px;font-size:10px}main{width:min(1200px,calc(100% - 80px));padding:84px 0 110px}.dashboard-head{margin-bottom:40px}.account-nav{margin-bottom:32px}.panel{padding:36px}footer{display:flex;justify-content:center;align-items:center;gap:16px}}
     @media(max-width:720px){main{padding-top:42px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.order-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.toplinks{gap:14px;font-size:9px}}
     @media(max-width:460px){.topbar{height:62px;padding:0 16px}.toplinks a:not(:last-child){display:none}.dashboard-head{align-items:flex-start}.logout{padding:9px 10px}.info-grid{grid-template-columns:1fr}.order-top{flex-direction:column}.account-nav button{padding-inline:11px}}
   </style>
@@ -125,7 +128,7 @@
       <p class="status" id="dashboard-status" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <footer>@TENACIOUS · RESILIENT BY CHOICE</footer>
+  <footer>@TENACIOUS · RESILIENT BY CHOICE <a class="footer-admin-link" href="/admin/">Administrator</a></footer>
   <script src="customer-account.js" defer></script>
   <script src="admin-shortcut.js" defer></script>
 </body>

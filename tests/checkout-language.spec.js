@@ -15,7 +15,7 @@ async function fillCheckoutForm(page) {
   await page.locator("#postcode").fill("00233");
 }
 
-test("checkout preserves all seven languages through quote and payment return", async ({ page }) => {
+test("checkout preserves each available language through quote and payment return", async ({ page }) => {
   const quoteRequests = [];
   const initializeRequests = [];
   const providerRequests = [];
@@ -107,7 +107,7 @@ test("checkout preserves all seven languages through quote and payment return", 
 
   await page.goto("/checkout.html", { waitUntil: "domcontentloaded" });
   const languageSelector = page.locator("#tenacious-language");
-  const languages = ["en", "fr", "es", "de", "pt", "tw", "ar"];
+  const languages = ["en", "fr", "es", "tw", "pt", "ar", "de"];
   const translatedLanguageLabels = {
     en: "Language",
     fr: "Langue",

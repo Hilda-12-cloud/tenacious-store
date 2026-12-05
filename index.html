@@ -900,10 +900,28 @@
         center;
 
       justify-content:
-        center;
+        flex-start;
 
       gap:
         28px;
+
+      box-sizing:
+        border-box;
+
+      height:
+        100vh;
+
+      height:
+        100dvh;
+
+      overflow-y:
+        auto;
+
+      overscroll-behavior:
+        contain;
+
+      -webkit-overflow-scrolling:
+        touch;
 
       transform:
         translateX(100%);
@@ -921,8 +939,72 @@
 
     }
 
+    .mobile-menu-links {
 
-    .mobile-menu a {
+      display:
+        flex;
+
+      flex-direction:
+        column;
+
+      align-items:
+        center;
+
+      justify-content:
+        center;
+
+      gap:
+        16px;
+
+      width:
+        calc(100% - 32px);
+
+      max-width:
+        420px;
+
+      flex-shrink:
+        0;
+
+      box-sizing:
+        border-box;
+
+      padding:
+        80px 24px 40px;
+
+      margin:
+        auto;
+
+    }
+
+
+    .mobile-menu .mobile-link {
+
+      display:
+        block;
+
+      min-height:
+        44px;
+
+      flex-shrink:
+        0;
+
+      width:
+        100%;
+
+      box-sizing:
+        border-box;
+
+      padding:
+        6px 12px;
+
+      text-align:
+        center;
+
+      line-height:
+        1.5;
+
+      white-space:
+        normal;
 
       font-family:
         "Cinzel",
@@ -946,7 +1028,19 @@
         30px;
 
       right:
+        auto;
+
+      inset-inline-end:
         30px;
+
+      min-width:
+        44px;
+
+      min-height:
+        44px;
+
+      z-index:
+        1;
 
       background:
         none;
@@ -5413,7 +5507,12 @@ object-position: center;
 ========================= -->
 
 <div class="mobile-menu"
-     id="mobileMenu">
+     id="mobileMenu"
+     role="dialog"
+     aria-modal="true"
+     aria-label="Main navigation"
+     aria-hidden="true"
+     inert>
 
   <button class="close-menu"
           id="closeMenu"
@@ -5424,7 +5523,8 @@ object-position: center;
   </button>
 
 
-  <div class="mobile-menu-links">
+  <nav class="mobile-menu-links"
+       aria-label="Main navigation">
 
     <a href="#home"
        class="mobile-link">
@@ -5495,7 +5595,7 @@ object-position: center;
 
     </a>
 
-  </div>
+  </nav>
 
 </div>
 
@@ -5514,7 +5614,9 @@ object-position: center;
 
         <button class="menu-toggle"
                 id="menuToggle"
-                aria-label="Open menu">
+                aria-label="Open menu"
+                aria-controls="mobileMenu"
+                aria-expanded="false">
 
           ☰
 
@@ -11465,9 +11567,27 @@ function renderCart() {
             "active"
           );
 
+          mobileMenu.removeAttribute(
+            "inert"
+          );
+
+          mobileMenu.setAttribute(
+            "aria-hidden",
+            "false"
+          );
+
+          this.setAttribute(
+            "aria-expanded",
+            "true"
+          );
+
           document.body.classList.add(
             "no-scroll"
           );
+
+          document
+            .getElementById("closeMenu")
+            .focus();
 
         }
       );
@@ -11480,6 +11600,20 @@ function renderCart() {
         closeMobileMenu
       );
 
+    mobileMenu.addEventListener(
+      "click",
+      function(event) {
+
+        if (
+          !event.target.closest(".mobile-menu-links") &&
+          !event.target.closest("#closeMenu")
+        ) {
+          closeMobileMenu();
+        }
+
+      }
+    );
+
 
     document
       .querySelectorAll(".mobile-link")
@@ -11487,21 +11621,90 @@ function renderCart() {
 
         link.addEventListener(
           "click",
-          closeMobileMenu
+          function() {
+
+            closeMobileMenu(false);
+
+          }
         );
 
       });
 
+    document.addEventListener(
+      "keydown",
+      function(event) {
 
-    function closeMobileMenu() {
+        if (!mobileMenu.classList.contains("active")) {
+          return;
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeMobileMenu();
+          return;
+        }
+
+        if (event.key !== "Tab") {
+          return;
+        }
+
+        const focusable = Array.from(
+          mobileMenu.querySelectorAll(
+            'button:not([disabled]), a[href]:not([hidden])'
+          )
+        ).filter(element => element.getClientRects().length > 0);
+
+        if (!focusable.length) {
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+
+      }
+    );
+
+
+    function closeMobileMenu(restoreFocus = true) {
 
       mobileMenu.classList.remove(
         "active"
       );
 
+      mobileMenu.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      mobileMenu.setAttribute(
+        "inert",
+        ""
+      );
+
+      document
+        .getElementById("menuToggle")
+        .setAttribute(
+          "aria-expanded",
+          "false"
+        );
+
       document.body.classList.remove(
         "no-scroll"
       );
+
+      if (restoreFocus) {
+        document
+          .getElementById("menuToggle")
+          .focus();
+      }
 
     }
 

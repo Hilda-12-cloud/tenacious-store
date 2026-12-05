@@ -13,6 +13,11 @@ const brandNames = new Set([
   "Resilient by Choice.",
   "RESILIENT BY CHOICE",
   "RESILIENT BY CHOICE.",
+  "@TENACIOUS | Resilient by Choice",
+  "@TENACIOUS · RESILIENT BY CHOICE",
+  "@TENACIOUS — RESILIENT BY CHOICE.",
+  "Messages | @TENACIOUS",
+  "Tenacious Circle | @TENACIOUS",
   "BUILT TO ENDURE",
   "BUILT TO",
   "ENDURE.",
@@ -123,6 +128,28 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
           !/\b(?:Burro|Heather|Kelly|Royal|Navy|Raspberry|Red|Pink|Burgundy|Cranberry|Charcoal|Spruce|Pebble|Khaki|Pistachio|Burnt Orange)\b.*\b(?:Hoodie|Beanie|Dad Hat|T-Shirt|Sweatshirt|Vest)\b/i.test(key)) {
         expect(locale[key], `${code}.${key} must be translated`).not.toBe(key);
       }
+    }
+  }
+});
+
+test("existing locale catalogs preserve official brand wording and contain no masked brand tokens", () => {
+  const source = readLocale("en");
+  const officialPhrases = [
+    "Maison Tenacious",
+    "@TENACIOUS",
+    "Resilient by Choice",
+    "Resilient by Choice."
+  ];
+
+  for (const code of ["fr", "es", "tw", "pt", "ar", "de"]) {
+    const locale = readLocale(code);
+    for (const phrase of officialPhrases) {
+      if (Object.prototype.hasOwnProperty.call(source, phrase)) {
+        expect(locale[phrase], `${code}.${phrase} is official brand wording`).toBe(phrase);
+      }
+    }
+    for (const [key, value] of Object.entries(locale)) {
+      expect(value, `${code}.${key} contains a masked brand token`).not.toMatch(/\bBRAND\d+\b/);
     }
   }
 });

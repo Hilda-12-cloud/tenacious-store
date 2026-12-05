@@ -5,10 +5,11 @@
     en: "English",
     fr: "Français",
     es: "Español",
-    de: "Deutsch",
-    pt: "Português",
     tw: "Twi",
-    ar: "العربية"
+    nl: "Nederlands (not available)",
+    pt: "Português",
+    ar: "العربية",
+    de: "Deutsch"
   };
   const languageKey = "tenaciousLanguage";
   const translations = {};
@@ -206,6 +207,7 @@
 
     const selector = document.createElement("select");
     selector.id = "tenacious-language";
+    selector.dataset.noTranslate = "";
     selector.setAttribute("aria-label", translate("Choose language"));
     selector.setAttribute("aria-labelledby", label.id);
     Object.keys(languages).forEach(function (code) {
@@ -215,10 +217,16 @@
       selector.appendChild(option);
     });
     selector.value = activeLanguage;
+    const status = document.createElement("span");
+    status.className = "tenacious-language-status";
+    status.id = "tenacious-language-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.hidden = true;
     selector.addEventListener("change", function () {
       selectLanguage(selector.value);
     });
-    wrapper.append(label, selector);
+    wrapper.append(label, selector, status);
 
     const currencyControl = document.querySelector(
       ".currency-selector, .cart-currency select, #productCurrencySelector, #blanketCurrency"
@@ -248,6 +256,7 @@
       .tenacious-language-control{display:inline-flex;align-items:center;gap:7px;color:#c5a059;font:600 10px/1.3 Montserrat,Arial,sans-serif;letter-spacing:.06em}
       .tenacious-language-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
       .tenacious-language-control select{max-width:122px;min-height:34px;padding:6px 24px 6px 9px;border:1px solid #49402f;border-radius:2px;background:#111;color:#f5f3ef;font:inherit;letter-spacing:normal;cursor:pointer}
+      .tenacious-language-status{position:absolute;inset-block-start:100%;inset-inline-end:0;max-width:min(280px,90vw);padding:7px 10px;background:#111;color:#f5f3ef;border:1px solid #c5a059;font:500 12px/1.4 Arial,sans-serif;letter-spacing:normal}
       .tenacious-language-control select:focus-visible{outline:2px solid #c5a059;outline-offset:2px}
       .tenacious-language-floating{position:fixed;z-index:1000;inset-block-start:12px;inset-inline-end:14px;padding:6px 8px;background:rgba(8,8,8,.94);border:1px solid rgba(197,160,89,.35)}
       .tenacious-language-control select option{background:#111;color:#f5f3ef}
@@ -261,8 +270,7 @@
     document.head.appendChild(style);
   }
 
-  async function loadLocale(language) {
-    if (translations[language]) return translations[language];
+  async function fetchLocale(language) {
     const script = document.currentScript || document.querySelector('script[src$="language.js"]');
     const base = script && script.src ? script.src : new URL("language.js", document.baseURI).href;
     const response = await fetch(new URL("locales/" + language + ".json", base));
@@ -273,19 +281,38 @@
     if (!dictionary || typeof dictionary !== "object" || Array.isArray(dictionary)) {
       throw new Error("The " + language + " language file is invalid.");
     }
+    return dictionary;
+  }
+
+  function placeholderSignature(value) {
+    return Array.from(value.matchAll(/\{([^}]+)\}/g), function (match) {
+      return match[1];
+    }).sort().join("\u0000");
+  }
+
+  async function loadLocale(language) {
+    if (translations[language]) return translations[language];
+    const dictionary = await fetchLocale(language);
+    for (const [key, value] of Object.entries(dictionary)) {
+      if (typeof value !== "string" || !value.trim() ||
+          placeholderSignature(key) !== placeholderSignature(value)) {
+        throw new Error("The " + language + " language file contains an invalid entry: " + key);
+      }
+    }
+    if (language !== "en") {
+      const source = translations.en || await fetchLocale("en");
+      const sourceKeys = Object.keys(source).sort();
+      const localeKeys = Object.keys(dictionary).sort();
+      if (JSON.stringify(sourceKeys) !== JSON.stringify(localeKeys)) {
+        throw new Error("The " + language + " language file does not match the English catalog.");
+      }
+      translations.en = source;
+    }
     translations[language] = dictionary;
     return dictionary;
   }
 
-  async function selectLanguage(language) {
-    if (!Object.prototype.hasOwnProperty.call(languages, language)) {
-      console.error("Unsupported language selected:", language);
-      return;
-    }
-    const request = ++languageRequest;
-    setDocumentLanguage(language);
-    const selector = document.getElementById("tenacious-language");
-    if (selector) selector.value = language;
+  function saveLanguagePreference(language) {
     try {
       localStorage.setItem(languageKey, language);
     } catch (error) {
@@ -296,14 +323,37 @@
     } catch (error) {
       console.warn("Could not save the session language preference:", error);
     }
+  }
+
+  async function selectLanguage(language) {
+    if (!Object.prototype.hasOwnProperty.call(languages, language)) {
+      console.error("Unsupported language selected:", language);
+      return;
+    }
+    if (language === activeLanguage) {
+      const currentSelector = document.getElementById("tenacious-language");
+      if (currentSelector) currentSelector.value = activeLanguage;
+      saveLanguagePreference(language);
+      return;
+    }
+    const request = ++languageRequest;
+    const selector = document.getElementById("tenacious-language");
+    const status = document.getElementById("tenacious-language-status");
 
     try {
       const dictionary = language === "en" ? {} : await loadLocale(language);
       if (request !== languageRequest) return;
+      setDocumentLanguage(language);
       activeDictionary = dictionary;
       reverseDictionary = buildReverseDictionary(activeDictionary);
       if (document.head) translateTree(document.head);
       if (document.body) translateTree(document.body);
+      if (selector) selector.value = language;
+      if (status) {
+        status.hidden = true;
+        status.textContent = "";
+      }
+      saveLanguagePreference(language);
       const visibleLabel = document.querySelector(".tenacious-language-label");
       if (visibleLabel) visibleLabel.textContent = translate("Language");
       if (selector) selector.setAttribute("aria-label", translate("Choose language"));
@@ -312,9 +362,11 @@
       }));
     } catch (error) {
       if (request !== languageRequest) return;
-      activeDictionary = {};
-      reverseDictionary = {};
-      if (document.body) translateTree(document.body);
+      if (selector) selector.value = activeLanguage;
+      if (status) {
+        status.textContent = translate("The request could not be completed.");
+        status.hidden = false;
+      }
       console.error("Language translation could not be loaded:", error);
     }
   }
@@ -355,7 +407,7 @@
     document.head.appendChild(script);
   }
 
-  setDocumentLanguage(readSavedLanguage());
+  setDocumentLanguage("en");
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {

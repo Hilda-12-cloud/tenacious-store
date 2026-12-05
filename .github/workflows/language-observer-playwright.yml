@@ -78,13 +78,63 @@ jobs:
           test ! -e _site/TRANSLATION_AUDIT.md
           node <<'NODE'
           const fs = require("node:fs");
+          const path = require("node:path");
+          const codes = ["en", "fr", "es", "tw", "pt", "ar", "de"];
           const source = JSON.parse(fs.readFileSync("_site/locales/en.json", "utf8"));
-          const twi = JSON.parse(fs.readFileSync("_site/locales/tw.json", "utf8"));
           const sourceKeys = Object.keys(source).sort();
-          const twiKeys = Object.keys(twi).sort();
-          if (JSON.stringify(sourceKeys) !== JSON.stringify(twiKeys) ||
-              twiKeys.some(key => typeof twi[key] !== "string" || !twi[key].trim())) {
-            throw new Error("Twi production catalog is incomplete or contains empty values");
+          function validateLocale(file, code) {
+            const locale = JSON.parse(fs.readFileSync(file, "utf8"));
+            const keys = Object.keys(locale).sort();
+            if (JSON.stringify(sourceKeys) !== JSON.stringify(keys) ||
+                keys.some(key => typeof locale[key] !== "string" || !locale[key].trim())) {
+              throw new Error(`Locale catalog is incomplete or invalid: ${code}`);
+            }
+            for (const key of sourceKeys) {
+              const placeholders = value =>
+                [...value.matchAll(/\{([^}]+)\}/g)].map(match => match[1]).sort().join("|");
+              if (placeholders(key) !== placeholders(locale[key])) {
+                throw new Error(`Placeholder mismatch in ${code}: ${key}`);
+              }
+            }
+          }
+
+          for (const code of codes) {
+            const file = path.join("_site/locales", `${code}.json`);
+            if (!fs.existsSync(file)) throw new Error(`Missing production locale: ${code}`);
+            validateLocale(file, code);
+          }
+
+          const dutchFile = path.join("_site/locales", "nl.json");
+          const reviewFile = path.join("_site/locales", "translation-review.json");
+          if (fs.existsSync(dutchFile)) {
+            validateLocale(dutchFile, "nl");
+            if (!fs.existsSync(reviewFile)) {
+              throw new Error("Dutch review record is required when a Dutch catalog is included.");
+            }
+            const reviews = JSON.parse(fs.readFileSync(reviewFile, "utf8"));
+            const dutchReview = reviews.nl;
+            if (!dutchReview || typeof dutchReview.reviewer !== "string" ||
+                !dutchReview.reviewer.trim() ||
+                typeof dutchReview.reviewedAt !== "string" ||
+                Number.isNaN(Date.parse(dutchReview.reviewedAt)) ||
+                !Array.isArray(dutchReview.reviewedKeys) ||
+                JSON.stringify([...new Set(dutchReview.reviewedKeys)].sort()) !==
+                  JSON.stringify(sourceKeys)) {
+              throw new Error("Dutch catalog must have a complete human review record.");
+            }
+          } else {
+            if (fs.existsSync(reviewFile)) {
+              throw new Error("A Dutch review record exists but locales/nl.json is missing.");
+            }
+            const languageSource = fs.readFileSync("_site/language.js", "utf8");
+            if (!languageSource.includes('nl: "Nederlands (not available)"')) {
+              throw new Error("The selector must disclose that Dutch is unavailable.");
+            }
+            console.warn("Dutch catalog is absent; the selector marks Dutch unavailable.");
+          }
+          fs.rmSync(reviewFile, { force: true });
+          if (fs.existsSync(reviewFile)) {
+            throw new Error("The private translation review record must not be deployed.");
           }
           NODE
       - name: Upload GitHub Pages artifact

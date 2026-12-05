@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "audit:locales": "node tests/audit-locales.js",
     "test:browser": "playwright test"
   },
   "devDependencies": {

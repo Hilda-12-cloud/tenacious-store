@@ -130,15 +130,14 @@ test("Hilda follows Twi and Arabic language selection and can clear session cont
   await expect(panel).toHaveAttribute("dir", "rtl");
   await page.locator(".hilda-input").fill("هل يمكنك مساعدتي؟");
   await page.locator(".hilda-send").click();
-  await expect(page.getByText("A helpful answer.").nth(1)).toBeVisible();
+  await expect(page.locator(".hilda-message-assistant").last()).toHaveText("A helpful answer.");
 
   expect(requests.map(request => request.language)).toEqual(["tw", "ar"]);
-  expect(requests[1].messages.map(message => message.role)).toEqual([
-    "user",
-    "assistant",
-    "user"
+  expect(requests[1].messages).toEqual([
+    { role: "user", content: "Mepa wo kyɛw, boa me." },
+    { role: "assistant", content: "A helpful answer." },
+    { role: "user", content: "هل يمكنك مساعدتي؟" }
   ]);
-  expect(requests[1].messages[0].content).toBe("Mepa wo kyɛw, boa me.");
 
   await page.getByRole("button", { name: "امسحي المحادثة" }).click();
   await expect(page.locator(".hilda-message-user")).toHaveCount(0);
@@ -146,6 +145,77 @@ test("Hilda follows Twi and Arabic language selection and can clear session cont
   await page.locator(".hilda-send").click();
   await expect(page.getByText("A helpful answer.")).toBeVisible();
   expect(requests[2].messages).toEqual([{ role: "user", content: "مرحبا" }]);
+});
+
+test("Hilda sends the exact selected code for every currently available locale", async ({ page }) => {
+  const requests = [];
+  await mockHilda(page, async body => {
+    requests.push(body);
+    return { body: { reply: "Test response", assistant: "Hilda" } };
+  });
+
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.locator(".hilda-launcher").click();
+  const selector = page.locator("#tenacious-language");
+  const codes = ["en", "fr", "es", "tw", "pt", "ar", "de"];
+
+  for (const code of codes) {
+    await selector.selectOption(code);
+    await expect(page.locator("html")).toHaveAttribute("lang", code);
+    await page.locator(".hilda-input").fill(`Code check ${code}`);
+    await page.locator(".hilda-send").click();
+    await expect(page.locator(".hilda-message-assistant").last()).toHaveText("Test response");
+  }
+
+  expect(requests.map(request => request.language)).toEqual(codes);
+  for (const [index, code] of codes.entries()) {
+    expect(requests[index].messages.at(-1)).toEqual({
+      role: "user",
+      content: `Code check ${code}`
+    });
+  }
+});
+
+test("Hilda preserves conversation and invalidates an in-flight reply after a language change", async ({ page }) => {
+  const requests = [];
+  await page.route(CHAT_URL, async route => {
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    if (requests.length === 1) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    try {
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ reply: `Reply ${requests.length}`, assistant: "Hilda" })
+      });
+    } catch (error) {
+      if (!/abort|closed|handled/i.test(String(error))) throw error;
+    }
+  });
+
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.locator(".hilda-launcher").click();
+  await page.locator(".hilda-input").fill("Question in English");
+  await page.locator(".hilda-send").click();
+  await expect(page.locator(".hilda-typing")).toBeVisible();
+  await page.locator("#tenacious-language").selectOption("fr");
+  await expect(page.locator(".hilda-typing")).toBeHidden();
+  await page.waitForTimeout(600);
+  await expect(page.locator(".hilda-message-assistant")).toHaveCount(0);
+  await expect(page.locator(".hilda-message-user")).toHaveText("Question in English");
+
+  await page.locator(".hilda-input").fill("Question en français");
+  await page.locator(".hilda-send").click();
+  await expect(page.locator(".hilda-message-assistant")).toHaveText("Reply 2");
+  expect(requests.map(request => request.language)).toEqual(["en", "fr"]);
+  expect(requests[0].messages).toEqual([
+    { role: "user", content: "Question in English" }
+  ]);
+  expect(requests[1].messages).toEqual([
+    { role: "user", content: "Question in English" },
+    { role: "user", content: "Question en français" }
+  ]);
 });
 
 test("Hilda shows a translated error when the AI service is unavailable", async ({ page }) => {

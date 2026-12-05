@@ -207,6 +207,7 @@
     setSending(true);
 
     const currentRequest = ++requestNumber;
+    const language = window.TenaciousLanguage.getLanguage();
     const requestController = new AbortController();
     controller = requestController;
     const timeout = window.setTimeout(function () {
@@ -219,7 +220,7 @@
         headers: { "Content-Type": "application/json" },
         signal: requestController.signal,
         body: JSON.stringify({
-          language: window.TenaciousLanguage.getLanguage(),
+          language: language,
           messages: history.slice(-HISTORY_LIMIT).map(function (message) {
             return {
               role: message.role,
@@ -267,6 +268,14 @@
     input.focus();
   }
 
+  function resetForLanguageChange() {
+    requestNumber += 1;
+    if (controller) controller.abort();
+    controller = null;
+    setSending(false);
+    renderLanguage();
+  }
+
   launcher.addEventListener("click", function () {
     const opening = panel.hidden;
     panel.hidden = !opening;
@@ -283,7 +292,7 @@
     event.preventDefault();
     sendMessage(input.value);
   });
-  window.addEventListener("tenaciouslanguagechange", renderLanguage);
+  window.addEventListener("tenaciouslanguagechange", resetForLanguageChange);
 
   loadStylesheet();
   renderLanguage();

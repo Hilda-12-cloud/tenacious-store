@@ -1,10 +1,23 @@
+
 (function () {
   "use strict";
 
-  // Preserve authenticated admin shortcut.
-  const isAdmin = sessionStorage.getItem("tenaciousAdminShortcut") === "1";
-  document.querySelectorAll("[data-admin-shortcut]").forEach(function (link) {
-    link.hidden = !isAdmin;
+  // Show the Administrator menu link only on the exact /admin entry page.
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const isAdminEntry = path === "/admin";
+
+  document.querySelectorAll(
+    ".admin-entry-link, [data-admin-shortcut]"
+  ).forEach(function (link) {
+    link.hidden = !isAdminEntry;
+
+    if (!isAdminEntry) {
+      link.setAttribute("aria-hidden", "true");
+      link.setAttribute("tabindex", "-1");
+    } else {
+      link.removeAttribute("aria-hidden");
+      link.removeAttribute("tabindex");
+    }
   });
 
   // Official @TENACIOUS social profiles.

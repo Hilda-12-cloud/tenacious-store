@@ -1,1 +1,9 @@
+cd /workspaces/tenacious-store
 
+touch .nojekyll
+
+git add .nojekyll
+
+git commit -m "Trigger GitHub Pages rebuild"
+
+git push origin main

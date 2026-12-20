@@ -6,7 +6,7 @@ interface Env { DB:D1Database; RP_ID?:string; ALLOWED_ORIGINS?:string; }
 const now=()=>new Date().toISOString();
 const uid=(n=32)=>{const b=crypto.getRandomValues(new Uint8Array(n));return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");};
 const b64=(b:Uint8Array)=>btoa(String.fromCharCode(...b));
-const b64url=(b:Uint8Array)=>b64(b).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+const b64url=(b:Uint8Array)=>b64(b).split("+").join("-").split("/").join("_").replace(/=+$/g,"");
 const unb64=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=(b:ArrayBuffer)=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
 const hash=async(s:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));

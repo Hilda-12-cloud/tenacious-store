@@ -393,7 +393,7 @@
         growthProfile = payloadData(body);
         const board = await api("/customer/leaderboard", { headers: { Authorization: "Bearer " + token } });
         leaderboardData = payloadData(board);
-        formStatus.textContent = "Your leaderboard settings have been saved.";
+        setStatus(dashboardStatus, "Leaderboard settings saved.", "success");
         renderGrowthView();
       } catch (error) {
         formStatus.textContent = error.message || "Your settings could not be saved.";

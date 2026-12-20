@@ -179,10 +179,12 @@
         const link=el("button","text-button","Open invoice");
         link.addEventListener("click",async()=>{
           try{
+            if(location.hostname.endsWith(".pages.dev")) throw new Error("Staging account actions are paused until a separate staging backend is connected.");
             const response=await fetch(API+"/customer/orders/"+encodeURIComponent(o.order_ref)+"/invoice",{headers:{Authorization:"Bearer "+token()}});
             if(!response.ok)throw new Error("Invoice unavailable.");
-            const blob=await response.blob(),url=URL.createObjectURL(blob),win=window.open(url,"_blank","noopener");
-            if(!win)throw new Error("Allow pop-ups to view your invoice.");
+            const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");
+            link.href=url;link.target="_blank";link.rel="noopener noreferrer";document.body.append(link);link.click();link.remove();
+            window.setTimeout(()=>URL.revokeObjectURL(url),60000);
           }catch(e){setStatus(e.message,"error");}
         });
         row.append(link);c.append(row);

@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS passkey_user_handles (
 
 CREATE TABLE IF NOT EXISTS passkey_credentials (
   credential_id TEXT PRIMARY KEY,
-  customer_id TEXT NOT NULL,
+  customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
   user_handle TEXT NOT NULL,
   public_key TEXT NOT NULL,
   sign_count INTEGER NOT NULL DEFAULT 0 CHECK (sign_count >= 0),

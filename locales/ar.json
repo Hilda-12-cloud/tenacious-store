@@ -2694,5 +2694,11 @@
   "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.": "لا تلغي هذه السياسة أي حقوق إلزامية للمستهلك أو تنتقص منها بموجب القوانين السارية على عملية الشراء. إذا كان القانون المحلي يوفر حقًا في الإلغاء أو الإرجاع أو استرداد الأموال أو أي تعويض آخر أوسع من تغطية Printful المعتادة، فسنقيّم الحقوق المنطبقة قانونًا ونلتزم بها.",
   "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.": "عند الموافقة على استرداد قيمة مشترياتك، سنرتب ذلك عبر وسيلة الدفع الأصلية متى كان ذلك مدعومًا. ويعتمد وقت ظهور المبلغ في حسابك على مزود الدفع والمؤسسة المالية. إن تعويض Printful لنا واسترداد المبلغ لك كعميل عمليتان منفصلتان؛ وسنبقيك على اطلاع بحالتهما.",
   "Your order number;": "رقم طلبك؛",
-  "with:": "مع:"
+  "with:": "مع:",
+  "Confirming your email and signing you in…": "جارٍ تأكيد بريدك الإلكتروني وتسجيل دخولك…",
+  "Resend link in": "إعادة إرسال الرابط خلال",
+  "Sending your secure sign-in link…": "جارٍ إرسال رابط تسجيل الدخول الآمن…",
+  "This verification link could not be confirmed. Request a new link.": "تعذّر تأكيد رابط التحقق هذا. اطلب رابطًا جديدًا.",
+  "This verification link is missing or has expired. Request a new link.": "رابط التحقق هذا غير موجود أو انتهت صلاحيته. اطلب رابطًا جديدًا.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "رابط تسجيل الدخول الآمن جاهز. اختر «تأكيد وتسجيل الدخول» للمتابعة."
 }

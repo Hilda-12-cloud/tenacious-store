@@ -83,8 +83,8 @@ async function consumeChallenge(env: Env, challenge: string, purpose: "registrat
   ).bind(challenge, purpose, now()).first<{ id: string; customer_id: string | null; credential_id: string | null }>();
   if (!row) return null;
   const changed = await env.DB.prepare(
-    "UPDATE passkey_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL",
-  ).bind(now(), row.id).run();
+    "UPDATE passkey_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL AND expires_at>?",
+  ).bind(now(), row.id, now()).run();
   return changed.meta.changes === 1 ? row : null;
 }
 

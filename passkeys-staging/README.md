@@ -15,7 +15,8 @@ This Worker is a staging-only implementation. It is not connected to the product
 - POST `/customer/passkeys/register/options` — requires a valid staging Bearer session.
 - POST `/customer/passkeys/register/verify` — verifies and stores a credential for that session's customer.
 - POST `/customer/passkeys/authenticate/options` — starts discoverable-credential authentication; it does not require an email address.
-- POST `/customer/passkeys/authenticate/verify` — verifies the assertion and issues a 30-day staging session.
+- POST `/customer/passkeys/authenticate/verify` — verifies the assertion and issues a 30-day `Secure; HttpOnly; SameSite=Strict` staging session cookie (the raw session token is not returned in JSON).
+- Registration accepts the short-lived test bootstrap Bearer token or the protected staging session cookie. The production integration must use the existing production cookie/session conventions after a separate review.
 
 ## Important integration boundary
 The production customer session uses the same SHA-256 bearer-token hash pattern. The staging Worker deliberately checks only staging D1. Production sessions cannot authenticate against staging and staging sessions cannot authenticate against production. A later integration must be deployed as a reviewed change to the production Worker and must reuse its existing `customerSession` / session-creation helpers.

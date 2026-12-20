@@ -1,0 +1,14 @@
+name = "tenacious-passkeys-staging"
+main = "src/index.ts"
+compatibility_date = "2026-12-20"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tenacious-passkeys-staging"
+database_id = "9f9070b0-65e2-411f-a719-9a38a292e6a0"
+
+[vars]
+RP_ID = "maisontenacious.com"
+RP_NAME = "Maison Tenacious"
+ALLOWED_ORIGIN = "https://maisontenacious.com"

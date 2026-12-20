@@ -176,7 +176,8 @@ async function authenticationVerify(request: Request, env: Env) {
   try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
   const response = body?.response;
   const credentialId = response?.id;
-  if (typeof credentialId !== "string") return json({ error: "invalid_response" }, 400);
+  if (typeof credentialId !== "string" || credentialId.length > 1024) return json({ error: "invalid_response" }, 400);
+  if (!(await rateLimit(env, `credential:${credentialId}`, 10))) return json({ error: "rate_limited" }, 429);
   const clientData = response.response?.clientDataJSON;
   if (typeof clientData !== "string") return json({ error: "invalid_response" }, 400);
   let decoded: any;
@@ -248,6 +249,12 @@ export default {
           }
         }
       } catch { /* The route returns the standard invalid-JSON response. */ }
+    }
+    if (url.pathname.startsWith("/customer/passkeys/register/")) {
+      const customer = await customerFromSession(request, env);
+      if (customer && !(await rateLimit(env, `customer:${customer.id}`, 10))) {
+        return json({ error: "rate_limited" }, 429);
+      }
     }
     const response = await handler(request, env);
     response.headers.set("access-control-allow-origin", allowedOrigin);

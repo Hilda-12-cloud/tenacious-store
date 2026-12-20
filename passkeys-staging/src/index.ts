@@ -90,7 +90,7 @@ async function consumeChallenge(env: Env, challenge: string, purpose: "registrat
 async function registrationOptions(request: Request, env: Env) {
   const customer = await customerFromSession(request, env);
   if (!customer) return json({ error: "unauthorized" }, 401);
-  const rpID = env.RP_ID || "maisontenacious.com";
+  const rpID = env.RP_ID || "tenacious-passkeys-staging.hildaocran3.workers.dev";
   const handle = await env.DB.prepare("SELECT user_handle FROM passkey_user_handles WHERE customer_id=?").bind(customer.id).first<{ user_handle: string }>();
   const userHandle = handle?.user_handle || randomId(32);
   if (!handle) {
@@ -106,7 +106,7 @@ async function registrationOptions(request: Request, env: Env) {
     userName: customer.email,
     userDisplayName: customer.full_name || customer.email,
     attestationType: "none",
-    authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+    authenticatorSelection: { residentKey: "required", userVerification: "required" },
     excludeCredentials: (existing.results || []).map((row) => ({
       id: row.credential_id,
       transports: JSON.parse(row.transports_json || "[]"),
@@ -132,8 +132,8 @@ async function registrationVerify(request: Request, env: Env) {
     const verification = await verifyRegistrationResponse({
       response: body.response,
       expectedChallenge: decoded.challenge,
-      expectedOrigin: env.ALLOWED_ORIGIN || "https://maisontenacious.com",
-      expectedRPID: env.RP_ID || "maisontenacious.com",
+      expectedOrigin: env.ALLOWED_ORIGIN || "https://tenacious-passkeys-staging.hildaocran3.workers.dev",
+      expectedRPID: env.RP_ID || "tenacious-passkeys-staging.hildaocran3.workers.dev",
       requireUserVerification: false,
     });
     if (!verification.verified || !verification.registrationInfo) return json({ error: "passkey_not_verified" }, 400);
@@ -161,19 +161,11 @@ async function registrationVerify(request: Request, env: Env) {
 async function authenticationOptions(request: Request, env: Env) {
   let body: any;
   try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "invalid_email" }, 400);
-  const customer = await env.DB.prepare("SELECT id FROM customers WHERE lower(email)=?").bind(email).first<{ id: string }>();
-  const credentials = customer ? await env.DB.prepare(
-    "SELECT credential_id,transports_json FROM passkey_credentials WHERE customer_id=? AND revoked_at IS NULL",
-  ).bind(customer.id).all<{ credential_id: string; transports_json: string }>() : { results: [] as { credential_id: string; transports_json: string }[] };
+  // Discoverable credentials keep this response independent of the submitted email,
+  // preventing account enumeration through different allowCredentials lists.
   const options = await generateAuthenticationOptions({
-    rpID: env.RP_ID || "maisontenacious.com",
-    userVerification: "preferred",
-    allowCredentials: (credentials.results || []).map((row) => ({
-      id: row.credential_id,
-      transports: JSON.parse(row.transports_json || "[]"),
-    })),
+    rpID: env.RP_ID || "tenacious-passkeys-staging.hildaocran3.workers.dev",
+    userVerification: "required",
   });
   const challengeId = await saveChallenge(env, options.challenge, customer?.id || null, null, "authentication");
   return json({ options, challengeId });

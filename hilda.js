@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const API_BASE_URL = "https://tenacious-hilda-ai.hildaocran3.workers.dev";
+  const API_BASE_URL = "https://tenacious-hilda-ai-staging.hildaocran3.workers.dev";
   const SUPPORT_EMAIL = "support@maisontenacious.com";
   const ESCALATION_COPY =
     "For further assistance, please contact our dedicated support team at {email}. Our team handles customer enquiries through email.";

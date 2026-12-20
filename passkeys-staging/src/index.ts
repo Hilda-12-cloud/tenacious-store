@@ -202,7 +202,7 @@ async function authenticationVerify(request: Request, env: Env) {
         counter: credential.sign_count,
         transports: JSON.parse(credential.transports_json || "[]"),
       },
-      requireUserVerification: false,
+      requireUserVerification: true,
     });
     if (!verification.verified) return json({ error: "passkey_not_verified" }, 401);
     await env.DB.prepare("UPDATE passkey_credentials SET sign_count=?,last_used_at=? WHERE credential_id=?")

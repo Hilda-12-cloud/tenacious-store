@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import worker from "../src/index";
 
-const origin = "https://tenacious-passkeys-staging.hildaocran3.workers.dev";
+const origin = "https://passkeys-preview.maisontenacious.com";
 const env = {} as never;
 
 describe("passkey staging Worker boundary", () => {
@@ -141,7 +141,7 @@ describe("protected staging session lifecycle", () => {
   it("accepts a valid HttpOnly session cookie on the protected session endpoint", async () => {
     const sqlSeen: string[] = [];
     const request = new Request(origin + "/customer/session", {
-      headers: { Cookie: "__Host-tenacious_staging_session=" + "s".repeat(43) },
+      headers: { Cookie: "__Host-tenacious_preproduction_session=" + "s".repeat(43) },
     });
     const isolatedEnv = { DB: mockD1({
       sessionRow: { id: "customer-1", email: "test@example.invalid", full_name: "Test Customer" },
@@ -160,7 +160,7 @@ describe("protected staging session lifecycle", () => {
       headers: {
         Origin: origin,
         "Content-Type": "application/json",
-        Cookie: "__Host-tenacious_staging_session=" + "s".repeat(43),
+        Cookie: "__Host-tenacious_preproduction_session=" + "s".repeat(43),
       },
       body: "{}",
     });

@@ -1,3 +1,4 @@
+import { TEST_PAGE } from "./test-page";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -220,8 +221,20 @@ async function authenticationVerify(request: Request, env: Env) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const allowedOrigin = env.ALLOWED_ORIGIN || "https://maisontenacious.com";
+    const allowedOrigin = env.ALLOWED_ORIGIN || "https://tenacious-passkeys-staging.hildaocran3.workers.dev";
     const requestOrigin = request.headers.get("Origin");
+    if (request.method === "GET" && url.pathname === "/") {
+      return new Response(TEST_PAGE, { headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+      } });
+    }
+    if (request.method === "GET" && url.pathname === "/health") {
+      return json({ status: "ok", environment: "staging" });
+    }
     if (request.method === "OPTIONS") {
       if (requestOrigin !== allowedOrigin) return json({ error: "origin_not_allowed" }, 403);
       return new Response(null, { status: 204, headers: { "access-control-allow-origin": allowedOrigin, "access-control-allow-methods": "POST,OPTIONS", "access-control-allow-headers": "Authorization,Content-Type", "access-control-max-age": "600", "vary": "Origin" } });

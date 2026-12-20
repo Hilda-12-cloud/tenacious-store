@@ -1,5 +1,7 @@
 name = "tenacious-passkeys-staging"
 main = "src/index.ts"
+workers_dev = true
+preview_urls = false
 compatibility_date = "2026-12-20"
 compatibility_flags = ["nodejs_compat"]
 
@@ -12,3 +14,9 @@ database_id = "9f9070b0-65e2-411f-a719-9a38a292e6a0"
 RP_ID = "tenacious-passkeys-staging.hildaocran3.workers.dev"
 RP_NAME = "Maison Tenacious"
 ALLOWED_ORIGIN = "https://tenacious-passkeys-staging.hildaocran3.workers.dev"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

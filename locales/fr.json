@@ -2694,5 +2694,11 @@
   "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.": "Cette politique ne supprime ni ne réduit aucun droit obligatoire du consommateur prévu par les lois applicables à votre achat. Lorsque la législation locale prévoit un droit d’annulation, de retour, de remboursement ou un autre recours plus large que la couverture standard de Printful, nous examinerons et respecterons les droits légalement applicables.",
   "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.": "Lorsqu’un remboursement de votre achat est approuvé, nous l’organiserons par le moyen de paiement initial lorsque cela est possible. Le délai d’apparition sur votre compte dépend du prestataire de paiement et de l’établissement financier. Le remboursement de Printful à notre égard et votre remboursement en tant que client sont deux opérations distinctes ; nous vous tiendrons informé de leur état.",
   "Your order number;": "Votre numéro de commande ;",
-  "with:": "avec :"
+  "with:": "avec :",
+  "Confirming your email and signing you in…": "Confirmation de votre e-mail et connexion en cours…",
+  "Resend link in": "Renvoyer le lien dans",
+  "Sending your secure sign-in link…": "Envoi de votre lien de connexion sécurisé…",
+  "This verification link could not be confirmed. Request a new link.": "Ce lien de vérification n’a pas pu être confirmé. Demandez un nouveau lien.",
+  "This verification link is missing or has expired. Request a new link.": "Ce lien de vérification est introuvable ou a expiré. Demandez un nouveau lien.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Votre lien de connexion sécurisé est prêt. Sélectionnez Confirmer et se connecter pour continuer."
 }

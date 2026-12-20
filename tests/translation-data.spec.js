@@ -182,7 +182,10 @@ test("Twi catalog has complete, non-empty translations with matching placeholder
     currencyMismatchCount: 0,
     untranslatedKeyCount: 0
   });
-  expect(audit.languageCoverage.tw, "Twi storefront static copy").toMatchObject({
+  const untranslatedTwi = audit.missingStrings
+    .filter(item => item.missingLanguages.includes("tw"))
+    .map(item => item.text);
+  expect(audit.languageCoverage.tw, `Twi storefront static copy:\n${untranslatedTwi.join("\n")}`).toMatchObject({
     coveragePercent: 100,
     untranslatedDistinctCount: 0
   });

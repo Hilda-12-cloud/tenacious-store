@@ -51,6 +51,7 @@
   }
 
   async function api(path, options) {
+    if (location.hostname.endsWith(".pages.dev")) throw new Error("Staging account actions are paused until a separate staging backend is connected. Your production customer data is protected.");
     const response = await fetch(API + path, options);
     return readResponse(response);
   }

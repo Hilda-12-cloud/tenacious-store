@@ -2694,5 +2694,11 @@
   "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.": "Esta política não elimina nem reduz quaisquer direitos obrigatórios do consumidor ao abrigo das leis aplicáveis à sua compra. Quando a legislação local conceder direitos de cancelamento, devolução, reembolso ou outra solução mais ampla do que a cobertura padrão da Printful, avaliaremos e respeitaremos os direitos legalmente aplicáveis.",
   "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.": "Quando o reembolso da sua compra for aprovado, trataremos dele através do método de pagamento original, quando disponível. O tempo necessário para aparecer na sua conta depende do prestador de pagamento e da instituição financeira. O reembolso da Printful para nós e o reembolso ao cliente são processos separados; manteremos o cliente informado sobre o estado.",
   "Your order number;": "O número da sua encomenda;",
-  "with:": "com:"
+  "with:": "com:",
+  "Confirming your email and signing you in…": "A confirmar o seu e-mail e a iniciar sessão…",
+  "Resend link in": "Reenviar o link em",
+  "Sending your secure sign-in link…": "A enviar o seu link seguro de início de sessão…",
+  "This verification link could not be confirmed. Request a new link.": "Não foi possível confirmar este link de verificação. Solicite um novo link.",
+  "This verification link is missing or has expired. Request a new link.": "Este link de verificação não existe ou expirou. Solicite um novo link.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "O seu link seguro de início de sessão está pronto. Selecione Confirmar e iniciar sessão para continuar."
 }

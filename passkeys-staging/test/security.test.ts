@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 import worker from "../src/index";
 
+const origin = "https://tenacious-passkeys-staging.hildaocran3.workers.dev";
 const env = {} as never;
 
 describe("passkey staging Worker boundary", () => {
   it("does not expose unknown routes", async () => {
-    const response = await worker.fetch(new Request("https://tenacious-passkeys-staging.hildaocran3.workers.dev/not-a-route"), env);
+    const response = await worker.fetch(new Request(origin + "/not-a-route"), env);
     expect(response.status).toBe(404);
   });
 
   it("rejects cross-origin requests", async () => {
-    const response = await worker.fetch(new Request("https://tenacious-passkeys-staging.hildaocran3.workers.dev/customer/passkeys/authenticate/options", {
+    const response = await worker.fetch(new Request(origin + "/customer/passkeys/authenticate/options", {
       method: "POST",
       headers: { Origin: "https://maisontenacious.com", "Content-Type": "application/json" },
       body: "{}",
@@ -19,7 +20,7 @@ describe("passkey staging Worker boundary", () => {
   });
 
   it("rejects requests without the exact staging origin", async () => {
-    const response = await worker.fetch(new Request("https://tenacious-passkeys-staging.hildaocran3.workers.dev/customer/passkeys/authenticate/options", {
+    const response = await worker.fetch(new Request(origin + "/customer/passkeys/authenticate/options", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: "{}",
@@ -28,68 +29,110 @@ describe("passkey staging Worker boundary", () => {
   });
 
   it("rejects non-JSON bodies before touching D1", async () => {
-    const response = await worker.fetch(new Request("https://tenacious-passkeys-staging.hildaocran3.workers.dev/customer/passkeys/authenticate/options", {
+    const response = await worker.fetch(new Request(origin + "/customer/passkeys/authenticate/options", {
       method: "POST",
-      headers: { Origin: "https://tenacious-passkeys-staging.hildaocran3.workers.dev", "Content-Type": "text/plain" },
+      headers: { Origin: origin, "Content-Type": "text/plain" },
       body: "not json",
     }), env);
     expect(response.status).toBe(415);
   });
 
   it("rejects oversized bodies before touching D1", async () => {
-    const response = await worker.fetch(new Request("https://tenacious-passkeys-staging.hildaocran3.workers.dev/customer/passkeys/authenticate/options", {
+    const response = await worker.fetch(new Request(origin + "/customer/passkeys/authenticate/options", {
       method: "POST",
-      headers: { Origin: "https://tenacious-passkeys-staging.hildaocran3.workers.dev", "Content-Type": "application/json" },
+      headers: { Origin: origin, "Content-Type": "application/json" },
       body: JSON.stringify({ payload: "x".repeat(65 * 1024) }),
     }), env);
     expect(response.status).toBe(413);
   });
 });
 
+function verifyRequest(challenge: string) {
+  const clientDataJSON = btoa(JSON.stringify({ challenge }));
+  return new Request(origin + "/customer/passkeys/authenticate/verify", {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({ response: { id: "credential-test-id", response: { clientDataJSON } } }),
+  });
+}
 
-function mockD1(challengeRow: { id: string; customer_id: string | null; credential_id: string | null } | null) {
+function mockD1(options: {
+  challengeRow?: { id: string; customer_id: string | null; credential_id: string | null } | null;
+  updateChanges?: number;
+  credentialRow?: { credential_id: string; customer_id: string; public_key: string; sign_count: number; transports_json: string } | null;
+  sessionRow?: { id: string; email: string; full_name: string | null } | null;
+  sqlSeen?: string[];
+}) {
+  const sqlSeen = options.sqlSeen || [];
   return {
     prepare(sql: string) {
+      sqlSeen.push(sql);
       return {
         bind(..._values: unknown[]) { return this; },
         async first() {
           if (sql.includes("INSERT INTO passkey_rate_limits")) return { request_count: 1 };
-          if (sql.includes("SELECT id,customer_id,credential_id FROM passkey_challenges")) return challengeRow;
-          if (sql.includes("SELECT credential_id,customer_id,public_key")) return null; // revoked or unknown credential
+          if (sql.includes("SELECT id,customer_id,credential_id FROM passkey_challenges")) return options.challengeRow ?? null;
+          if (sql.includes("SELECT credential_id,customer_id,public_key")) return options.credentialRow ?? null;
+          if (sql.includes("SELECT c.id, c.email, c.full_name")) return options.sessionRow ?? null;
           return null;
         },
-        async run() { return { meta: { changes: 1 } }; },
+        async run() { return { meta: { changes: options.updateChanges ?? 1 } }; },
       };
     },
   };
 }
 
-function verifyRequest(challenge: string) {
-  const clientDataJSON = btoa(JSON.stringify({ challenge }));
-  return new Request("https://tenacious-passkeys-staging.hildaocran3.workers.dev/customer/passkeys/authenticate/verify", {
-    method: "POST",
-    headers: {
-      Origin: "https://tenacious-passkeys-staging.hildaocran3.workers.dev",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ response: { id: "credential-test-id", response: { clientDataJSON } } }),
-  });
-}
-
 describe("passkey challenge and credential rejection", () => {
   it("rejects an expired or already-consumed challenge", async () => {
-    const isolatedEnv = { DB: mockD1(null) } as never;
+    const isolatedEnv = { DB: mockD1({ challengeRow: null }) } as never;
     const response = await worker.fetch(verifyRequest("expired-or-consumed"), isolatedEnv);
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({ error: "challenge_expired_or_invalid" });
   });
 
-  it("rejects a revoked or unknown credential before issuing a session", async () => {
-    const isolatedEnv = {
-      DB: mockD1({ id: "challenge-1", customer_id: null, credential_id: null }),
-    } as never;
+  it("rejects a challenge if another request consumed it first", async () => {
+    const sqlSeen: string[] = [];
+    const isolatedEnv = { DB: mockD1({
+      challengeRow: { id: "challenge-1", customer_id: null, credential_id: null },
+      updateChanges: 0,
+      sqlSeen,
+    }) } as never;
+    const response = await worker.fetch(verifyRequest("concurrently-consumed"), isolatedEnv);
+    expect(response.status).toBe(400);
+    expect(sqlSeen.some((sql) => sql.includes("consumed_at IS NULL AND expires_at>?"))).toBe(true);
+  });
+
+  it("rejects an unknown or revoked credential before issuing a session", async () => {
+    const sqlSeen: string[] = [];
+    const isolatedEnv = { DB: mockD1({
+      challengeRow: { id: "challenge-1", customer_id: null, credential_id: null },
+      credentialRow: null,
+      sqlSeen,
+    }) } as never;
     const response = await worker.fetch(verifyRequest("valid-one-time-challenge"), isolatedEnv);
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toMatchObject({ error: "passkey_not_found" });
+    expect(sqlSeen.some((sql) => sql.includes("revoked_at IS NULL"))).toBe(true);
+  });
+
+  it("rejects expired or revoked staging sessions during registration", async () => {
+    const sqlSeen: string[] = [];
+    const request = new Request(origin + "/customer/passkeys/register/options", {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json", Authorization: "Bearer " + "x".repeat(40) },
+      body: "{}",
+    });
+    const isolatedEnv = { DB: mockD1({ sessionRow: null, sqlSeen }) } as never;
+    const response = await worker.fetch(request, isolatedEnv);
+    expect(response.status).toBe(401);
+    expect(sqlSeen.some((sql) => sql.includes("revoked_at IS NULL") && sql.includes("expires_at>?"))).toBe(true);
+  });
+});
+
+describe("staging test page token handling", () => {
+  it("does not persist passkey-issued bearer tokens in browser storage", async () => {
+    const page = await (await import("../src/test-page")).TEST_PAGE;
+    expect(page).not.toContain("sessionStorage");
+    expect(page).not.toContain("localStorage");
   });
 });

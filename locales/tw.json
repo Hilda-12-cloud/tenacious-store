@@ -2694,5 +2694,11 @@
   "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.": "Mmara yi mfa adetɔfo hokwan biara a ɛsɛ sɛ wɔma no wɔ mmara a ɛfa wo adetɔ ho ase no mfi hɔ na ɛntew so nso. Sɛ wo man mmara ma hokwan a ɛfa nkra a wɔtwa mu, ade a wɔde san ba, sika a wɔsan tua, anaa ano aduru foforo a ɛboro Printful ahobammɔ a wɔtaa de ma no so a, yɛbɛhwehwɛ mu na yɛadi hokwan a mmara ma no so.",
   "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.": "Sɛ wɔpene so sɛ wɔbɛsan atua wo adetɔ sika a, yɛbɛyɛ nhyehyɛe sɛ wɔmfa kwan a wode tuaa sika no so nsan mma wo, sɛ saa kwan no boa a. Bere a egye ansa na sika no ada adi wɔ wo akawnt mu gyina sika-tua dwumadie ne sikakorabea no so. Sika a Printful san tua ma yɛn ne sika a yɛsan tua ma wo no yɛ nneɛma abien a wɔdi ho dwuma wɔ ɔkwan soronko so; yɛbɛma woahu sɛnea asɛm no rekɔ so.",
   "Your order number;": "Wo nkra nɔma;",
-  "with:": "ne:"
+  "with:": "ne:",
+  "Confirming your email and signing you in…": "Yɛregye wo email no atom na yɛde wo rehyɛ mu…",
+  "Resend link in": "San soma link no bio wɔ",
+  "Sending your secure sign-in link…": "Yɛresoma wo sign-in link a ahobammɔ wom…",
+  "This verification link could not be confirmed. Request a new link.": "Yɛantumi ansi verification link yi so dua. Bisa link foforo.",
+  "This verification link is missing or has expired. Request a new link.": "Verification link yi nni hɔ anaa ne bere atwam. Bisa link foforo.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Wo sign-in link a ahobammɔ wom no ayɛ krado. Paw Si so dua na fa wo ho hyɛ mu na toa so."
 }

@@ -330,7 +330,19 @@
   }
   async function settingsView() {
     const p=section("Communication Preferences & Address Book","Manage your customer updates, birthday preference and saved delivery addresses.");
-    renderResults(p,await loadMany(["/customer/preferences","/customer/addresses"]));
+    const settingResults=await loadMany(["/customer/preferences","/customer/addresses"]);
+    renderResults(p,settingResults);
+    const addressResult=settingResults.find(x=>x.path==="/customer/addresses"&&x.ok);
+    if(addressResult&&Array.isArray(addressResult.data.addresses)){
+      const addressCard=card(p,"Manage saved addresses");
+      addressResult.data.addresses.forEach(a=>{
+        const row=el("div","growth-row");
+        row.append(el("span","",((a.label||"Address")+" · "+a.recipient_name+" · "+a.city+" · "+a.country_name)+(a.is_default?" · Default":"")));
+        const remove=el("button","text-button","Remove");
+        remove.addEventListener("click",async()=>{if(!confirm("Remove this saved address?"))return;try{await api("/customer/addresses/"+encodeURIComponent(a.id),{method:"DELETE"});row.remove();}catch(e){setStatus(e.message,"error");}});
+        row.append(remove);addressCard.append(row);
+      });
+    }
     const prefs=card(p,"Communication preferences");
     makeForm(prefs,[
       {name:"subscribed_updates",label:"Receive Maison updates",type:"checkbox",value:false},
@@ -359,12 +371,34 @@
     return p;
   }
   async function beforeCareView() {
-    const p=section("Product Before-Care","Check active catalogue variants and item-price previews before checkout. These previews exclude shipping, taxes and discounts.");
-    const c=card(p,"Find a product");
-    makeForm(c,[{name:"q",label:"Search catalogue",placeholder:"Product name"}],"Search catalogue",async(v,n)=>{
+    const p=section("Product Before-Care","Check active catalogue variants and item-price previews before checkout. These previews exclude shipping, taxes and discounts; catalogue data does not confirm stock, fit or delivery dates.");
+    const search=card(p,"Find a product");
+    makeForm(search,[{name:"q",label:"Search catalogue",placeholder:"Product name"}],"Search catalogue",async(v,n)=>{
       const d=await api("/customer/before-care/catalogue?q="+encodeURIComponent(v.q.value));
       n.textContent=(d.count||0)+" matching catalogue products.";
-      showData(c,d.products||[]);
+      const list=card(p,"Catalogue matches");
+      (d.products||[]).forEach(item=>{
+        const row=el("div","growth-row");
+        row.append(el("span","",item.product_name+" · "+item.variant_count+" variants · "+money(item.price_range&&item.price_range.min_minor,item.price_range&&item.price_range.currency)));
+        const details=el("button","text-button","View variants");
+        details.addEventListener("click",async()=>{
+          try{
+            const detail=await api("/customer/before-care/catalogue/"+encodeURIComponent(item.product_key));
+            const product=detail.product||{},box=card(p,product.product_name||item.product_name);
+            box.append(el("p","growth-muted",(detail.fit_guidance&&detail.fit_guidance.message)||""));
+            box.append(el("p","growth-muted",(detail.product_facts&&detail.product_facts.message)||""));
+            const variants=product.variants||[];
+            if(!variants.length){box.append(el("p","growth-muted","No active variants found."));return;}
+            const form=el("form","feature-form"),select=el("select"),qty=el("input"),submit=el("button","button growth-save","Preview item price"),note=el("p","growth-muted");
+            variants.forEach(v=>{const o=el("option","",(v.size||"One size")+" · "+(v.color||"Default")+" · "+money(v.price_minor,v.currency));o.value=v.variant_id;select.append(o);});
+            qty.type="number";qty.min="1";qty.max="10";qty.value="1";qty.required=true;
+            form.append(el("label","","Variant"),select,el("label","","Quantity"),qty,submit,note);
+            form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;try{const result=await post("/customer/before-care/price-preview",{variant_id:Number(select.value),quantity:Number(qty.value)});note.textContent=(result.preview.product_name||"Item")+" · "+money(result.preview.subtotal_minor,result.preview.currency)+" · "+result.checkout_disclosure;}catch(err){note.textContent=err.message;}finally{submit.disabled=false;}});
+            box.append(form);
+          }catch(e){setStatus(e.message,"error");}
+        });
+        row.append(details);list.append(row);
+      });
     });
     return p;
   }

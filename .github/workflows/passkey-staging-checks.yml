@@ -6,6 +6,7 @@ on:
     paths:
       - "passkeys-staging/**"
       - ".github/workflows/passkey-staging-checks.yml"
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
@@ -25,3 +26,9 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passkey-staging-worker-bundle
+          path: passkeys-staging/dist
+          if-no-files-found: error
+          retention-days: 3

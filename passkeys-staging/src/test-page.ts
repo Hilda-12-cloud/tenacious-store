@@ -30,6 +30,8 @@ small{color:#b9a77f}
 <div>
 <button id="register">Register this device</button>
 <button id="signin">Sign in with passkey</button>
+<button id="check">Check protected session</button>
+<button id="logout">Log out</button>
 </div>
 <p id="status" role="status">Waiting for a test action.</p>
 <pre id="output">Results will appear here.</pre>
@@ -45,5 +47,7 @@ function credentialJSON(c){const r=c.response,base={id:c.id,rawId:encode(c.rawId
 async function post(path,body,auth=true){const headers={"Content-Type":"application/json"};if(auth)headers.Authorization="Bearer "+$("session").value.trim();const r=await fetch(path,{method:"POST",headers,body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"non_json_response"}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
 $("register").onclick=async()=>{try{if(!window.PublicKeyCredential)throw new Error("This browser does not support WebAuthn.");if(!$("session").value.trim())throw new Error("Enter the temporary staging session token first.");say("Requesting registration options…");const a=await post("/customer/passkeys/register/options",{});const cred=await navigator.credentials.create({publicKey:prepareOptions(a.options)});if(!cred)throw new Error("Registration was cancelled.");say("Verifying registration…");const result=await post("/customer/passkeys/register/verify",{response:credentialJSON(cred),name:$("name").value});say("Passkey registered successfully.",result)}catch(e){say("Registration failed: "+e.message)}};
 $("signin").onclick=async()=>{try{if(!window.PublicKeyCredential)throw new Error("This browser does not support WebAuthn.");say("Requesting authentication challenge…");const a=await post("/customer/passkeys/authenticate/options",{},false);const cred=await navigator.credentials.get({publicKey:prepareOptions(a.options)});if(!cred)throw new Error("Sign-in was cancelled.");say("Verifying your passkey…");const result=await post("/customer/passkeys/authenticate/verify",{response:credentialJSON(cred)},false);$("session").value="";say("Passkey sign-in successful. A protected HttpOnly staging session cookie was issued.",{verified:result.verified,expiresIn:result.expiresIn})}catch(e){say("Sign-in failed: "+e.message)}};
+$("check").onclick=async()=>{try{say("Checking the browser's protected session cookie…");const r=await fetch("/customer/session",{cache:"no-store",credentials:"same-origin"});const j=await r.json();if(!r.ok)throw new Error(j.error||"No valid session cookie found.");say("Protected cookie accepted by the Worker.",j)}catch(e){say("Session check failed: "+e.message)}};
+$("logout").onclick=async()=>{try{say("Revoking this staging session…");const r=await fetch("/customer/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",credentials:"same-origin",cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Logout failed.");$("session").value="";say("Staging session revoked and cookie cleared.",j)}catch(e){say("Logout failed: "+e.message)}};
 </script>
 </body></html>`;

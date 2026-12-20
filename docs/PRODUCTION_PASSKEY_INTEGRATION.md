@@ -14,13 +14,13 @@ Status: preparation branch only. No production Worker, D1 database, storefront, 
 - Existing customer IDs must be the association key. Never create duplicate customer records during passkey registration.
 
 ## Required implementation design
-1. Reconcile the production session model first. Recommended architecture: attach the Worker to a first-party API hostname such as `api.maisontenacious.com`, then use a host-only `__Host-` Secure, HttpOnly cookie with `Path=/` and `SameSite=Lax` (no Domain attribute). The storefront and API subdomain are cross-origin but same-site, avoiding a third-party `workers.dev` cookie.
-2. Update the storefront API base to the approved first-party API hostname and use `credentials: 'include'`. Add `Access-Control-Allow-Credentials: true`, exact-origin CORS for the apex and `www` storefront origins, and `Vary: Origin`. Validate `Origin` on state-changing cookie-authenticated routes and implement CSRF protection; never use wildcard CORS. Do not attach the cookie to the apex domain with a broad Domain attribute.
-3. Reuse the existing production customer lookup/session validation and session issuance helpers. Do not fork customer identity logic or weaken email-link token verification.
+1. Preserve the verified production bearer-session model. The account page stores the 30-day session token in `sessionStorage` under `tenaciousCustomerSession` and sends it as an Authorization Bearer token. The passkey service must issue the same hashed-token row in the existing `customer_sessions` table; it must not introduce a parallel cookie/session system or invalidate existing sessions.
+2. Prefer attaching the service to a first-party API hostname such as `api.maisontenacious.com` after the Worker has been reviewed and deployed. Keep exact-origin CORS for the approved storefront origins, `Vary: Origin`, and allow only the required Authorization and Content-Type headers. No wildcard CORS and no credentialed cookie CORS are needed for this bearer-token design. Keep the existing production API base unchanged until the first-party hostname is verified.
+3. Reuse the existing production customer identity and session schema. Do not fork customer identity logic, weaken email-link token verification, or change the format of existing customer session records.
 4. Add discoverable WebAuthn authentication with user verification required, challenge expiry and atomic one-time consumption, strict origin/RP checks, credential ownership binding, rate limits, audit events, and counter handling compatible with synced passkeys (including zero counters).
-5. Registration must require a currently authenticated customer session and explicit user action. Store public keys only; never store authenticator private keys.
+5. Registration must require a currently authenticated customer session and explicit user action. Store public keys only; never store authenticator private keys. Before enabling registration in the storefront, add and verify an appropriate step-up/recent-authentication safeguard for credential enrollment.
 6. Keep passkey removal disabled until one-time server-verified email-link reauthentication, customer notification, audit logging, and recovery behavior are implemented.
-7. Logout must revoke the server-side session and expire the cookie. Add an automated test that replays the old cookie after logout and receives 401; clearing a browser cookie alone is not sufficient.
+7. Logout must revoke the server-side bearer-session hash using the existing `/customer/logout` behavior. Add an automated replay test proving the old token receives 401; clearing `sessionStorage` alone is not sufficient.
 8. Preserve email-link recovery as the fallback. Passkey failure must not block email sign-in. Do not retire Zoho CPaaS legacy paths or alter Postmark settings as part of this change.
 
 ## Verified live D1 schema
@@ -63,5 +63,5 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 ## Current blockers
 - The deployed Worker source was retrieved read-only and saved as `workers/production-snapshot/tenacious-payments.js` on this preparation branch. It is a snapshot, not yet the maintained deployment source; establish a reviewed build/release workflow before editing or deploying it.
 - The exact live D1 customer/session/auth-code schema is now verified; a production D1 export/backup and restore test are still required before any migration.
-- The first-party API hostname and DNS/Worker custom-domain routing must be configured and verified before cookie-based sessions can be tested end-to-end.
+- The first-party API hostname and DNS/Worker custom-domain routing must be configured and verified before the passkey service can be exposed to the storefront. The service must retain the existing bearer-token session contract.
 - Staging logout test requires an explicit post-logout session check; do not infer revocation from cookie clearing alone.

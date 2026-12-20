@@ -2694,5 +2694,11 @@
   "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.": "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.",
   "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.": "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.",
   "Your order number;": "Your order number;",
-  "with:": "with:"
+  "with:": "with:",
+  "Confirming your email and signing you in…": "Confirming your email and signing you in…",
+  "Resend link in": "Resend link in",
+  "Sending your secure sign-in link…": "Sending your secure sign-in link…",
+  "This verification link could not be confirmed. Request a new link.": "This verification link could not be confirmed. Request a new link.",
+  "This verification link is missing or has expired. Request a new link.": "This verification link is missing or has expired. Request a new link.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Your secure sign-in link is ready. Select Confirm and sign in to continue."
 }

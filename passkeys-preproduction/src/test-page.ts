@@ -3,7 +3,7 @@ export const TEST_PAGE = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Maison Tenacious · Passkey Staging</title>
+<title>Maison Tenacious · Passkey Preproduction</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#111;color:#f5f2ec}
 body{max-width:680px;margin:0 auto;padding:28px 18px}
@@ -21,10 +21,10 @@ small{color:#b9a77f}
 <body>
 <main>
 <small>MAISON TENACIOUS · ISOLATED TEST ENVIRONMENT</small>
-<h1>Passkey laboratory</h1>
-<p>This is a staging-only test page. It is not connected to the live storefront or production customer accounts. Use only the temporary staging session supplied for this test.</p>
-<label for="session">Temporary staging session token</label>
-<input id="session" type="password" autocomplete="off" placeholder="Paste temporary staging token">
+<h1>Passkey preproduction laboratory</h1>
+<p>This is a preproduction-only test page. It is not connected to the live storefront or production customer accounts. Use only the temporary preproduction session supplied for this test.</p>
+<label for="session">Temporary preproduction session token</label>
+<input id="session" type="password" autocomplete="off" placeholder="Paste temporary preproduction token">
 <label for="name">Passkey label (registration only)</label>
 <input id="name" maxlength="60" value="My test device">
 <div>
@@ -45,9 +45,9 @@ function encode(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).re
 function prepareOptions(o){o.challenge=decode(o.challenge);if(o.user)o.user.id=decode(o.user.id);if(o.excludeCredentials)o.excludeCredentials=o.excludeCredentials.map(c=>({...c,id:decode(c.id)}));if(o.allowCredentials)o.allowCredentials=o.allowCredentials.map(c=>({...c,id:decode(c.id)}));return o}
 function credentialJSON(c){const r=c.response,base={id:c.id,rawId:encode(c.rawId),type:c.type,clientExtensionResults:c.getClientExtensionResults(),authenticatorAttachment:c.authenticatorAttachment,response:{clientDataJSON:encode(r.clientDataJSON)}};if(r.attestationObject){base.response.attestationObject=encode(r.attestationObject);base.response.transports=r.getTransports?r.getTransports():[]}else{base.response.authenticatorData=encode(r.authenticatorData);base.response.signature=encode(r.signature);base.response.userHandle=r.userHandle?encode(r.userHandle):null}return base}
 async function post(path,body,auth=true){const headers={"Content-Type":"application/json"};if(auth)headers.Authorization="Bearer "+$("session").value.trim();const r=await fetch(path,{method:"POST",headers,body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"non_json_response"}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
-$("register").onclick=async()=>{try{if(!window.PublicKeyCredential)throw new Error("This browser does not support WebAuthn.");if(!$("session").value.trim())throw new Error("Enter the temporary staging session token first.");say("Requesting registration options…");const a=await post("/customer/passkeys/register/options",{});const cred=await navigator.credentials.create({publicKey:prepareOptions(a.options)});if(!cred)throw new Error("Registration was cancelled.");say("Verifying registration…");const result=await post("/customer/passkeys/register/verify",{response:credentialJSON(cred),name:$("name").value});say("Passkey registered successfully.",result)}catch(e){say("Registration failed: "+e.message)}};
-$("signin").onclick=async()=>{try{if(!window.PublicKeyCredential)throw new Error("This browser does not support WebAuthn.");say("Requesting authentication challenge…");const a=await post("/customer/passkeys/authenticate/options",{},false);const cred=await navigator.credentials.get({publicKey:prepareOptions(a.options)});if(!cred)throw new Error("Sign-in was cancelled.");say("Verifying your passkey…");const result=await post("/customer/passkeys/authenticate/verify",{response:credentialJSON(cred)},false);$("session").value="";say("Passkey sign-in successful. A protected HttpOnly staging session cookie was issued.",{verified:result.verified,expiresIn:result.expiresIn})}catch(e){say("Sign-in failed: "+e.message)}};
+$("register").onclick=async()=>{try{if(!window.PublicKeyCredential)throw new Error("This browser does not support WebAuthn.");if(!$("session").value.trim())throw new Error("Enter the temporary preproduction session token first.");say("Requesting registration options…");const a=await post("/customer/passkeys/register/options",{});const cred=await navigator.credentials.create({publicKey:prepareOptions(a.options)});if(!cred)throw new Error("Registration was cancelled.");say("Verifying registration…");const result=await post("/customer/passkeys/register/verify",{response:credentialJSON(cred),name:$("name").value});say("Passkey registered successfully.",result)}catch(e){say("Registration failed: "+e.message)}};
+$("signin").onclick=async()=>{try{if(!window.PublicKeyCredential)throw new Error("This browser does not support WebAuthn.");say("Requesting authentication challenge…");const a=await post("/customer/passkeys/authenticate/options",{},false);const cred=await navigator.credentials.get({publicKey:prepareOptions(a.options)});if(!cred)throw new Error("Sign-in was cancelled.");say("Verifying your passkey…");const result=await post("/customer/passkeys/authenticate/verify",{response:credentialJSON(cred)},false);$("session").value="";say("Passkey sign-in successful. A protected HttpOnly preproduction session cookie was issued.",{verified:result.verified,expiresIn:result.expiresIn})}catch(e){say("Sign-in failed: "+e.message)}};
 $("check").onclick=async()=>{try{say("Checking the browser's protected session cookie…");const r=await fetch("/customer/session",{cache:"no-store",credentials:"same-origin"});const j=await r.json();if(!r.ok)throw new Error(j.error||"No valid session cookie found.");say("Protected cookie accepted by the Worker.",j)}catch(e){say("Session check failed: "+e.message)}};
-$("logout").onclick=async()=>{try{say("Revoking this staging session…");const r=await fetch("/customer/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",credentials:"same-origin",cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Logout failed.");$("session").value="";say("Staging session revoked and cookie cleared.",j)}catch(e){say("Logout failed: "+e.message)}};
+$("logout").onclick=async()=>{try{say("Revoking this preproduction session…");const r=await fetch("/customer/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",credentials:"same-origin",cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Logout failed.");$("session").value="";say("Preproduction session revoked and cookie cleared.",j)}catch(e){say("Logout failed: "+e.message)}};
 </script>
 </body></html>`;

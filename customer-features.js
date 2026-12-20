@@ -16,6 +16,7 @@
     ["gifting", "Gifting"],
     ["journal", "Atelier Journal"],
     ["membership", "Membership & Access"],
+    ["memory", "Maison Memory"],
     ["settings", "Preferences & Addresses"],
     ["beforecare", "Product Before-Care"]
   ];
@@ -168,12 +169,50 @@
   }
   async function archiveView() {
     const p=section("Maison Archive & Aftercare","A private record of eligible purchases, gifts, fulfilment and shipment updates.");
-    renderResults(p,await loadMany(["/customer/maison-archive","/customer/arrival-ritual","/customer/aftercare/orders"]));
+    const results=await loadMany(["/customer/maison-archive","/customer/arrival-ritual","/customer/aftercare/orders","/customer/orders"]);
+    renderResults(p,results);
+    const ordersResult=results.find(x=>x.path==="/customer/orders"&&x.ok);
+    if(ordersResult&&Array.isArray(ordersResult.data.orders)){
+      const c=card(p,"Invoices & receipts","Invoices are available for paid orders.");
+      ordersResult.data.orders.filter(o=>["paid","fulfilling","fulfilled"].includes(o.status)).forEach(o=>{
+        const row=el("div","growth-row");row.append(el("span","",o.order_ref+" · "+o.status));
+        const link=el("button","text-button","Open invoice");
+        link.addEventListener("click",async()=>{
+          try{
+            const response=await fetch(API+"/customer/orders/"+encodeURIComponent(o.order_ref)+"/invoice",{headers:{Authorization:"Bearer "+token()}});
+            if(!response.ok)throw new Error("Invoice unavailable.");
+            const blob=await response.blob(),url=URL.createObjectURL(blob),win=window.open(url,"_blank","noopener");
+            if(!win)throw new Error("Allow pop-ups to view your invoice.");
+          }catch(e){setStatus(e.message,"error");}
+        });
+        row.append(link);c.append(row);
+      });
+    }
     return p;
   }
   async function keepsakesView() {
     const p=section("Time Capsules & Discovery Passport","Save a message for a future date and keep a record of the Maison experiences you explore. Discovery records do not award loyalty points.");
-    renderResults(p,await loadMany(["/customer/time-capsules","/customer/discovery-passport"]));
+    const results=await loadMany(["/customer/time-capsules","/customer/discovery-passport"]);
+    renderResults(p,results);
+    const capsuleResult=results.find(x=>x.path==="/customer/time-capsules"&&x.ok);
+    if(capsuleResult&&Array.isArray(capsuleResult.data.capsules)){
+      const c=card(p,"Your sealed messages");
+      capsuleResult.data.capsules.forEach(item=>{
+        const row=el("div","growth-row");row.append(el("span","",item.title+" · opens "+safeDate(item.open_at)+" · "+item.status));
+        if(item.status==="sealed"&&item.ready_to_open){
+          const open=el("button","text-button","Open capsule");
+          open.addEventListener("click",async()=>{try{const r=await post("/customer/time-capsules/"+encodeURIComponent(item.id)+"/open",{});row.append(el("p","growth-muted",r.capsule&&r.capsule.message||"Capsule opened."));open.remove();}catch(e){setStatus(e.message,"error");}});
+          row.append(open);
+        } else if(item.status==="sealed"){
+          const cancel=el("button","text-button","Cancel capsule");
+          cancel.addEventListener("click",async()=>{if(!confirm("Cancel this sealed capsule?"))return;try{await api("/customer/time-capsules/"+encodeURIComponent(item.id),{method:"DELETE"});row.remove();}catch(e){setStatus(e.message,"error");}});
+          row.append(cancel);
+        }
+        c.append(row);
+      });
+    }
+    const discovery=card(p,"Record a discovery","You can record a journal, collection, category or design-story visit. This does not award points.");
+    makeForm(discovery,[{name:"event_type",label:"Discovery type",type:"select",options:["journal_read","collection_explored","category_explored","preview_interest","design_story_read"].map(x=>({label:x.replace(/_/g," "),value:x}))},{name:"reference_key",label:"Page, collection or story reference",maxLength:120}], "Record discovery",async(v,n)=>{await post("/customer/discovery-passport/events",{event_type:v.event_type.value,reference_key:v.reference_key.value});n.textContent="Discovery recorded.";});
     const c=card(p,"Create a time capsule","You can create up to 20 sealed capsules. A capsule can only be opened after its scheduled date.");
     makeForm(c,[
       {name:"title",label:"Capsule title",required:true,maxLength:100},
@@ -261,6 +300,24 @@
     });
     return p;
   }
+  async function memoryView() {
+    const p=section("Maison Memory","You control whether Maison Memory is enabled. Turning it off erases saved preferences and disables occasion reminders.");
+    const result=await api("/customer/maison-memory");
+    showData(card(p,"Current memory settings"),result);
+    makeForm(card(p,"Manage Maison Memory"),[
+      {name:"memory_enabled",label:"Enable Maison Memory",type:"checkbox",value:!!result.memory_enabled},
+      {name:"occasion_reminders_enabled",label:"Enable occasion reminders",type:"checkbox",value:!!result.occasion_reminders_enabled},
+      {name:"preferred_categories",label:"Preferred categories (comma-separated)",value:(result.preferences&&result.preferences.preferred_categories||[]).join(", ")},
+      {name:"preferred_colors",label:"Preferred colours (comma-separated)",value:(result.preferences&&result.preferences.preferred_colors||[]).join(", ")},
+      {name:"preferred_sizes",label:"Usual sizes (category:size, comma-separated)",value:Object.entries(result.preferences&&result.preferences.preferred_sizes||{}).map(x=>x.join(":")).join(", ")},
+      {name:"style_notes",label:"Style notes",type:"textarea",maxLength:500,value:result.preferences&&result.preferences.style_notes||""}
+    ],"Save Maison Memory",async(v,n)=>{
+      const sizes={};v.preferred_sizes.value.split(",").forEach(x=>{const a=x.split(":");if(a.length===2)sizes[a[0].trim()]=a[1].trim();});
+      await post("/customer/maison-memory",{memory_enabled:v.memory_enabled.checked,occasion_reminders_enabled:v.occasion_reminders_enabled.checked,preferences:{preferred_categories:v.preferred_categories.value.split(",").map(x=>x.trim()).filter(Boolean),preferred_colors:v.preferred_colors.value.split(",").map(x=>x.trim()).filter(Boolean),preferred_sizes:sizes,style_notes:v.style_notes.value}});
+      n.textContent=v.memory_enabled.checked?"Maison Memory settings saved.":"Maison Memory disabled and saved preferences erased.";
+    });
+    return p;
+  }
   async function membershipView() {
     const p=section("Membership & First Access","Inner Circle is invitation-only and separate from VIP status, growth points and badges.");
     renderResults(p,await loadMany(["/customer/inner-circle","/customer/first-access","/customer/loyalty"]));
@@ -312,7 +369,7 @@
     return p;
   }
 
-  const renderers={growth:growthView,style:styleView,archive:archiveView,keepsakes:keepsakesView,concierge:conciergeView,gifting:giftingView,journal:journalView,membership:membershipView,settings:settingsView,beforecare:beforeCareView};
+  const renderers={growth:growthView,style:styleView,archive:archiveView,keepsakes:keepsakesView,concierge:conciergeView,gifting:giftingView,journal:journalView,membership:membershipView,memory:memoryView,settings:settingsView,beforecare:beforeCareView};
   modules.forEach(([id,label])=>{
     if(nav.querySelector('[data-view="'+id+'"]'))return;
     const b=el("button","",label);b.type="button";b.setAttribute("role","tab");b.dataset.view=id;b.setAttribute("aria-selected","false");nav.append(b);

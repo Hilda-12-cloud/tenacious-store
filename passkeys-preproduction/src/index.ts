@@ -259,7 +259,7 @@ export default {
       } });
     }
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ status: "ok", environment: "staging" });
+      return json({ status: "ok", environment: "preproduction" });
     }
     if (request.method === "GET" && url.pathname === "/customer/session") {
       return sessionStatus(request, env);

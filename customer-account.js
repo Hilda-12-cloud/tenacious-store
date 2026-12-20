@@ -1,7 +1,9 @@
 (function () {
   "use strict";
 
-  const API = "https://tenacious-payments.hildaocran3.workers.dev";
+  const API = /^(maisontenacious\.com|www\.maisontenacious\.com)$/i.test(location.hostname)
+    ? "https://tenacious-payments.hildaocran3.workers.dev"
+    : "";
   const SESSION_KEY = "tenaciousCustomerSession";
   const authCard = document.getElementById("auth-card");
   const dashboard = document.getElementById("dashboard");
@@ -56,6 +58,7 @@
   }
 
   async function api(path, options) {
+    if (!API) throw new Error("Customer sign-in is disabled in Preview to protect live accounts. Please use maisontenacious.com.");
     const response = await fetch(API + path, options);
     return readResponse(response);
   }

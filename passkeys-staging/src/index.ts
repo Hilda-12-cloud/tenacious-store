@@ -15,8 +15,38 @@ interface Env {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
   });
+
+const MAX_BODY_BYTES = 64 * 1024;
+const RATE_WINDOW_MS = 15 * 60_000;
+
+async function rateLimit(env: Env, key: string, maximum: number) {
+  const timestamp = Date.now();
+  const windowStart = new Date(timestamp - RATE_WINDOW_MS).toISOString();
+  const keyHash = await sha256(key);
+  const result = await env.DB.prepare(
+    `INSERT INTO passkey_rate_limits (key_hash,window_started_at,request_count,updated_at)
+     VALUES (?,?,1,?)
+     ON CONFLICT(key_hash) DO UPDATE SET
+       request_count=CASE WHEN passkey_rate_limits.window_started_at<=? THEN 1 ELSE passkey_rate_limits.request_count+1 END,
+       window_started_at=CASE WHEN passkey_rate_limits.window_started_at<=? THEN excluded.window_started_at ELSE passkey_rate_limits.window_started_at END,
+       updated_at=excluded.updated_at
+     RETURNING request_count`,
+  ).bind(keyHash, new Date(timestamp).toISOString(), now(), windowStart, windowStart).first<{ request_count: number }>();
+  return (result?.request_count ?? maximum + 1) <= maximum;
+}
+
+async function validatePost(request: Request) {
+  if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return json({ error: "unsupported_media_type" }, 415);
+  }
+  const declared = Number(request.headers.get("Content-Length") || 0);
+  if (declared > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413);
+  const bytes = await request.clone().arrayBuffer();
+  if (bytes.byteLength > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413);
+  return null;
+}
 
 const now = () => new Date().toISOString();
 const randomId = (bytes = 24) => {
@@ -197,7 +227,12 @@ async function authenticationVerify(request: Request, env: Env) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": env.ALLOWED_ORIGIN || "https://maisontenacious.com", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Authorization,Content-Type", "vary": "Origin" } });
+    const allowedOrigin = env.ALLOWED_ORIGIN || "https://maisontenacious.com";
+    const requestOrigin = request.headers.get("Origin");
+    if (request.method === "OPTIONS") {
+      if (requestOrigin !== allowedOrigin) return json({ error: "origin_not_allowed" }, 403);
+      return new Response(null, { status: 204, headers: { "access-control-allow-origin": allowedOrigin, "access-control-allow-methods": "POST,OPTIONS", "access-control-allow-headers": "Authorization,Content-Type", "access-control-max-age": "600", "vary": "Origin" } });
+    }
     const routes: Record<string, (request: Request, env: Env) => Promise<Response>> = {
       "/customer/passkeys/register/options": registrationOptions,
       "/customer/passkeys/register/verify": registrationVerify,
@@ -206,10 +241,24 @@ export default {
     };
     const handler = routes[url.pathname];
     if (!handler || request.method !== "POST") return json({ error: "not_found" }, 404);
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== (env.ALLOWED_ORIGIN || "https://maisontenacious.com")) return json({ error: "origin_not_allowed" }, 403);
+    if (requestOrigin !== allowedOrigin) return json({ error: "origin_not_allowed" }, 403);
+    const invalid = await validatePost(request);
+    if (invalid) return invalid;
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (!(await rateLimit(env, `ip:${ip}`, 30))) return json({ error: "rate_limited" }, 429);
+    if (url.pathname === "/customer/passkeys/authenticate/options") {
+      try {
+        const input = await request.clone().json() as { email?: unknown };
+        if (typeof input.email === "string") {
+          const normalized = input.email.trim().toLowerCase();
+          if (normalized.length <= 254 && !(await rateLimit(env, `account:${normalized}`, 5))) {
+            return json({ error: "rate_limited" }, 429);
+          }
+        }
+      } catch { /* The route returns the standard invalid-JSON response. */ }
+    }
     const response = await handler(request, env);
-    response.headers.set("access-control-allow-origin", env.ALLOWED_ORIGIN || "https://maisontenacious.com");
+    response.headers.set("access-control-allow-origin", allowedOrigin);
     response.headers.set("vary", "Origin");
     return response;
   },

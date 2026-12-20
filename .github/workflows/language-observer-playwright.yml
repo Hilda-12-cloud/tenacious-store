@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: language-observer-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   chromium:

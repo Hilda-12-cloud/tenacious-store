@@ -167,7 +167,7 @@ async function authenticationOptions(request: Request, env: Env) {
     rpID: env.RP_ID || "tenacious-passkeys-staging.hildaocran3.workers.dev",
     userVerification: "required",
   });
-  const challengeId = await saveChallenge(env, options.challenge, customer?.id || null, null, "authentication");
+  const challengeId = await saveChallenge(env, options.challenge, null, null, "authentication");
   return json({ options, challengeId });
 }
 

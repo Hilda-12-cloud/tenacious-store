@@ -5,14 +5,17 @@ Status: preparation branch only. No production Worker, D1 database, storefront, 
 ## Verified production constraints
 - The live account page is `account.html` + `customer-account.js`.
 - The page currently stores the customer session in `sessionStorage` under `tenaciousCustomerSession` and sends it as a Bearer token to the production Worker.
+- The live Worker confirms email-link requests at `/customer/auth/request-link` and `/customer/auth/confirm-link`; confirmation currently returns a bearer token and inserts a 30-day row into `customer_sessions`.
+- The production `customerSession` helper currently accepts only an Authorization Bearer token and checks `revoked_at IS NULL` plus `expires_at > now`. The current `/customer/logout` handler revokes the Bearer token hash.
+- The live Worker CORS allowlist currently includes the apex domain, `www`, and the GitHub Pages origin, but it does not currently implement credentialed cookie CORS.
 - Existing email-link authentication must remain available.
 - Staging passkeys are scoped to `tenacious-passkeys-staging.hildaocran3.workers.dev` and its isolated D1. Staging credentials cannot be reused on the live domain.
 - Production passkeys must use RP ID `maisontenacious.com` and allowed origin `https://maisontenacious.com` (and explicitly decide whether `www.maisontenacious.com` is also an allowed origin; RP ID remains the registrable domain).
 - Existing customer IDs must be the association key. Never create duplicate customer records during passkey registration.
 
 ## Required implementation design
-1. Reconcile the production session model first. The preferred target is a host-only `__Host-` Secure, HttpOnly, SameSite=Lax/Strict cookie on the storefront origin. Keep email-link sign-in functional while migrating the dashboard from sessionStorage/Bearer to same-origin cookie-authenticated requests. Do not set Domain on a __Host cookie.
-2. Because the current account page calls the Worker on `tenacious-payments.hildaocran3.workers.dev`, move customer-account API calls behind same-origin `/api` routes or a same-origin Worker route before relying on host-only cookies. If cross-origin cookies are unavoidable, explicitly design credentialed CORS, exact-origin allowlisting, CSRF protection and cookie policy; wildcard CORS is forbidden.
+1. Reconcile the production session model first. Recommended architecture: attach the Worker to a first-party API hostname such as `api.maisontenacious.com`, then use a host-only `__Host-` Secure, HttpOnly cookie with `Path=/` and `SameSite=Lax` (no Domain attribute). The storefront and API subdomain are cross-origin but same-site, avoiding a third-party `workers.dev` cookie.
+2. Update the storefront API base to the approved first-party API hostname and use `credentials: 'include'`. Add `Access-Control-Allow-Credentials: true`, exact-origin CORS for the apex and `www` storefront origins, and `Vary: Origin`. Validate `Origin` on state-changing cookie-authenticated routes and implement CSRF protection; never use wildcard CORS. Do not attach the cookie to the apex domain with a broad Domain attribute.
 3. Reuse the existing production customer lookup/session validation and session issuance helpers. Do not fork customer identity logic or weaken email-link token verification.
 4. Add discoverable WebAuthn authentication with user verification required, challenge expiry and atomic one-time consumption, strict origin/RP checks, credential ownership binding, rate limits, audit events, and counter handling compatible with synced passkeys (including zero counters).
 5. Registration must require a currently authenticated customer session and explicit user action. Store public keys only; never store authenticator private keys.
@@ -20,8 +23,14 @@ Status: preparation branch only. No production Worker, D1 database, storefront, 
 7. Logout must revoke the server-side session and expire the cookie. Add an automated test that replays the old cookie after logout and receives 401; clearing a browser cookie alone is not sufficient.
 8. Preserve email-link recovery as the fallback. Passkey failure must not block email sign-in. Do not retire Zoho CPaaS legacy paths or alter Postmark settings as part of this change.
 
+## Verified live D1 schema
+The production D1 binding is `DB` and the database is `tenacious-commerce-db` (ID `be1d9fea-8ecc-48dc-9e00-f7900efbacff`). Read-only schema inspection confirmed:
+- `customers.id` is `TEXT PRIMARY KEY`.
+- `customer_sessions` has `id`, `customer_id` (FK to `customers(id)` with `ON DELETE CASCADE`), `token_hash` (unique), `expires_at`, `revoked_at`, and `created_at`.
+- `customer_auth_codes` has the existing one-time email-link fields, including `consumed_at`, `failed_attempts`, and `expires_at`.
+
 ## Additive D1 migration
-`migrations/production-passkeys/0001_passkeys.sql` creates only passkey-specific tables and indexes. It is deliberately not applied. Before applying, verify live D1 table names, customer ID type, foreign-key policy, backup/restore and rollback. Do not modify or backfill existing customer/session rows.
+`migrations/production-passkeys/0001_passkeys.sql` creates only passkey-specific tables and indexes. It is deliberately not applied. Align the passkey credential `customer_id` with the verified `TEXT` customer ID and add an FK to `customers(id)` with `ON DELETE CASCADE`. Before applying, take and verify a D1 backup/restore. Do not modify or backfill existing customer/session rows.
 
 ## Mandatory acceptance tests before production deployment
 - Existing email-link request, confirmation, session creation, account dashboard, orders and logout still pass.
@@ -45,7 +54,7 @@ Status: preparation branch only. No production Worker, D1 database, storefront, 
 - Keep passkey UI feature-flagged until live smoke tests pass. Rollback must disable passkey routes/UI without deleting passkey rows or touching customer sessions/orders.
 
 ## Current blockers
-- Production Worker source and its deployed routing/configuration must be retrieved and reviewed in a usable source form before modifying it.
-- Exact live D1 schema and backup/restore must be inspected before migration.
-- Production-like environment and same-origin routing decision are not yet verified.
+- The deployed Worker source and routing were retrieved and inspected read-only. Its authentication/session implementation is not yet mirrored in the repository, so a safe source-of-truth and release workflow must be established before editing it.
+- The exact live D1 customer/session/auth-code schema is now verified; a backup and restore test are still required before any migration.
+- The first-party API hostname and DNS/Worker custom-domain routing must be configured and verified before cookie-based sessions can be tested end-to-end.
 - Staging logout test requires an explicit post-logout session check; do not infer revocation from cookie clearing alone.

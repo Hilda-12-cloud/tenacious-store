@@ -54,7 +54,7 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Keep passkey UI feature-flagged until live smoke tests pass. Rollback must disable passkey routes/UI without deleting passkey rows or touching customer sessions/orders.
 
 ## Current blockers
-- The deployed Worker source and routing were retrieved and inspected read-only. Its authentication/session implementation is not yet mirrored in the repository, so a safe source-of-truth and release workflow must be established before editing it.
-- The exact live D1 customer/session/auth-code schema is now verified; a backup and restore test are still required before any migration.
+- The deployed Worker source was retrieved read-only and saved as `workers/production-snapshot/tenacious-payments.js` on this preparation branch. It is a snapshot, not yet the maintained deployment source; establish a reviewed build/release workflow before editing or deploying it.
+- The exact live D1 customer/session/auth-code schema is now verified; a production D1 export/backup and restore test are still required before any migration.
 - The first-party API hostname and DNS/Worker custom-domain routing must be configured and verified before cookie-based sessions can be tested end-to-end.
 - Staging logout test requires an explicit post-logout session check; do not infer revocation from cookie clearing alone.

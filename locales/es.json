@@ -2694,5 +2694,11 @@
   "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.": "Esta política no elimina ni reduce ningún derecho obligatorio del consumidor conforme a las leyes aplicables a tu compra. Cuando la legislación local establezca derechos de cancelación, devolución, reembolso u otros recursos más amplios que la cobertura estándar de Printful, evaluaremos y respetaremos los derechos que correspondan legalmente.",
   "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.": "Cuando se apruebe el reembolso de tu compra, lo gestionaremos a través del método de pago original cuando sea posible. El tiempo que tarde en aparecer en tu cuenta depende del proveedor de pagos y de la entidad financiera. El reembolso de Printful a nosotros y el reembolso al cliente son procesos separados; te mantendremos informado sobre su estado.",
   "Your order number;": "Tu número de pedido;",
-  "with:": "con:"
+  "with:": "con:",
+  "Confirming your email and signing you in…": "Confirmando tu correo electrónico e iniciando sesión…",
+  "Resend link in": "Volver a enviar el enlace en",
+  "Sending your secure sign-in link…": "Enviando tu enlace seguro para iniciar sesión…",
+  "This verification link could not be confirmed. Request a new link.": "No se pudo confirmar este enlace de verificación. Solicita un nuevo enlace.",
+  "This verification link is missing or has expired. Request a new link.": "Este enlace de verificación no existe o ha caducado. Solicita uno nuevo.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Tu enlace seguro para iniciar sesión está listo. Selecciona Confirmar e iniciar sesión para continuar."
 }

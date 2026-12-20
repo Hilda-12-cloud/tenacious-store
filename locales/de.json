@@ -2694,5 +2694,11 @@
   "This policy does not remove or reduce any mandatory consumer rights under the laws applicable to your purchase. Where local law provides a cancellation, return, refund or other remedy that is broader than the standard Printful coverage, we will assess and honour the rights that legally apply.": "Diese Richtlinie beseitigt oder beschränkt keine zwingenden Verbraucherrechte nach den für Ihren Kauf geltenden Gesetzen. Sieht das örtliche Recht ein weitergehendes Recht auf Stornierung, Rückgabe, Rückerstattung oder einen anderen Rechtsbehelf als die Standardabdeckung von Printful vor, prüfen und achten wir die gesetzlich geltenden Rechte.",
   "Where a refund is approved for your purchase, we will arrange it through the original payment channel where supported. The time it takes to appear in your account depends on the payment provider and financial institution. Printful's reimbursement to us and your customer refund are separate processing steps; we will keep you informed of the status.": "Wird eine Rückerstattung für Ihren Kauf genehmigt, veranlassen wir diese nach Möglichkeit über den ursprünglichen Zahlungsweg. Wie lange es dauert, bis der Betrag auf Ihrem Konto erscheint, hängt vom Zahlungsanbieter und vom Finanzinstitut ab. Die Erstattung von Printful an uns und Ihre Rückerstattung als Kunde sind getrennte Vorgänge; wir halten Sie über den Status auf dem Laufenden.",
   "Your order number;": "Ihre Bestellnummer;",
-  "with:": "mit:"
+  "with:": "mit:",
+  "Confirming your email and signing you in…": "E-Mail wird bestätigt und Anmeldung läuft…",
+  "Resend link in": "Link erneut senden in",
+  "Sending your secure sign-in link…": "Ihr sicherer Anmeldelink wird gesendet…",
+  "This verification link could not be confirmed. Request a new link.": "Dieser Bestätigungslink konnte nicht bestätigt werden. Fordern Sie einen neuen Link an.",
+  "This verification link is missing or has expired. Request a new link.": "Dieser Bestätigungslink fehlt oder ist abgelaufen. Fordern Sie einen neuen Link an.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Ihr sicherer Anmeldelink ist bereit. Wählen Sie „Bestätigen und anmelden“, um fortzufahren."
 }

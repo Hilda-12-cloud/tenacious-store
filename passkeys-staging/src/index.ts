@@ -134,7 +134,7 @@ async function registrationVerify(request: Request, env: Env) {
       expectedChallenge: decoded.challenge,
       expectedOrigin: env.ALLOWED_ORIGIN || "https://tenacious-passkeys-staging.hildaocran3.workers.dev",
       expectedRPID: env.RP_ID || "tenacious-passkeys-staging.hildaocran3.workers.dev",
-      requireUserVerification: false,
+      requireUserVerification: true,
     });
     if (!verification.verified || !verification.registrationInfo) return json({ error: "passkey_not_verified" }, 400);
     const info = verification.registrationInfo;
@@ -193,8 +193,8 @@ async function authenticationVerify(request: Request, env: Env) {
     const verification = await verifyAuthenticationResponse({
       response,
       expectedChallenge: decoded.challenge,
-      expectedOrigin: env.ALLOWED_ORIGIN || "https://maisontenacious.com",
-      expectedRPID: env.RP_ID || "maisontenacious.com",
+      expectedOrigin: env.ALLOWED_ORIGIN || "https://tenacious-passkeys-staging.hildaocran3.workers.dev",
+      expectedRPID: env.RP_ID || "tenacious-passkeys-staging.hildaocran3.workers.dev",
       credential: {
         id: credential.credential_id,
         publicKey,
@@ -239,17 +239,6 @@ export default {
     if (invalid) return invalid;
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     if (!(await rateLimit(env, `ip:${ip}`, 30))) return json({ error: "rate_limited" }, 429);
-    if (url.pathname === "/customer/passkeys/authenticate/options") {
-      try {
-        const input = await request.clone().json() as { email?: unknown };
-        if (typeof input.email === "string") {
-          const normalized = input.email.trim().toLowerCase();
-          if (normalized.length <= 254 && !(await rateLimit(env, `account:${normalized}`, 5))) {
-            return json({ error: "rate_limited" }, 429);
-          }
-        }
-      } catch { /* The route returns the standard invalid-JSON response. */ }
-    }
     if (url.pathname.startsWith("/customer/passkeys/register/")) {
       const customer = await customerFromSession(request, env);
       if (customer && !(await rateLimit(env, `customer:${customer.id}`, 10))) {

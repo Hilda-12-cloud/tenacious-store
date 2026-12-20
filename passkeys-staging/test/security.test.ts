@@ -136,3 +136,40 @@ describe("staging test page token handling", () => {
     expect(page).not.toContain("localStorage");
   });
 });
+
+describe("protected staging session lifecycle", () => {
+  it("accepts a valid HttpOnly session cookie on the protected session endpoint", async () => {
+    const sqlSeen: string[] = [];
+    const request = new Request(origin + "/customer/session", {
+      headers: { Cookie: "__Host-tenacious_staging_session=" + "s".repeat(43) },
+    });
+    const isolatedEnv = { DB: mockD1({
+      sessionRow: { id: "customer-1", email: "test@example.invalid", full_name: "Test Customer" },
+      sqlSeen,
+    }) } as never;
+    const response = await worker.fetch(request, isolatedEnv);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ authenticated: true, customer: { email: "test@example.invalid" } });
+    expect(sqlSeen.some((sql) => sql.includes("s.token_hash=?") && sql.includes("revoked_at IS NULL") && sql.includes("expires_at>?"))).toBe(true);
+  });
+
+  it("revokes the current cookie session and expires the cookie on logout", async () => {
+    const sqlSeen: string[] = [];
+    const request = new Request(origin + "/customer/logout", {
+      method: "POST",
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/json",
+        Cookie: "__Host-tenacious_staging_session=" + "s".repeat(43),
+      },
+      body: "{}",
+    });
+    const isolatedEnv = { DB: mockD1({ sqlSeen }) } as never;
+    const response = await worker.fetch(request, isolatedEnv);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ loggedOut: true });
+    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+    expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+    expect(sqlSeen.some((sql) => sql.includes("UPDATE customer_sessions SET revoked_at=? WHERE token_hash=?"))).toBe(true);
+  });
+});

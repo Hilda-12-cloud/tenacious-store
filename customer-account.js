@@ -20,6 +20,14 @@
   let customer = null;
   let orders = [];
   let ordersError = "";
+  let growthLoaded = false;
+  let growthLoading = false;
+  let growthError = "";
+  let growthData = null;
+  let passportData = null;
+  let achievementsData = null;
+  let growthProfile = null;
+  let leaderboardData = null;
 
   function setStatus(element, message, kind) {
     element.textContent = message || "";
@@ -231,186 +239,201 @@
     host.appendChild(listHost);
   }
 
-  function renderView(view) {
-    content.replaceChildren();
-    document.querySelectorAll(".account-nav [role=tab]").forEach(tab => {
-      tab.setAttribute("aria-selected", String(tab.dataset.view === view));
-    });
 
-    if (view === "overview") {
-      const overview = makeElement("section", "panel");
-      overview.appendChild(makeElement("h2", "", "Account overview"));
-      const metrics = makeElement("div", "metrics");
-      makeMetric(metrics, "Total orders", field(customer, ["total_orders", "order_count", "orders_count"]));
-      makeMetric(metrics, "Total spent", customer && field(customer, ["total_spent", "total_spending", "total_spent_minor", "total_spending_minor"]) !== null
-        ? formatMoney(customer, ["total_spent", "total_spending", "total_spent_minor", "total_spending_minor"])
-        : "—");
-      makeMetric(metrics, "Loyalty tier", field(customer, ["loyalty_tier", "tier"]));
-      makeMetric(metrics, "Member since", dateValue(field(customer, ["created_at", "registered_at", "registration_date"])));
-      overview.appendChild(metrics);
-      overview.appendChild(makeElement("p", "muted", customer ? "Your account summary is provided by @TENACIOUS." : "Your profile is not available."));
-      content.appendChild(overview);
-      return;
-    }
-
-    if (view === "orders" || view === "tracking") {
-      const panel = makeElement("section", "panel");
-      panel.appendChild(makeElement("h2", "", view === "orders" ? "My orders" : "Shipment tracking"));
-      if (ordersError) {
-        const empty = makeElement("div", "empty");
-        empty.append(makeElement("strong", "", view === "orders" ? "Order history unavailable" : "Tracking information unavailable"), makeElement("span", "", ordersError));
-        panel.appendChild(empty);
-        content.appendChild(panel);
-        return;
-      }
-      if (view === "orders") {
-        renderOrders(panel, orders, "No orders yet", "Your order history will appear here after a purchase.");
+  async function loadGrowth(token) {
+    growthLoading = true;
+    growthError = "";
+    const endpoints = [
+      ["/customer/growth", "growthData"],
+      ["/customer/achievements", "achievementsData"],
+      ["/customer/passport", "passportData"],
+      ["/customer/growth-profile", "growthProfile"],
+      ["/customer/leaderboard", "leaderboardData"]
+    ];
+    const results = await Promise.allSettled(endpoints.map(entry =>
+      api(entry[0], { headers: { Authorization: "Bearer " + token } })
+    ));
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        const data = payloadData(result.value);
+        if (endpoints[index][1] === "growthData") growthData = data;
+        if (endpoints[index][1] === "achievementsData") achievementsData = data;
+        if (endpoints[index][1] === "passportData") passportData = data && data.passport ? data.passport : data;
+        if (endpoints[index][1] === "growthProfile") growthProfile = data;
+        if (endpoints[index][1] === "leaderboardData") leaderboardData = data;
       } else {
-        const shippable = orders.filter(order =>
-          field(order, ["carrier", "shipping_carrier", "tracking_number", "trackingNumber", "tracking_code", "tracking_url", "tracking_link", "shipment_status", "fulfillment_status"])
-        );
-        renderOrders(panel, shippable, "No tracking information available", orders.length
-          ? "Tracking details will appear here when the backend provides them."
-          : "Shipment tracking will appear here when you have an order.");
+        growthError = growthError || (result.reason && result.reason.message) || "Some growth information could not be loaded.";
       }
+    });
+    growthLoaded = true;
+    growthLoading = false;
+  }
+
+  function growthProgress(host, current, target) {
+    const value = Math.max(0, Number(current) || 0);
+    const goal = Math.max(1, Number(target) || 1);
+    const bar = makeElement("div", "growth-progress");
+    const fill = makeElement("span");
+    fill.style.width = Math.min(100, value / goal * 100) + "%";
+    bar.appendChild(fill);
+    host.appendChild(bar);
+  }
+
+  function renderGrowthView() {
+    const panel = makeElement("section", "panel");
+    const heading = makeElement("div");
+    heading.append(makeElement("p", "eyebrow", "The Maison journey"), makeElement("h2", "", "Growth & Maison Passport"));
+    heading.appendChild(makeElement("p", "muted", "A record of your verified milestones, growth points and achievements."));
+    panel.appendChild(heading);
+    if (growthLoading || !growthLoaded) {
+      panel.appendChild(makeElement("div", "growth-empty", "Loading your growth record…"));
       content.appendChild(panel);
       return;
     }
 
-    const panel = makeElement("section", "panel");
-    panel.appendChild(makeElement("h2", "", "Account information"));
-    const details = makeElement("div", "info-grid");
-    addInfo(details, "Full name", customerName(customer));
-    addInfo(details, "Email address", field(customer, ["email", "email_address"]));
-    addInfo(details, "Registration date", dateValue(field(customer, ["created_at", "registered_at", "registration_date"])));
-    addInfo(details, "Loyalty tier", field(customer, ["loyalty_tier", "tier"]));
-    panel.appendChild(details);
+    const points = Math.max(0, Number(growthData && growthData.points) || Number(passportData && passportData.growth_points) || 0);
+    const badges = growthData && Array.isArray(growthData.badges) ? growthData.badges : [];
+    const achievements = achievementsData && Array.isArray(achievementsData.achievements) ? achievementsData.achievements : [];
+    const grid = makeElement("div", "growth-grid");
+
+    const pointsCard = makeElement("section", "growth-card");
+    pointsCard.append(makeElement("p", "growth-caption", "Your growth balance"), makeElement("div", "growth-number", points.toLocaleString()), makeElement("p", "growth-muted", "Points come from eligible, verified activity. Reversed orders do not retain points."));
+    const thresholds = makeElement("div", "growth-list");
+    [[10,"Rising Spirit"],[20,"Steadfast Spirit"],[50,"Tenacious Spirit"]].forEach(item => {
+      const badge = badges.find(b => b.badge_key === "growth_" + item[0]);
+      const row = makeElement("div", "growth-row");
+      row.append(makeElement("span", "", item[1]), makeElement("strong", "", badge && badge.status === "active" ? "Unlocked" : points >= item[0] ? "Pending sync" : points + " / " + item[0]));
+      thresholds.appendChild(row);
+      if (!badge || badge.status !== "active") growthProgress(thresholds, points, item[0]);
+    });
+    pointsCard.appendChild(thresholds);
+    grid.appendChild(pointsCard);
+
+    const achievementsCard = makeElement("section", "growth-card");
+    achievementsCard.appendChild(makeElement("h3", "", "Achievement gallery"));
+    achievementsCard.appendChild(makeElement("p", "growth-muted", achievementsData && achievementsData.summary
+      ? achievementsData.summary.earned + " earned · " + achievementsData.summary.available + " available"
+      : "Your milestones and achievements."));
+    if (!achievements.length) {
+      achievementsCard.appendChild(makeElement("div", "growth-empty", "Achievement details are not available yet."));
+    } else {
+      const list = makeElement("div", "growth-list");
+      achievements.forEach(item => {
+        const row = makeElement("div", "growth-row");
+        const detail = makeElement("div");
+        detail.append(makeElement("strong", "", item.title || item.key), makeElement("div", "growth-muted", item.description || ""));
+        row.append(detail, makeElement("span", "growth-status", item.status === "earned" ? "Earned" : item.status === "reversed" ? "Reversed" : "In progress"));
+        list.appendChild(row);
+        if (item.status !== "earned" && item.status !== "reversed") growthProgress(list, item.progress, item.target);
+      });
+      achievementsCard.appendChild(list);
+    }
+    grid.appendChild(achievementsCard);
+
+    const passportCard = makeElement("section", "growth-card");
+    passportCard.appendChild(makeElement("h3", "", "Maison Passport"));
+    if (passportData) {
+      passportCard.appendChild(makeElement("div", "passport-number", passportData.number || "Maison Member"));
+      passportCard.appendChild(makeElement("p", "growth-muted", "Your personal record of Maison milestones."));
+      const stats = makeElement("div", "growth-list");
+      [["Member since", dateValue(passportData.member_since)],["Account tier", passportData.account_tier || "Standard"],["Paid purchases", passportData.paid_purchases],["Gifts sent", passportData.gifts_sent],["Gifts received", passportData.gifts_received]].forEach(item => {
+        const row = makeElement("div", "growth-row");
+        row.append(makeElement("span", "", item[0]), makeElement("strong", "", displayValue(item[1])));
+        stats.appendChild(row);
+      });
+      passportCard.appendChild(stats);
+      if (Array.isArray(passportData.milestones)) {
+        const milestones = makeElement("div", "growth-list");
+        passportData.milestones.forEach(item => {
+          const row = makeElement("div", "growth-row");
+          row.append(makeElement("span", "", item.label), makeElement("strong", "", item.achieved ? "Recorded" : "To come"));
+          milestones.appendChild(row);
+        });
+        passportCard.appendChild(milestones);
+      }
+    } else passportCard.appendChild(makeElement("div", "growth-empty", "Your Maison Passport could not be loaded."));
+    grid.appendChild(passportCard);
+
+    const leaderboardCard = makeElement("section", "growth-card");
+    leaderboardCard.appendChild(makeElement("h3", "", "Growth leaderboard"));
+    leaderboardCard.appendChild(makeElement("p", "growth-muted", "Only members who opt in appear here. Your email and customer account details are never displayed."));
+    const form = makeElement("form", "growth-form");
+    const aliasLabel = makeElement("label", "", "Public display alias");
+    const aliasInput = makeElement("input");
+    aliasInput.type = "text"; aliasInput.name = "display_alias"; aliasInput.maxLength = 24; aliasInput.minLength = 2;
+    aliasInput.placeholder = "Choose a display name";
+    aliasInput.value = growthProfile && growthProfile.display_alias || "";
+    aliasLabel.appendChild(aliasInput);
+    const optLabel = makeElement("label", "growth-check");
+    const optInput = makeElement("input");
+    optInput.type = "checkbox"; optInput.name = "leaderboard_opt_in";
+    optInput.checked = !!(growthProfile && Number(growthProfile.leaderboard_opt_in) === 1);
+    optLabel.append(optInput, document.createTextNode("Show my alias and growth points on the leaderboard"));
+    const save = makeElement("button", "button growth-save", "Save leaderboard settings");
+    save.type = "submit";
+    const formStatus = makeElement("p", "growth-muted");
+    formStatus.setAttribute("role", "status");
+    form.append(aliasLabel, optLabel, save, formStatus);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const alias = aliasInput.value.trim();
+      if (optInput.checked && (alias.length < 2 || alias.length > 24)) {
+        formStatus.textContent = "Enter a display alias between 2 and 24 characters before joining.";
+        return;
+      }
+      save.disabled = true;
+      formStatus.textContent = "Saving your settings…";
+      try {
+        const token = sessionStorage.getItem(SESSION_KEY);
+        const body = await api("/customer/growth-profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          body: JSON.stringify({ display_alias: alias || null, leaderboard_opt_in: optInput.checked })
+        });
+        growthProfile = payloadData(body);
+        const board = await api("/customer/leaderboard", { headers: { Authorization: "Bearer " + token } });
+        leaderboardData = payloadData(board);
+        formStatus.textContent = "Your leaderboard settings have been saved.";
+        renderGrowthView();
+      } catch (error) {
+        formStatus.textContent = error.message || "Your settings could not be saved.";
+        save.disabled = false;
+      }
+    });
+    leaderboardCard.appendChild(form);
+    const entries = leaderboardData && Array.isArray(leaderboardData.leaderboard) ? leaderboardData.leaderboard : [];
+    if (entries.length) {
+      const table = makeElement("table", "growth-table");
+      const thead = document.createElement("thead"), header = document.createElement("tr");
+      ["Rank","Member","Points"].forEach(label => header.appendChild(makeElement("th", "", label)));
+      thead.appendChild(header); table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      entries.forEach(entry => {
+        const row = document.createElement("tr");
+        row.append(makeElement("td", "", "#" + entry.rank), makeElement("td", "", entry.alias), makeElement("td", "", Number(entry.points || 0).toLocaleString()));
+        if (growthProfile && growthProfile.display_alias && entry.alias === growthProfile.display_alias && Number(growthProfile.leaderboard_opt_in) === 1) row.className = "your-rank";
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody); leaderboardCard.appendChild(table);
+    } else leaderboardCard.appendChild(makeElement("div", "growth-empty", "The leaderboard will appear here as participating members earn verified growth points."));
+    grid.appendChild(leaderboardCard);
+
+    panel.appendChild(grid);
+    if (growthError) panel.appendChild(makeElement("p", "status error", growthError + " You can still use the sections that loaded."));
     content.appendChild(panel);
   }
 
-  function showSignIn(message, kind) {
-    dashboard.hidden = true;
-    authCard.hidden = false;
-    setStatus(authStatus, message || "", kind);
-    emailInput.focus({ preventScroll: true });
-  }
-
-  function clearSession() {
-    sessionStorage.removeItem(SESSION_KEY);
-    customer = null;
-    orders = [];
-    dashboard.hidden = true;
-    authCard.hidden = false;
-  }
-
-  async function loadAccount(token) {
-    authCard.hidden = true;
-    dashboard.hidden = true;
-    orders = [];
-    ordersError = "";
-    setStatus(authStatus, "");
-    setStatus(dashboardStatus, "Loading your account…");
-    try {
-      const profileBody = await api("/customer/me", {
-        headers: { Authorization: "Bearer " + token }
-      });
-      const profile = payloadData(profileBody);
-      customer = profile && profile.customer && typeof profile.customer === "object" ? profile.customer : profile;
-      if (!customer || typeof customer !== "object") throw new Error("The profile response was invalid.");
-      document.getElementById("welcome-name").textContent = customerName(customer);
-      document.getElementById("welcome-email").textContent = displayValue(field(customer, ["email", "email_address"]));
-      dashboard.hidden = false;
-      renderView("overview");
+  function renderView(view) {
+    content.replaceChildren();
+    document.querySelectorAll(".account-nav [role=tab]").forEach(tab => {
+    tab.addEventListener("click", async function () {
+      const view = tab.dataset.view;
+      renderView(view);
       setStatus(dashboardStatus, "");
-
-      try {
-        const orderBody = await api("/customer/orders", {
-          headers: { Authorization: "Bearer " + token }
-        });
-        const result = orderCollection(orderBody);
-        if (!result) throw new Error("The order history response was invalid.");
-        orders = result;
-        renderView(document.querySelector(".account-nav [aria-selected=true]")?.dataset.view || "overview");
-      } catch (error) {
-        if (error.status === 401 || error.status === 403) {
-          clearSession();
-          showSignIn("Your session has expired. Please sign in again.", "error");
-          return;
-        }
-        ordersError = error.message || "Your order history could not be loaded.";
-        setStatus(dashboardStatus, error.message || "Your order history could not be loaded.", "error");
-        renderView(document.querySelector(".account-nav [aria-selected=true]")?.dataset.view || "overview");
+      if (view === "growth" && !growthLoaded && !growthLoading) {
+        await loadGrowth(sessionStorage.getItem(SESSION_KEY));
+        renderView("growth");
       }
-    } catch (error) {
-      clearSession();
-      if (error.status === 401 || error.status === 403) {
-        showSignIn("Your session has expired. Please sign in again.", "error");
-        return;
-      }
-      showSignIn(error.message || "Your account could not be loaded. Please try again.", "error");
-    }
-  }
-
-  requestForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    if (!requestForm.reportValidity()) return;
-    const email = emailInput.value.trim();
-    sendButton.disabled = true;
-    setStatus(authStatus, "Sending your verification code…");
-    try {
-      await api("/customer/auth/request-code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-      verifyForm.hidden = false;
-      codeInput.value = "";
-      setStatus(authStatus, "If this email can receive sign-in codes, a six-digit code has been sent.", "success");
-      startCooldown(60);
-      codeInput.focus();
-    } catch (error) {
-      if (error.status === 429) startCooldown(error.retryAfter || 60);
-      setStatus(authStatus, error.status === 429
-        ? "A code was requested recently. Please wait before trying again."
-        : error.message || "We could not send a code. Check your connection and try again.", "error");
-    } finally {
-      sendButton.disabled = cooldownUntil > Date.now();
-    }
-  });
-
-  verifyForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    if (!verifyForm.reportValidity()) return;
-    verifyButton.disabled = true;
-    resendButton.disabled = true;
-    setStatus(authStatus, "Verifying your code…");
-    try {
-      const body = await api("/customer/auth/verify-code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailInput.value.trim(), code: codeInput.value.trim() })
-      });
-      const token = getToken(payloadData(body));
-      if (!token) throw new Error("Sign-in succeeded without a session token. Please request a new code.");
-      sessionStorage.setItem(SESSION_KEY, token);
-      await loadAccount(token);
-    } catch (error) {
-      setStatus(authStatus, error.message || "The code could not be verified.", "error");
-    } finally {
-      verifyButton.disabled = false;
-      resendButton.disabled = false;
-      if (Number(resendButton.textContent.match(/(\d+)s/)?.[1]) > 0) resendButton.disabled = true;
-    }
-  });
-
-  resendButton.addEventListener("click", function () {
-    requestForm.requestSubmit();
-  });
-
-  document.querySelectorAll(".account-nav [role=tab]").forEach(tab => {
-    tab.addEventListener("click", function () {
-      renderView(tab.dataset.view);
-      setStatus(dashboardStatus, "");
     });
   });
 

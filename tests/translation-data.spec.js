@@ -185,7 +185,8 @@ test("Twi catalog has complete, non-empty translations with matching placeholder
   const untranslatedTwi = audit.missingStrings
     .filter(item => item.missingLanguages.includes("tw"))
     .map(item => item.text);
-  expect(audit.languageCoverage.tw, `Twi storefront static copy:\n${untranslatedTwi.join("\n")}`).toMatchObject({
+  expect(untranslatedTwi, `Untranslated Twi storefront strings (with source pages):\n${audit.missingStrings.filter(item => item.missingLanguages.includes("tw")).map(item => `${item.pages.map(page => page.page).join(", ")}: ${item.text}`).join("\n")}`).toEqual([]);
+  expect(audit.languageCoverage.tw).toMatchObject({
     coveragePercent: 100,
     untranslatedDistinctCount: 0
   });

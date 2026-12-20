@@ -296,6 +296,9 @@
   function showSignIn(message, kind) {
     dashboard.hidden = true;
     authCard.hidden = false;
+    requestForm.hidden = false;
+    linkSent.hidden = true;
+    confirmLinkForm.hidden = true;
     setStatus(authStatus, message || "", kind);
     emailInput.focus({ preventScroll: true });
   }

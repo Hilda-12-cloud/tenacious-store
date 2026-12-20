@@ -60,8 +60,11 @@ const sha256 = async (value: string) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 
 async function customerFromSession(request: Request, env: Env) {
+  const cookieHeader = request.headers.get("Cookie") || "";
+  const cookieToken = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith("__Host-tenacious_staging_session="))?.slice("__Host-tenacious_staging_session=".length) || "";
   const bearer = request.headers.get("Authorization") || "";
-  const token = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
+  const bearerToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
+  const token = cookieToken || bearerToken;
   if (!token || token.length < 32) return null;
   const tokenHash = await sha256(token);
   return env.DB.prepare(
@@ -212,7 +215,9 @@ async function authenticationVerify(request: Request, env: Env) {
       .bind(randomId(), credential.customer_id, await sha256(sessionToken), new Date(Date.now() + 30 * 86400_000).toISOString(), now()).run();
     await env.DB.prepare("INSERT INTO passkey_audit_events (id,customer_id,event_type,credential_id,created_at) VALUES (?,?,?,?,?)")
       .bind(randomId(), credential.customer_id, "passkey_authenticated", credentialId, now()).run();
-    return json({ verified: true, token: sessionToken, expiresIn: 30 * 86400 });
+    const responseResult = json({ verified: true, expiresIn: 30 * 86400 });
+    responseResult.headers.append("set-cookie", `__Host-tenacious_staging_session=${sessionToken}; Path=/; Max-Age=${30 * 86400}; Secure; HttpOnly; SameSite=Strict`);
+    return responseResult;
   } catch {
     return json({ error: "passkey_authentication_failed" }, 401);
   }

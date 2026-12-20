@@ -59,17 +59,38 @@ const hex = (data: ArrayBuffer) =>
 const sha256 = async (value: string) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 
-async function customerFromSession(request: Request, env: Env) {
+function sessionTokenFromRequest(request: Request) {
   const cookieHeader = request.headers.get("Cookie") || "";
   const cookieToken = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith("__Host-tenacious_staging_session="))?.slice("__Host-tenacious_staging_session=".length) || "";
   const bearer = request.headers.get("Authorization") || "";
   const bearerToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
-  const token = cookieToken || bearerToken;
+  return cookieToken || bearerToken;
+}
+
+async function customerFromSession(request: Request, env: Env) {
+  const token = sessionTokenFromRequest(request);
   if (!token || token.length < 32) return null;
   const tokenHash = await sha256(token);
   return env.DB.prepare(
     "SELECT c.id, c.email, c.full_name FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?",
   ).bind(tokenHash, now()).first<{ id: string; email: string; full_name: string | null }>();
+}
+
+async function sessionStatus(request: Request, env: Env) {
+  const customer = await customerFromSession(request, env);
+  if (!customer) return json({ authenticated: false }, 401);
+  return json({ authenticated: true, customer: { email: customer.email, name: customer.full_name } });
+}
+
+async function logout(request: Request, env: Env) {
+  const token = sessionTokenFromRequest(request);
+  if (token && token.length >= 32) {
+    await env.DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL")
+      .bind(now(), await sha256(token)).run();
+  }
+  const response = json({ loggedOut: true });
+  response.headers.append("set-cookie", "__Host-tenacious_staging_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict");
+  return response;
 }
 
 async function saveChallenge(env: Env, challenge: string, customerId: string | null, credentialId: string | null, purpose: "registration" | "authentication") {
@@ -240,11 +261,15 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ status: "ok", environment: "staging" });
     }
+    if (request.method === "GET" && url.pathname === "/customer/session") {
+      return sessionStatus(request, env);
+    }
     if (request.method === "OPTIONS") {
       if (requestOrigin !== allowedOrigin) return json({ error: "origin_not_allowed" }, 403);
       return new Response(null, { status: 204, headers: { "access-control-allow-origin": allowedOrigin, "access-control-allow-methods": "POST,OPTIONS", "access-control-allow-headers": "Authorization,Content-Type", "access-control-max-age": "600", "vary": "Origin" } });
     }
     const routes: Record<string, (request: Request, env: Env) => Promise<Response>> = {
+      "/customer/logout": logout,
       "/customer/passkeys/register/options": registrationOptions,
       "/customer/passkeys/register/verify": registrationVerify,
       "/customer/passkeys/authenticate/options": authenticationOptions,

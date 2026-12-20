@@ -1,1 +1,30 @@
-name: Production passkey service checks\non:\n  push:\n    branches: [feature/passkeys-production-integration]\n    paths:\n      - "passkeys-production/**"\n      - "migrations/production-passkeys/**"\n      - ".github/workflows/passkey-production-checks.yml"\n  workflow_dispatch:\njobs:\n  validate:\n    runs-on: ubuntu-latest\n    defaults:\n      run:\n        working-directory: passkeys-production\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm install --no-audit --no-fund\n      - run: npm run typecheck\n      - run: npm run test\n      - run: npm run build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: passkey-production-worker-build\n          path: passkeys-production/dist\n          if-no-files-found: error\n          retention-days: 3\n
+name: Production passkey service checks
+on:
+  push:
+    branches: [feature/passkeys-production-integration]
+    paths:
+      - "passkeys-production/**"
+      - "migrations/production-passkeys/**"
+      - ".github/workflows/passkey-production-checks.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: passkeys-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passkey-production-worker-build
+          path: passkeys-production/dist
+          if-no-files-found: error
+          retention-days: 3

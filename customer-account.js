@@ -7,6 +7,11 @@
   const dashboard = document.getElementById("dashboard");
   const requestForm = document.getElementById("request-form");
   const verifyForm = document.getElementById("verify-form");
+  const linkSent = document.getElementById("link-sent");
+  const confirmLinkForm = document.getElementById("confirm-link-form");
+  const confirmLinkButton = document.getElementById("confirm-link");
+  const resendLinkButton = document.getElementById("resend-link");
+  let pendingVerificationToken = "";
   const emailInput = document.getElementById("email");
   const codeInput = document.getElementById("code");
   const sendButton = document.getElementById("send-code");
@@ -36,7 +41,7 @@
     if (!response.ok) {
       const error = new Error(
         body.error || body.message || (response.status === 429
-          ? "Please wait before requesting another code."
+          ? "Please wait before requesting another verification link."
           : "The request could not be completed.")
       );
       error.status = response.status;
@@ -59,15 +64,15 @@
     window.clearInterval(resendTimer);
     let remaining = Math.max(1, Math.ceil(seconds || 60));
     cooldownUntil = Date.now() + remaining * 1000;
-    resendButton.disabled = true;
+    resendLinkButton.disabled = true;
     sendButton.disabled = true;
     const update = function () {
-      resendButton.textContent = "Resend code in " + remaining + "s";
+      resendLinkButton.textContent = "Resend link in " + remaining + "s";
       if (remaining <= 0) {
         window.clearInterval(resendTimer);
         cooldownUntil = 0;
-        resendButton.textContent = "Resend code";
-        resendButton.disabled = false;
+        resendLinkButton.textContent = "Resend link";
+        resendLinkButton.disabled = false;
         sendButton.disabled = false;
         return;
       }
@@ -356,54 +361,57 @@
     if (!requestForm.reportValidity()) return;
     const email = emailInput.value.trim();
     sendButton.disabled = true;
-    setStatus(authStatus, "Sending your verification code…");
+    setStatus(authStatus, "Sending your secure sign-in link…");
     try {
-      await api("/customer/auth/request-code", {
+      await api("/customer/auth/request-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email })
       });
-      verifyForm.hidden = false;
-      codeInput.value = "";
-      setStatus(authStatus, "If this email can receive sign-in codes, a six-digit code has been sent.", "success");
+      linkSent.hidden = false;
+      setStatus(authStatus, "If this email can receive a sign-in link, one has been sent. The link expires in 30 minutes.", "success");
       startCooldown(60);
-      codeInput.focus();
     } catch (error) {
       if (error.status === 429) startCooldown(error.retryAfter || 60);
       setStatus(authStatus, error.status === 429
-        ? "A code was requested recently. Please wait before trying again."
-        : error.message || "We could not send a code. Check your connection and try again.", "error");
+        ? "A sign-in link was requested recently. Please wait before trying again."
+        : error.message || "We could not send a sign-in link. Check your connection and try again.", "error");
     } finally {
       sendButton.disabled = cooldownUntil > Date.now();
     }
   });
 
-  verifyForm.addEventListener("submit", async function (event) {
+  confirmLinkForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-    if (!verifyForm.reportValidity()) return;
-    verifyButton.disabled = true;
-    resendButton.disabled = true;
-    setStatus(authStatus, "Verifying your code…");
+    if (!pendingVerificationToken) {
+      setStatus(authStatus, "This verification link is missing or has expired. Request a new link.", "error");
+      return;
+    }
+    confirmLinkButton.disabled = true;
+    setStatus(authStatus, "Confirming your email and signing you in…");
     try {
-      const body = await api("/customer/auth/verify-code", {
+      const body = await api("/customer/auth/confirm-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailInput.value.trim(), code: codeInput.value.trim() })
+        body: JSON.stringify({ token: pendingVerificationToken })
       });
       const token = getToken(payloadData(body));
-      if (!token) throw new Error("Sign-in succeeded without a session token. Please request a new code.");
+      if (!token) throw new Error("Confirmation succeeded without a session token. Please request a new link.");
+      pendingVerificationToken = "";
       sessionStorage.setItem(SESSION_KEY, token);
+      confirmLinkForm.hidden = true;
       await loadAccount(token);
     } catch (error) {
-      setStatus(authStatus, error.message || "The code could not be verified.", "error");
+      pendingVerificationToken = "";
+      confirmLinkForm.hidden = true;
+      requestForm.hidden = false;
+      setStatus(authStatus, error.message || "This verification link could not be confirmed. Request a new link.", "error");
     } finally {
-      verifyButton.disabled = false;
-      resendButton.disabled = false;
-      if (Number(resendButton.textContent.match(/(\d+)s/)?.[1]) > 0) resendButton.disabled = true;
+      confirmLinkButton.disabled = false;
     }
   });
 
-  resendButton.addEventListener("click", function () {
+  resendLinkButton.addEventListener("click", function () {
     requestForm.requestSubmit();
   });
 
@@ -432,11 +440,28 @@
     } finally {
       clearSession();
       verifyForm.hidden = true;
+      linkSent.hidden = true;
+      confirmLinkForm.hidden = true;
+      requestForm.hidden = false;
       setStatus(authStatus, "You have been signed out.", "success");
       this.disabled = false;
     }
   });
 
+  const query = new URLSearchParams(location.search);
+  pendingVerificationToken = query.get("verify") || "";
+  if (pendingVerificationToken) {
+    history.replaceState(null, document.title, location.pathname + location.hash);
+    requestForm.hidden = true;
+    linkSent.hidden = true;
+    confirmLinkForm.hidden = false;
+    setStatus(authStatus, "Your secure sign-in link is ready. Select Confirm and sign in to continue.", "success");
+  }
+
   const savedToken = sessionStorage.getItem(SESSION_KEY);
-  if (savedToken) loadAccount(savedToken);
+  if (pendingVerificationToken) {
+    // Wait for the customer to select the confirmation button.
+  } else if (savedToken) {
+    loadAccount(savedToken);
+  }
 })();

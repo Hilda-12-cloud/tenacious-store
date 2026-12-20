@@ -45,6 +45,13 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Recovery through verified email link works on another device.
 - Paystack checkout, webhook processing, Printful fulfilment and public storefront smoke tests remain unaffected.
 
+## Isolated first-party preproduction environment
+- Created separate D1 database `tenacious-passkeys-preproduction` (`066252d3-a79e-4215-b0d8-5bcf21affd94`) in WEUR and applied only the staging passkey test schema. It contains no production customer data.
+- Added `passkeys-preproduction/` Worker source and a separate GitHub Actions workflow. Its RP ID is `maisontenacious.com`; its exact allowed origin is `https://passkeys-preview.maisontenacious.com`.
+- The first CI run exposed stale staging-origin strings in the copied security tests (typecheck passed; tests failed before build/deploy). Those test fixtures were corrected in commit `dfe1ddf5b5c132f55cc0540d13fdd5cfb815f39a`; rerun is pending.
+- The custom domain has not yet been attached. Attach it only after the isolated Worker successfully passes CI and deploys. Then provision a disposable test customer/session and exercise registration, authentication, protected-cookie session check, and logout/replay.
+- This preproduction Worker uses a separate dummy customer/session schema. It validates first-party origin, WebAuthn RP ID, and cookie behavior, but it does **not** yet validate compatibility with the live production Worker's customer/session helpers.
+
 ## Deployment and rollback gates
 - Take and verify a production D1 backup and preserve current Worker version/configuration.
 - Deploy to a separate production-like environment first, using a test customer and separate D1.

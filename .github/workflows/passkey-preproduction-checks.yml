@@ -1,0 +1,45 @@
+name: Passkey preproduction checks
+
+on:
+  push:
+    branches: [feature/passkeys-production-integration]
+    paths:
+      - "passkeys-preproduction/**"
+      - ".github/workflows/passkey-preproduction-checks.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 11bcdb40500dc98c602a66e58cc2ff5e
+    defaults:
+      run:
+        working-directory: passkeys-preproduction
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+      - name: Deploy isolated preproduction Worker
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx wrangler deploy
+      - name: Verify preproduction health endpoint
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          for attempt in {1..10}; do
+            if curl -fsS https://passkeys-preview.maisontenacious.com/health; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passkey-preproduction-worker-bundle
+          path: passkeys-preproduction/dist
+          if-no-files-found: error
+          retention-days: 3

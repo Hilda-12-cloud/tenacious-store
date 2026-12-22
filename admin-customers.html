@@ -75,6 +75,7 @@
     .detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
     .detail-top p{margin:5px 0 0;color:var(--muted);overflow-wrap:anywhere}
     .detail-id{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+    .moderation-card{padding:16px;border:1px solid var(--line);border-radius:8px}.moderation-card p{margin:8px 0;line-height:1.6}.moderation-actions{display:flex;gap:8px;flex-wrap:wrap}.moderation-note{width:100%;margin:10px 0;padding:10px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px}
     .recommendation-list{display:grid;gap:12px;margin:12px 0 22px}.recommendation-card{padding:14px;border:1px solid var(--line);border-radius:8px}.recommendation-card p{margin:8px 0;color:var(--muted);line-height:1.6}.recommendation-form{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:end;margin:16px 0}.recommendation-form label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.recommendation-form input{min-width:0;width:100%;padding:10px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px}@media(max-width:700px){.recommendation-form{grid-template-columns:1fr}}
     .detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px}
     .detail-item span{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
@@ -149,6 +150,14 @@
           <div class="section-body">
             <p class="insights-note">Activity breakdowns use the customer records returned for this page; registered total uses the API’s total when provided.</p>
             <div class="insight-grid" id="insights-grid"><div class="insight-card"><strong>—</strong><span>Insights appear after loading customers.</span></div></div>
+          </div>
+        </section>
+
+        <section class="section" id="review-moderation">
+          <div class="section-head"><h2>Pending product reviews</h2><button class="small-button" id="refresh-reviews" type="button">Refresh</button></div>
+          <div class="section-body">
+            <p class="status" id="review-moderation-status" role="status" aria-live="polite"></p>
+            <div id="pending-reviews" class="recommendation-list"></div>
           </div>
         </section>
 

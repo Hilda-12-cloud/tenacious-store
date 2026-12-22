@@ -2688,5 +2688,17 @@
   "Glossy mug size": "Größe des glänzenden Bechers",
   "View piece & sizes": "Produkt und Größen ansehen",
   "11 oz": "11 oz",
-  "25 oz": "25 oz"
+  "25 oz": "25 oz",
+  "Product reviews": "Produktbewertungen",
+  "Write a product review": "Produktbewertung schreiben",
+  "Rating": "Bewertung",
+  "Review title (optional)": "Titel der Bewertung (optional)",
+  "Your review": "Deine Bewertung",
+  "Submit review": "Bewertung senden",
+  "Your submitted reviews": "Deine eingereichten Bewertungen",
+  "You do not have any eligible purchases to review yet.": "Du hast noch keine bewertungsberechtigten Käufe.",
+  "Your review has been submitted for moderation.": "Deine Bewertung wurde zur Moderation eingereicht.",
+  "Could not load your review options.": "Bewertungsoptionen konnten nicht geladen werden.",
+  "Please write at least 20 characters.": "Bitte schreibe mindestens 20 Zeichen.",
+  "Pending moderation": "Ausstehende Moderation"
 }

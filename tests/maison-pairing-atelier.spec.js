@@ -7,6 +7,23 @@ test("Maison Living filter uses the new Maison collection taxonomy", async ({ pa
   await expect(page.locator("#productGrid")).toContainText("Maison Living");
 });
 
+test("shop collection labels follow the live Maison catalogue taxonomy", async ({ page }) => {
+  await page.route("https://tenacious-payments.hildaocran3.workers.dev/maison/catalogue", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      products: [{
+        product_key: "1",
+        collection: "Maison Accessories",
+        edit: "The Live Edit"
+      }]
+    })
+  }));
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  const blanket = page.locator("#productGrid .product-card").filter({ hasText: "Embroidered Premium Sherpa Blanket" }).first();
+  await expect(blanket.locator(".product-category")).toHaveText("Maison Accessories · The Live Edit");
+});
+
 test("Pairing Atelier adds both selected pieces using existing cart identifiers", async ({ page }) => {
   await page.goto("/pairing-atelier.html", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => localStorage.removeItem("tenaciousCart"));

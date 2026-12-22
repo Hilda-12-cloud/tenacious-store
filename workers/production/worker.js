@@ -145,8 +145,8 @@ async function insertItems(env, orderId, items) {
     const unit = Number(item.unit_price_minor || 0) || 0;
     statements.push(
       env.DB.prepare(
-        "INSERT INTO order_items (id, order_id, printful_variant_id, product_name, variant_name, sku, quantity, unit_price_minor, total_minor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-      ).bind(newId(), orderId, variantId, String(item.product_name || item.name || "Item"), item.variant_name || null, item.sku || null, quantity, unit, unit * quantity)
+        "INSERT INTO order_items (id, order_id, product_key, printful_variant_id, product_name, variant_name, sku, quantity, unit_price_minor, total_minor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(newId(), orderId, item.product_key ? String(item.product_key) : null, variantId, String(item.product_name || item.name || "Item"), item.variant_name || null, item.sku || null, quantity, unit, unit * quantity)
     );
   }
   if (!statements.length) return 0;
@@ -954,7 +954,7 @@ async function calculateValidatedCart(env, submittedItems) {
     if (totalQuantity > 50) throw new Error('The maximum checkout quantity is 50 items.');
 
     const result = await env.DB.prepare(
-      'SELECT printful_variant_id, product_name, size, color, sku, price_minor, currency FROM catalog_variants WHERE product_key = ? AND active = 1'
+      'SELECT printful_variant_id, product_key, product_name, size, color, sku, price_minor, currency FROM catalog_variants WHERE product_key = ? AND active = 1'
     ).bind(productKey).all();
     const variants = result.results || [];
     const requestedSize = normalizeCatalogText(submitted.size || '');
@@ -974,6 +974,7 @@ async function calculateValidatedCart(env, submittedItems) {
     }
     subtotalUsdMinor += unitUsdMinor * quantity;
     validatedItems.push({
+      product_key: String(variant.product_key || productKey),
       printful_variant_id: Number(variant.printful_variant_id),
       product_name: String(variant.product_name),
       variant_name: [variant.size, variant.color].filter(Boolean).join(' / ') || 'One Size',
@@ -994,6 +995,7 @@ async function calculateValidatedCart(env, submittedItems) {
 
   const orderItems = validatedItems.map(function (item) {
     return {
+      product_key: item.product_key,
       printful_variant_id: item.printful_variant_id,
       product_name: item.product_name,
       variant_name: item.variant_name,

@@ -25,6 +25,15 @@ test("public admin entry validates, rejects, and clears administrator access", a
   const acceptedToken = randomUUID();
   const requests = [];
 
+  await page.route(`${ADMIN_API}/admin/reviews**`, async route => {
+    const authorized = (route.request().headers().authorization || "") === `Bearer ${acceptedToken}`;
+    await route.fulfill({
+      status: authorized ? 200 : 401,
+      contentType: "application/json",
+      body: JSON.stringify(authorized ? { reviews: [] } : { error: "Unauthorized" })
+    });
+  });
+
   await page.route(`${ADMIN_API}/admin/customers**`, async route => {
     const request = route.request();
     const authorization = request.headers().authorization || "";
@@ -86,6 +95,11 @@ test("public admin entry validates, rejects, and clears administrator access", a
 test("administrator can inspect and add a customer-only product recommendation", async ({ page }) => {
   const token = randomUUID();
   const recommendations = [];
+  await page.route(`${ADMIN_API}/admin/reviews**`, route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ reviews: [] })
+  }));
   await page.route(`${ADMIN_API}/admin/customers**`, async route => {
     const request = route.request();
     const url = new URL(request.url());

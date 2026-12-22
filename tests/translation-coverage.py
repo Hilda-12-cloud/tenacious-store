@@ -113,6 +113,8 @@ def language_independent(value):
         return True
     if re.fullmatch(r"\d+T", value):
         return True
+    if re.fullmatch(r"\d+(?:\.\d+)?\s*oz", value, re.I):
+        return True
     if re.fullmatch(r"\d+(?: — [$€£₵][\d,.]+)", value):
         return True
     if re.fullmatch(r"\d+\s*/\s*[\d,.]+", value):

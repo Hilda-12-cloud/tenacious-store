@@ -2688,5 +2688,17 @@
   "Glossy mug size": "Taille du mug brillant",
   "View piece & sizes": "Voir l’article et les tailles",
   "11 oz": "11 oz",
-  "25 oz": "25 oz"
+  "25 oz": "25 oz",
+  "Product reviews": "Avis sur les produits",
+  "Write a product review": "Rédiger un avis sur un produit",
+  "Rating": "Note",
+  "Review title (optional)": "Titre de l’avis (facultatif)",
+  "Your review": "Votre avis",
+  "Submit review": "Envoyer l’avis",
+  "Your submitted reviews": "Vos avis envoyés",
+  "You do not have any eligible purchases to review yet.": "Vous n’avez pas encore d’achat éligible à évaluer.",
+  "Your review has been submitted for moderation.": "Votre avis a été envoyé pour modération.",
+  "Could not load your review options.": "Impossible de charger les options d’avis.",
+  "Please write at least 20 characters.": "Veuillez rédiger au moins 20 caractères.",
+  "Pending moderation": "En attente de modération"
 }

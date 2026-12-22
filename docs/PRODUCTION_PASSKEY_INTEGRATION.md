@@ -20,8 +20,8 @@ Status: preparation branch only. No production Worker, D1 database, storefront, 
 4. Add discoverable WebAuthn authentication with user verification required, challenge expiry and atomic one-time consumption, strict origin/RP checks, credential ownership binding, rate limits, audit events, and counter handling compatible with synced passkeys (including zero counters).
 5. Registration must require a currently authenticated customer session and explicit user action. Store public keys only; never store authenticator private keys. Before enabling registration in the storefront, require the existing bearer session to have been created within the previous 10 minutes. The current email-link sign-in flow creates that fresh session; both registration-options and registration-verification endpoints enforce the window.
 6. Keep passkey removal disabled until one-time server-verified email-link reauthentication, customer notification, audit logging, and recovery behavior are implemented.
-7. Logout must revoke the server-side bearer-session hash using the existing `/customer/logout` behavior. Add an automated replay test proving the old token receives 401; clearing `sessionStorage` alone is not sufficient.
-8. Preserve email-link recovery as the fallback. Passkey failure must not block email sign-in. Do not retire Zoho CPaaS legacy paths or alter Postmark settings as part of this change.
+7. Logout must revoke the server-side bearer-session hash. The passkey API exposes the same bearer revocation behavior for its isolated test environment, and automated replay checks must prove the old token receives 401; clearing `sessionStorage` alone is not sufficient.
+8. Preserve email-link recovery as the fallback. Passkey failure must not block email sign-in. In the maintained commerce Worker source, disable only the legacy six-digit verification routes (HTTP 410); preserve Zoho CPaaS for non-verification transactional mail and leave its credentials unchanged. Keep Postmark email-link delivery unchanged.
 
 ## Verified live D1 schema
 The production D1 binding is `DB` and the database is `tenacious-commerce-db` (ID `be1d9fea-8ecc-48dc-9e00-f7900efbacff`). Read-only schema inspection confirmed:
@@ -40,17 +40,18 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Wrong origin, wrong RP ID, expired/replayed challenge, unknown/revoked credential, invalid signature and rate limit all rejected.
 - Passkey sign-in returns the existing bearer-session token in JSON, matching the current account API contract; the storefront may store it only in its existing `sessionStorage` key. Never place tokens in URLs or logs, and do not introduce a cookie session.
 - Session expiry and server-side logout replay return 401.
-- CSRF and exact-origin credentialed CORS tests pass.
+- Exact-origin CORS, bearer authorization, and cookie-only rejection tests pass; no credentialed cookie CORS is introduced.
 - Synced passkeys with zero signature counter work without weakening signature verification.
 - Recovery through verified email link works on another device.
 - Paystack checkout, webhook processing, Printful fulfilment and public storefront smoke tests remain unaffected.
 
 ## Isolated first-party preproduction environment
-- Created separate D1 database `tenacious-passkeys-preproduction` (`066252d3-a79e-4215-b0d8-5bcf21affd94`) in WEUR and applied only the staging passkey test schema. It contains no production customer data.
-- Added `passkeys-preproduction/` Worker source and a separate GitHub Actions workflow. Its RP ID is `maisontenacious.com`; its exact allowed origin is `https://passkeys-preview.maisontenacious.com`.
-- The first CI run exposed stale staging-origin strings in the copied security tests (typecheck passed; tests failed before build/deploy). Those test fixtures were corrected in commit `dfe1ddf5b5c132f55cc0540d13fdd5cfb815f39a`; rerun is pending.
-- The custom domain has not yet been attached. Attach it only after the isolated Worker successfully passes CI and deploys. Then provision a disposable test customer/session created within the preceding 10 minutes and exercise registration, authentication, protected-bearer session check, and logout/replay.
-- This preproduction Worker uses a separate dummy customer/session schema and bearer-token authentication only. It validates first-party origin, WebAuthn RP ID, session issuance, server-side revocation, and the 10-minute recent-authentication gate, but it does **not** yet validate compatibility with the live production Worker's customer/session helpers.
+- Created separate D1 database `tenacious-passkeys-preproduction` (`066252d3-a79e-4215-b0d8-5bcf21affd94`) in WEUR. It contains only isolated test records; no production customer data was copied.
+- The preproduction Worker at `https://passkeys-preview.maisontenacious.com` is deployed and its health endpoint passes. Its RP ID is `maisontenacious.com`; its exact allowed origin is `https://passkeys-preview.maisontenacious.com`.
+- The preproduction wrapper serves the test page but delegates passkey API requests to the same `passkeys-production/src/index.ts` source used by the planned production Worker. It therefore tests the actual production passkey service code, not a parallel implementation.
+- Applied preproduction migration `0003_align_production_passkey_schema.sql`. The isolated D1 customer/session, user-handle, credential, and challenge rows were preserved; customer columns, passkey foreign keys, and rate-limit schema now match the production service contract.
+- Preproduction CI passed typecheck, all 14 security tests, Wrangler build/deploy, health verification, and live API smoke checks. The live smoke verified bearer session acceptance, registration-options issuance for a fresh session, server-side logout, replay rejection with HTTP 401, and stale-session rejection with HTTP 403. Test-created customers/sessions/challenges were cleaned up.
+- Physical-device WebAuthn registration and authentication still need to be exercised on the first-party preproduction domain. The automated smoke test does not substitute for a real authenticator ceremony.
 
 ## Deployment and rollback gates
 - Take and verify a production D1 backup and preserve current Worker version/configuration.
@@ -60,8 +61,9 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Deploy Worker and storefront as a coordinated, reversible release; verify health and existing email-link login immediately.
 - Keep passkey UI feature-flagged until live smoke tests pass. Rollback must disable passkey routes/UI without deleting passkey rows or touching customer sessions/orders.
 
-## Current blockers
-- The deployed Worker source was retrieved read-only and saved as `workers/production-snapshot/tenacious-payments.js` on this preparation branch. It is a snapshot, not yet the maintained deployment source; establish a reviewed build/release workflow before editing or deploying it.
-- The exact live D1 customer/session/auth-code schema is now verified; a production D1 export/backup and restore test are still required before any migration.
-- The first-party API hostname and DNS/Worker custom-domain routing must be configured and verified before the passkey service can be exposed to the storefront. The service must retain the existing bearer-token session contract.
-- The preproduction logout test must replay the same bearer token after logout and confirm HTTP 401; clearing a browser field alone is not proof of server-side revocation.
+## Remaining release gates
+- A maintained commerce Worker source now exists at `workers/production/worker.js`, with Wrangler resource configuration, syntax/route tests, a dry-run build, and a manual-only production deploy workflow. The live production Worker has **not** been changed; the manual deploy gate is not being used.
+- A production D1 export/backup and restore rehearsal are still required before applying the additive passkey migration or deploying the production passkey service.
+- Choose and configure the production passkey hostname and DNS/Worker custom-domain routing. The existing storefront API base must remain unchanged until the new hostname is verified.
+- Complete real-device registration, authentication, email-link recovery, and logout/replay checks on the first-party preproduction domain before production approval.
+- The maintained commerce Worker source retires legacy six-digit verification endpoints, but that change is staged only; the currently deployed production Worker continues unchanged until a separately approved release.

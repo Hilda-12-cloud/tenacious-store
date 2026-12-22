@@ -13,7 +13,7 @@ CREATE TABLE order_items (id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES
 CREATE TABLE product_pricing (product_key TEXT PRIMARY KEY, product_name TEXT NOT NULL);
 INSERT INTO customers(id) VALUES ('customer-1');
 INSERT INTO orders(id,customer_id,status) VALUES ('order-1','customer-1','paid');
-INSERT INTO order_items(id,order_id,product_name) VALUES ('item-1','order-1','Classic Dad Hat');
+INSERT INTO order_items(id,order_id,product_name) VALUES ('item-1','order-1','Classic Dad Hat'),('item-2','order-1','Classic Dad Hat');
 INSERT INTO product_pricing(product_key,product_name) VALUES ('16','Classic Dad Hat');
 """)
 

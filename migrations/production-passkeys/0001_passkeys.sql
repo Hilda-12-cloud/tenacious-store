@@ -5,7 +5,7 @@
 -- payments, products, or existing authentication records.
 
 CREATE TABLE IF NOT EXISTS passkey_user_handles (
-  customer_id TEXT PRIMARY KEY,
+  customer_id TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
   user_handle TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL
 );

@@ -28,18 +28,18 @@ INSERT INTO product_pricing(product_key,product_name) VALUES
 ('7','Organic Ribbed Beanie'),
 ('8','All-Over Print Large Tote Bag'),
 ('9','Travel Mug with Handle'),
-('10','Women\'s Columbia Fleece Vest'),
+('10','Women''s Columbia Fleece Vest'),
 ('11','Unisex Organic Raglan Sweatshirt'),
 ('12','Round Mouse Pad'),
 ('13','Toddler Pullover Fleece Hoodie'),
-('14','Women\'s Pajama Shorts'),
+('14','Women''s Pajama Shorts'),
 ('15','Youth Cotton Crew Neck T-Shirt'),
 ('16','Classic Dad Hat'),
 ('17','Snap Case'),
 ('18','Recycled Long Sleeve Crop Top'),
 ('19','Recycled High-Waisted Bikini'),
-('20','Men\'s Rash Guard'),
-('21','Women\'s Rash Guard'),
+('20','Men''s Rash Guard'),
+('21','Women''s Rash Guard'),
 ('22','White Glossy Mug');
 """)
 

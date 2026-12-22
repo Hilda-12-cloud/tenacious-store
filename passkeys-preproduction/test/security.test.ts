@@ -48,7 +48,7 @@ describe("passkey staging Worker boundary", () => {
 });
 
 function verifyRequest(challenge: string) {
-  const clientDataJSON = btoa(JSON.stringify({ challenge }));
+  const clientDataJSON = btoa(JSON.stringify({ type: "webauthn.get", challenge, origin }));
   return new Request(origin + "/customer/passkeys/authenticate/verify", {
     method: "POST",
     headers: { Origin: origin, "Content-Type": "application/json" },

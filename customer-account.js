@@ -259,7 +259,7 @@
       const list = makeElement("div", "review-list");
       eligibleReviews.forEach(item => {
         const form = makeElement("form", "review-form");
-        form.appendChild(makeElement("strong", "", field(item, ["product_name"]) || "Purchased item"));
+        form.appendChild(makeElement("strong", "", field(item, ["product_name"]) || translate("Purchased item")));
         form.appendChild(makeElement("span", "muted", field(item, ["order_ref"]) || ""));
         const ratingLabel = makeElement("label");
         ratingLabel.appendChild(makeElement("span", "", translate("Rating")));
@@ -337,9 +337,11 @@
     const records = makeElement("div", "review-list");
     customerReviews.forEach(review => {
       const card = makeElement("article", "review-record");
-      const title = field(review, ["title"]) || field(review, ["product_name"]) || "Purchased item";
+      const title = field(review, ["title"]) || field(review, ["product_name"]) || translate("Purchased item");
       card.appendChild(makeElement("strong", "", title));
-      card.appendChild(makeElement("div", "review-state", String(review.status || "pending") === "pending" ? translate("Pending moderation") : String(review.status || "")));
+      const status = String(review.status || "pending");
+      const statusLabel = status === "pending" ? translate("Pending moderation") : status === "approved" ? translate("Approved") : status === "rejected" ? translate("Rejected") : status;
+      card.appendChild(makeElement("div", "review-state", statusLabel));
       if (review.body) card.appendChild(makeElement("p", "", review.body));
       records.appendChild(card);
     });

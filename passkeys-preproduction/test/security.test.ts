@@ -6,7 +6,7 @@ const env = { ALLOWED_ORIGINS: origin } as never;
 
 describe("passkey staging Worker boundary", () => {
   it("does not expose unknown routes", async () => {
-    const response = await worker.fetch(new Request(origin + "/not-a-route", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: "{}" }), { DB: mockD1({}) } as never);
+    const response = await worker.fetch(new Request(origin + "/not-a-route", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: "{}" }), { DB: mockD1({}), ALLOWED_ORIGINS: origin } as never);
     expect(response.status).toBe(404);
   });
 
@@ -177,7 +177,7 @@ describe("bearer session and registration safeguards", () => {
   it("rejects cookie-only sessions", async () => {
     const response = await worker.fetch(new Request(origin + "/customer/session", {
       headers: { Cookie: "__Host-tenacious_preproduction_session=" + "s".repeat(43) },
-    }), { DB: mockD1({}) } as never);
+    }), { DB: mockD1({}), ALLOWED_ORIGINS: origin } as never);
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toMatchObject({ authenticated: false });
   });

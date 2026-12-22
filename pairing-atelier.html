@@ -67,7 +67,7 @@
         9:{id:9,name:"Travel Mug with Handle",price:45,image:"travel-mug-with-a-handle-white-25-oz-front-6a5edf4b87dd1.png",link:"travel-mug-with-a-handle.html"},
         22:{id:22,name:"White Glossy Mug",price:34,image:"white-glossy-mug-white-15-oz-front-view-6a4d8c8d22ea8.png",link:"white-glossy-mug.html"}
       };
-      const MAISON_API="https://tenacious-payments.hildaocr3.workers.dev/maison/pairings";
+      const MAISON_API="https://tenacious-payments.hildaocran3.workers.dev/maison/pairings";
       let rates=null;
       function currency(){return window.TenaciousCurrency?window.TenaciousCurrency.getSelectedCurrency():"USD";}
       function money(value){return window.TenaciousCurrency&&rates?window.TenaciousCurrency.format(value,currency(),rates):new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(value);}

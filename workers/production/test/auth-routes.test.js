@@ -49,6 +49,8 @@ test("customer feature APIs require an authenticated customer session", async ()
     "/customer/addresses",
     "/customer/orders",
     "/customer/messages",
+    "/customer/reviews",
+    "/customer/reviews/eligible",
   ];
   for (const path of paths) {
     const response = await worker.fetch(new Request(origin + path, {
@@ -66,6 +68,7 @@ test("Maison feature administration APIs require the admin token", async () => {
     "/admin/atelier-journal",
     "/admin/inner-circle/invitations",
     "/admin/messages/reports",
+    "/admin/reviews",
   ];
   for (const path of paths) {
     const response = await worker.fetch(new Request(origin + path, {

@@ -18,6 +18,7 @@ test("Pairing Atelier adds both selected pieces using existing cart identifiers"
   expect(cart.map(item => item.id).sort((a, b) => a - b)).toEqual([1, 12]);
   expect(cart.every(item => item.quantity === 1)).toBeTruthy();
   expect(cart.every(item => item.size === "One Size")).toBeTruthy();
+  expect(cart.every(item => item.color === "")).toBeTruthy();
 });
 
 test("Pairing Atelier includes the second Maison Living combination", async ({ page }) => {
@@ -32,6 +33,7 @@ test("Pairing Atelier includes the second Maison Living combination", async ({ p
   expect(cart.map(item => item.id).sort((a, b) => a - b)).toEqual([9, 22]);
   expect(cart.find(item => item.id === 9).size).toBe("25 oz");
   expect(cart.find(item => item.id === 22).size).toBe("11 oz");
+  expect(cart.every(item => item.color === "")).toBeTruthy();
 });
 
 test("Hero slideshow runs its horizontal animation on desktop and mobile", async ({ page }) => {
@@ -73,4 +75,5 @@ test("Pairing Atelier preserves the customer's selected hat colour", async ({ pa
   expect(hat).toBeTruthy();
   expect(hat.color).toBe("Navy");
   expect(hat.size).toBe("One Size");
+  expect(cart.find(item => item.id === 8).color).toBe("");
 });

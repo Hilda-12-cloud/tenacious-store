@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import worker from "../src/index";
 
 const origin = "https://passkeys-preview.maisontenacious.com";
-const env = {} as never;
+const env = { ALLOWED_ORIGINS: origin } as never;
 
 describe("passkey staging Worker boundary", () => {
   it("does not expose unknown routes", async () => {
@@ -13,7 +13,7 @@ describe("passkey staging Worker boundary", () => {
   it("rejects cross-origin requests", async () => {
     const response = await worker.fetch(new Request(origin + "/customer/passkeys/authenticate/options", {
       method: "POST",
-      headers: { Origin: "https://maisontenacious.com", "Content-Type": "application/json" },
+      headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
       body: "{}",
     }), env);
     expect(response.status).toBe(403);
@@ -84,7 +84,7 @@ function mockD1(options: {
 
 describe("passkey challenge and credential rejection", () => {
   it("rejects an expired or already-consumed challenge", async () => {
-    const isolatedEnv = { DB: mockD1({ challengeRow: null }) } as never;
+    const isolatedEnv = { DB: mockD1({ challengeRow: null }), ALLOWED_ORIGINS: origin } as never;
     const response = await worker.fetch(verifyRequest("expired-or-consumed"), isolatedEnv);
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({ error: "challenge_expired_or_invalid" });
@@ -96,7 +96,7 @@ describe("passkey challenge and credential rejection", () => {
       challengeRow: { id: "challenge-1", customer_id: null, credential_id: null },
       updateChanges: 0,
       sqlSeen,
-    }) } as never;
+    }), ALLOWED_ORIGINS: origin } as never;
     const response = await worker.fetch(verifyRequest("concurrently-consumed"), isolatedEnv);
     expect(response.status).toBe(400);
     expect(sqlSeen.some((sql) => sql.includes("consumed_at IS NULL AND expires_at>?"))).toBe(true);
@@ -108,7 +108,7 @@ describe("passkey challenge and credential rejection", () => {
       challengeRow: { id: "challenge-1", customer_id: null, credential_id: null },
       credentialRow: null,
       sqlSeen,
-    }) } as never;
+    }), ALLOWED_ORIGINS: origin } as never;
     const response = await worker.fetch(verifyRequest("valid-one-time-challenge"), isolatedEnv);
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toMatchObject({ error: "passkey_not_found" });
@@ -122,7 +122,7 @@ describe("passkey challenge and credential rejection", () => {
       headers: { Origin: origin, "Content-Type": "application/json", Authorization: "Bearer " + "x".repeat(40) },
       body: "{}",
     });
-    const isolatedEnv = { DB: mockD1({ sessionRow: null, sqlSeen }) } as never;
+    const isolatedEnv = { DB: mockD1({ sessionRow: null, sqlSeen }), ALLOWED_ORIGINS: origin } as never;
     const response = await worker.fetch(request, isolatedEnv);
     expect(response.status).toBe(401);
     expect(sqlSeen.some((sql) => sql.includes("revoked_at IS NULL") && sql.includes("expires_at>?"))).toBe(true);
@@ -146,7 +146,7 @@ describe("protected staging session lifecycle", () => {
     const isolatedEnv = { DB: mockD1({
       sessionRow: { id: "customer-1", email: "test@example.invalid", full_name: "Test Customer", session_created_at: new Date().toISOString() },
       sqlSeen,
-    }) } as never;
+    }), ALLOWED_ORIGINS: origin } as never;
     const response = await worker.fetch(request, isolatedEnv);
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ authenticated: true, customer: { email: "test@example.invalid" } });
@@ -164,7 +164,7 @@ describe("protected staging session lifecycle", () => {
       },
       body: "{}",
     });
-    const isolatedEnv = { DB: mockD1({ sqlSeen }) } as never;
+    const isolatedEnv = { DB: mockD1({ sqlSeen }), ALLOWED_ORIGINS: origin } as never;
     const response = await worker.fetch(request, isolatedEnv);
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ loggedOut: true });
@@ -197,7 +197,7 @@ describe("bearer session and registration safeguards", () => {
         session_created_at: new Date(Date.now() - 11 * 60_000).toISOString(),
       },
       sqlSeen,
-    }) } as never;
+    }), ALLOWED_ORIGINS: origin } as never;
     const response = await worker.fetch(request, isolatedEnv);
     expect(response.status).toBe(403);
     await expect(response.json()).resolves.toMatchObject({ error: "recent_authentication_required" });

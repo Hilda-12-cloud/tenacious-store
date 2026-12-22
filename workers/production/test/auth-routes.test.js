@@ -30,6 +30,11 @@ test("Postmark email-link auth and Zoho transactional mail remain in the Worker"
   assert.match(source, /sendPostmarkVerification/);
   assert.match(source, /sendZohoTransactional/);
   assert.match(source, /sendPaidOrderEmail/);
+  assert.doesNotMatch(source, /function customerAuthRequest\\(/);
+  assert.doesNotMatch(source, /function customerAuthVerify\\(/);
+  assert.doesNotMatch(source, /Verification code sent/);
+  assert.match(source, /single-use email verification link delivered through Postmark/);
+  assert.doesNotMatch(source, /Dutch/);
 });
 
 test("customer feature APIs require an authenticated customer session", async () => {

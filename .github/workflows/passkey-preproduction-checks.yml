@@ -26,6 +26,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
+      - name: Apply isolated preproduction D1 migrations
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx wrangler d1 migrations apply tenacious-passkeys-preproduction --remote
       - name: Deploy isolated preproduction Worker
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
         run: npx wrangler deploy

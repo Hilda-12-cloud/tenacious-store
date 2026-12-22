@@ -2700,5 +2700,8 @@
   "Your review has been submitted for moderation.": "A sua avaliação foi enviada para moderação.",
   "Could not load your review options.": "Não foi possível carregar as opções de avaliação.",
   "Please write at least 20 characters.": "Escreva pelo menos 20 caracteres.",
-  "Pending moderation": "A aguardar moderação"
+  "Pending moderation": "A aguardar moderação",
+  "Purchased item": "Artigo comprado",
+  "Approved": "Aprovado",
+  "Rejected": "Rejeitado"
 }

@@ -298,8 +298,8 @@ Generated locally: ${generatedAt}
 ## Summary
 
 - Canonical source: \`locales/en.json\` (${results[0].sourceStrings} strings).
-- Supported selector order: en, fr, es, tw, nl, pt, ar, de.
-- ${dutchStatus}
+- Supported selector order: en, fr, es, tw, pt, ar, de.
+- Dutch is intentionally omitted from the selector until a complete, matching, human-reviewed locale catalog is available; it is not a published language or a release blocker.
 - Structural correction candidates across catalogs: ${totalCorrectionCandidates}.
 - Numeric-token differences are reported for manual inspection because valid locale number formatting can alter separators.
 - HTML-entity differences can be valid in prose but must be checked, particularly when source strings contain markup.
@@ -319,8 +319,8 @@ Expected private manifest format:
 
 \`\`\`json
 {
-  "nl": {
-    "reviewer": "Owner-approved Dutch reviewer",
+  "locale-code": {
+    "reviewer": "Owner-approved fluent reviewer",
     "reviewedAt": "YYYY-MM-DD",
     "reviewedKeys": ["English source key"]
   }
@@ -335,7 +335,7 @@ Keep the manifest and translations in the owner-controlled repository. Review ea
 - Structural checks do not replace a line-by-line human audit of French, Spanish, Portuguese, Arabic, or German.
 - Exact customer-facing values that remain equal to English are candidates for review, but may be proper names, technical labels, or intentionally shared copy.
 - Numeric-token differences require review, not automatic rewriting; prices, specifications, and currency must remain source-accurate.
-- Dutch remains unavailable until the owner provides a complete, privately prepared and human-reviewed catalog.
+- Dutch is not offered in the selector; it may be added only after a complete locale catalog matches the English keys and receives human review.
 
 ## Examples requiring inspection
 

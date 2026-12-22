@@ -2703,5 +2703,10 @@
   "Pending moderation": "Pending moderation",
   "Purchased item": "Purchased item",
   "Approved": "Approved",
-  "Rejected": "Rejected"
+  "Rejected": "Rejected",
+  "Customer reviews": "Customer reviews",
+  "Verified purchase": "Verified purchase",
+  "No approved reviews yet.": "No approved reviews yet.",
+  "Average rating": "Average rating",
+  "Reviews are temporarily unavailable.": "Reviews are temporarily unavailable."
 }

@@ -60,7 +60,7 @@ function mockD1(options: {
   challengeRow?: { id: string; customer_id: string | null; credential_id: string | null } | null;
   updateChanges?: number;
   credentialRow?: { credential_id: string; customer_id: string; public_key: string; sign_count: number; transports_json: string } | null;
-  sessionRow?: { id: string; email: string; full_name: string | null } | null;
+  sessionRow?: { id: string; email: string; full_name: string | null; session_created_at?: string } | null;
   sqlSeen?: string[];
 }) {
   const sqlSeen = options.sqlSeen || [];
@@ -138,13 +138,13 @@ describe("staging test page token handling", () => {
 });
 
 describe("protected staging session lifecycle", () => {
-  it("accepts a valid HttpOnly session cookie on the protected session endpoint", async () => {
+  it("accepts a valid bearer token on the protected session endpoint", async () => {
     const sqlSeen: string[] = [];
     const request = new Request(origin + "/customer/session", {
-      headers: { Cookie: "__Host-tenacious_preproduction_session=" + "s".repeat(43) },
+      headers: { Authorization: "Bearer " + "s".repeat(43) },
     });
     const isolatedEnv = { DB: mockD1({
-      sessionRow: { id: "customer-1", email: "test@example.invalid", full_name: "Test Customer" },
+      sessionRow: { id: "customer-1", email: "test@example.invalid", full_name: "Test Customer", session_created_at: new Date().toISOString() },
       sqlSeen,
     }) } as never;
     const response = await worker.fetch(request, isolatedEnv);
@@ -153,14 +153,14 @@ describe("protected staging session lifecycle", () => {
     expect(sqlSeen.some((sql) => sql.includes("s.token_hash=?") && sql.includes("revoked_at IS NULL") && sql.includes("expires_at>?"))).toBe(true);
   });
 
-  it("revokes the current cookie session and expires the cookie on logout", async () => {
+  it("revokes the current bearer session on logout without setting cookies", async () => {
     const sqlSeen: string[] = [];
     const request = new Request(origin + "/customer/logout", {
       method: "POST",
       headers: {
         Origin: origin,
         "Content-Type": "application/json",
-        Cookie: "__Host-tenacious_preproduction_session=" + "s".repeat(43),
+        Authorization: "Bearer " + "s".repeat(43),
       },
       body: "{}",
     });
@@ -168,8 +168,38 @@ describe("protected staging session lifecycle", () => {
     const response = await worker.fetch(request, isolatedEnv);
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ loggedOut: true });
-    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
-    expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+    expect(response.headers.get("set-cookie")).toBeNull();
     expect(sqlSeen.some((sql) => sql.includes("UPDATE customer_sessions SET revoked_at=? WHERE token_hash=?"))).toBe(true);
+  });
+});
+
+describe("bearer session and registration safeguards", () => {
+  it("rejects cookie-only sessions", async () => {
+    const response = await worker.fetch(new Request(origin + "/customer/session", {
+      headers: { Cookie: "__Host-tenacious_preproduction_session=" + "s".repeat(43) },
+    }), { DB: mockD1({}) } as never);
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({ authenticated: false });
+  });
+
+  it("requires a recently created session before registering a passkey", async () => {
+    const sqlSeen: string[] = [];
+    const request = new Request(origin + "/customer/passkeys/register/options", {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json", Authorization: "Bearer " + "x".repeat(40) },
+      body: "{}",
+    });
+    const isolatedEnv = { DB: mockD1({
+      sessionRow: {
+        id: "customer-1",
+        email: "test@example.invalid",
+        full_name: "Test Customer",
+        session_created_at: new Date(Date.now() - 11 * 60_000).toISOString(),
+      },
+      sqlSeen,
+    }) } as never;
+    const response = await worker.fetch(request, isolatedEnv);
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toMatchObject({ error: "recent_authentication_required" });
   });
 });

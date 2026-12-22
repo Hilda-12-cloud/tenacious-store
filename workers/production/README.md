@@ -26,6 +26,13 @@ Customer sign-in uses Postmark verification links through `/customer/auth/reques
 - Concierge AI recommendations are recorded in `customer_recommendations` with customer, product key, source, request type, conversation context, and rationale. The admin customer detail and dedicated recommendation endpoints are protected by the existing admin token; customers cannot read these internal records. Manual admin recommendations are supported.
 - No frontend review UI or customer-facing recommendation-history UI has been added in this backend-only change.
 
+## Maison collections and Pairing Atelier API
+
+- The staged Maison taxonomy migration seeds all 22 active storefront product keys into Maison Apparel (12), Maison Accessories (6), and Maison Living (4), preserving the existing Printful product/variant mapping.
+- The three curated Pairing Atelier combinations are stored as data: The Living Ritual, The Daily Carry, and The Table Ritual. Their default options and product references are stored separately from presentation.
+- Read-only public endpoints are prepared: `GET /maison/collections`, `GET /maison/catalogue`, and `GET /maison/pairings`. They return product names, collection/edit metadata, price and available size/colour options, but do not expose Printful variant IDs or SKUs.
+- The current Pairing Atelier page remains static until the frontend is connected to these endpoints. The staged migration and API are not live until the production D1 migration and Worker release are separately approved.
+
 ## Release safety
 
 - Pull requests and feature-branch pushes run syntax checks, route tests, and a Wrangler dry-run build.

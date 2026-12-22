@@ -2688,5 +2688,17 @@
   "Glossy mug size": "Tamaño de la taza brillante",
   "View piece & sizes": "Ver artículo y tamaños",
   "11 oz": "11 oz",
-  "25 oz": "25 oz"
+  "25 oz": "25 oz",
+  "Product reviews": "Reseñas de productos",
+  "Write a product review": "Escribir una reseña del producto",
+  "Rating": "Calificación",
+  "Review title (optional)": "Título de la reseña (opcional)",
+  "Your review": "Tu reseña",
+  "Submit review": "Enviar reseña",
+  "Your submitted reviews": "Tus reseñas enviadas",
+  "You do not have any eligible purchases to review yet.": "Aún no tienes compras aptas para reseñar.",
+  "Your review has been submitted for moderation.": "Tu reseña se ha enviado para moderación.",
+  "Could not load your review options.": "No se pudieron cargar las opciones de reseña.",
+  "Please write at least 20 characters.": "Escribe al menos 20 caracteres.",
+  "Pending moderation": "Pendiente de moderación"
 }

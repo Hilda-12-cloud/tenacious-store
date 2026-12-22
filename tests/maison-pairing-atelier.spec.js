@@ -74,6 +74,40 @@ test("Pairing Atelier includes the second Maison Living combination", async ({ p
   expect(cart.every(item => item.color === "")).toBeTruthy();
 });
 
+test("Customer account lets a verified buyer submit a review for a paid order item", async ({ page }) => {
+  let submitted = false;
+  await page.addInitScript(() => sessionStorage.setItem("tenaciousCustomerSession", "review-test-session"));
+  await page.route("https://tenacious-payments.hildaocr3.workers.dev/**", async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === "/customer/me") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ customer: { id: "customer-1", email: "buyer@example.invalid", full_name: "Test Buyer", total_orders: 1 } }) });
+    }
+    if (url.pathname === "/customer/orders") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ orders: [] }) });
+    }
+    if (url.pathname === "/customer/reviews/eligible") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ eligible: submitted ? [] : [{ order_item_id: "item-1", product_key: "1", product_name: "Sherpa Blanket", order_ref: "MT-TEST-1" }] }) });
+    }
+    if (url.pathname === "/customer/reviews" && request.method === "GET") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reviews: submitted ? [{ title: "Excellent", body: "The finish and quality were excellent.", status: "pending" }] : [] }) });
+    }
+    if (url.pathname === "/customer/reviews" && request.method === "POST") {
+      submitted = true;
+      return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, status: "pending" }) });
+    }
+    return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
+  });
+
+  await page.goto("/account.html", { waitUntil: "domcontentloaded" });
+  await page.getByRole("tab", { name: "Product reviews" }).click();
+  await expect(page.locator(".review-form")).toHaveCount(1);
+  await page.locator(".review-form textarea").fill("The finish and quality were excellent.");
+  await page.locator(".review-form button[type=submit]").click();
+  await expect(page.locator("#dashboard-status")).toContainText("submitted for moderation");
+  await expect(page.locator(".review-record")).toContainText("Excellent");
+});
+
 test("Hero slideshow runs its horizontal animation on desktop and mobile", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });

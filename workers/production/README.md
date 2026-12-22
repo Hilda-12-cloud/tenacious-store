@@ -14,7 +14,7 @@ The Wrangler configuration is a source-of-truth declaration of the existing reso
 
 ## Email verification boundary
 
-Customer sign-in uses Postmark verification links through `/customer/auth/request-link` and `/customer/auth/confirm-link`. The legacy six-digit routes now return HTTP 410 and cannot invoke Zoho CPaaS. Zoho CPaaS remains configured for the existing non-verification transactional mail flow; its credentials and invoice/receipt delivery configuration are not removed or rotated by this change.
+Customer sign-in uses Postmark verification links through `/customer/auth/request-link` and `/customer/auth/confirm-link`. In this maintained source, the legacy six-digit routes return HTTP 410 and cannot invoke Zoho CPaaS. The currently deployed Worker remains unchanged until a separately approved production release. Zoho CPaaS remains configured for the existing non-verification transactional mail flow; its credentials and invoice/receipt delivery configuration are not removed or rotated by this change.
 
 ## Release safety
 

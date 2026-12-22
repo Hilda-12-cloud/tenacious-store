@@ -6,7 +6,6 @@
     fr: "Français",
     es: "Español",
     tw: "Twi",
-    nl: "Nederlands (not available)",
     pt: "Português",
     ar: "العربية",
     de: "Deutsch"

@@ -2688,5 +2688,17 @@
   "Glossy mug size": "حجم الكوب اللامع",
   "View piece & sizes": "عرض القطعة والمقاسات",
   "11 oz": "11 oz",
-  "25 oz": "25 oz"
+  "25 oz": "25 oz",
+  "Product reviews": "تقييمات المنتجات",
+  "Write a product review": "اكتب تقييمًا للمنتج",
+  "Rating": "التقييم",
+  "Review title (optional)": "عنوان التقييم (اختياري)",
+  "Your review": "تقييمك",
+  "Submit review": "إرسال التقييم",
+  "Your submitted reviews": "تقييماتك المرسلة",
+  "You do not have any eligible purchases to review yet.": "لا توجد مشتريات مؤهلة للتقييم حتى الآن.",
+  "Your review has been submitted for moderation.": "تم إرسال تقييمك للمراجعة.",
+  "Could not load your review options.": "تعذر تحميل خيارات التقييم.",
+  "Please write at least 20 characters.": "يرجى كتابة 20 حرفًا على الأقل.",
+  "Pending moderation": "بانتظار المراجعة"
 }

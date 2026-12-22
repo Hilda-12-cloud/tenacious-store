@@ -37,13 +37,13 @@ async function createSession(stale = false) {
   const token = randomBytes(32).toString("hex");
   const createdAt = new Date(Date.now() - (stale ? 11 * 60_000 : 0)).toISOString();
   const expiresAt = new Date(Date.now() + 30 * 86400_000).toISOString();
+  testCustomers.push(customerId);
   await query("INSERT INTO customers (id,email,full_name,created_at) VALUES (?,?,?,?)", [
     customerId, `passkey-smoke-${customerId}@example.invalid`, "Preproduction smoke test", createdAt,
   ]);
   await query("INSERT INTO customer_sessions (id,customer_id,token_hash,expires_at,created_at) VALUES (?,?,?,?,?)", [
     randomUUID(), customerId, createHash("sha256").update(token).digest("hex"), expiresAt, createdAt,
   ]);
-  testCustomers.push(customerId);
   return { customerId, token };
 }
 

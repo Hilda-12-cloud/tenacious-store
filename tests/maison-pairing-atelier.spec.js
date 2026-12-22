@@ -20,6 +20,33 @@ test("Pairing Atelier adds both selected pieces using existing cart identifiers"
   expect(cart.every(item => item.size === "One Size")).toBeTruthy();
 });
 
+test("Pairing Atelier includes the second Maison Living combination", async ({ page }) => {
+  await page.goto("/pairing-atelier.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".pairing")).toHaveCount(3);
+  await expect(page.locator('[data-pair="table"]')).toContainText("The Table Ritual");
+  await page.evaluate(() => localStorage.removeItem("tenaciousCart"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator('[data-pair="table"] .add-pair').click();
+
+  const cart = await page.evaluate(() => JSON.parse(localStorage.getItem("tenaciousCart") || "[]"));
+  expect(cart.map(item => item.id).sort((a, b) => a - b)).toEqual([9, 22]);
+  expect(cart.find(item => item.id === 9).size).toBe("25 oz");
+  expect(cart.find(item => item.id === 22).size).toBe("11 oz");
+});
+
+test("Hero slideshow uses the same active sliding animation on desktop and mobile", async ({ page }) => {
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const slideshow = page.locator(".hero-slide").first();
+  await expect(slideshow).toHaveCount(1);
+  const animation = await slideshow.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { name: style.animationName, duration: style.animationDuration };
+  });
+  expect(animation.name).toBe("tenaciousSlideShow");
+  expect(animation.duration).toBe("115s");
+});
+
 test("Pairing Atelier preserves the customer's selected hat colour", async ({ page }) => {
   await page.goto("/pairing-atelier.html", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => localStorage.removeItem("tenaciousCart"));

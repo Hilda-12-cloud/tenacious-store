@@ -1,0 +1,24 @@
+# Maintained production commerce Worker
+
+This directory is the maintained source for the existing `tenacious-payments` Worker. The frozen `workers/production-snapshot/` copy remains a reference snapshot of the deployed code captured for review.
+
+## Production resources preserved
+
+- D1: `tenacious-commerce-db` (`be1d9fea-8ecc-48dc-9e00-f7900efbacff`), binding `DB`.
+- Workers AI binding: `AI`.
+- Email Sending binding: `EMAIL`, sender restricted to `support@maisontenacious.com`.
+- Cron triggers: hourly maintenance and the daily 04:00 UTC catalogue sync.
+- Existing Cloudflare secrets remain configured in the account and are intentionally not copied into this repository: `ADMIN_API_TOKEN`, `Paystack_secret_key`, `POSTMARK_SERVER_TOKEN`, `PRINTFUL_API_TOKEN`, and `ZOHO_CPAAS_API_KEY`.
+
+The Wrangler configuration is a source-of-truth declaration of the existing resource bindings and observability settings. Do not add secret values to source control.
+
+## Email verification boundary
+
+Customer sign-in uses Postmark verification links through `/customer/auth/request-link` and `/customer/auth/confirm-link`. The legacy six-digit routes now return HTTP 410 and cannot invoke Zoho CPaaS. Zoho CPaaS remains configured for the existing non-verification transactional mail flow; its credentials and invoice/receipt delivery configuration are not removed or rotated by this change.
+
+## Release safety
+
+- Pull requests and feature-branch pushes run syntax checks, route tests, and a Wrangler dry-run build.
+- Production deployment is available only through a manual workflow dispatch from `main`, with an explicit `deploy=true` input and the existing Cloudflare API token.
+- This PR does not deploy or change the live Worker, D1 schema, Paystack, Printful, customer records, or secrets.
+- Before the first production deployment from this maintained source, complete a production D1 backup and restore rehearsal, compare deployed bindings/secrets/schedules with this configuration, and review the resulting diff. The manual deploy gate must remain disabled until those checks are signed off.

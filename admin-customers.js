@@ -471,6 +471,10 @@
     document.getElementById("detail-id").textContent = "";
     document.getElementById("detail-fields").replaceChildren();
     document.getElementById("detail-orders").replaceChildren();
+    document.getElementById("detail-recommendations").replaceChildren();
+    document.getElementById("pending-reviews").replaceChildren();
+    setStatus(document.getElementById("review-moderation-status"), "");
+    currentCustomerId = "";
   }
 
   signinForm.addEventListener("submit", async function (event) {

@@ -83,6 +83,47 @@ test("public admin entry validates, rejects, and clears administrator access", a
   ]);
 });
 
+test("administrator can inspect and add a customer-only product recommendation", async ({ page }) => {
+  const token = randomUUID();
+  const recommendations = [];
+  await page.route(`${ADMIN_API}/admin/customers**`, async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if ((request.headers().authorization || "") !== `Bearer ${token}`) {
+      return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "unauthorized" }) });
+    }
+    if (url.pathname === "/admin/customers/customer-1/recommendations" && request.method() === "POST") {
+      const body = request.postDataJSON();
+      recommendations.push({ product_key: body.product_key, product_name: "Classic Dad Hat", source: "admin", request_type: "manual", reason: body.reason, status: "active", created_at: "2026-12-22T00:00:00.000Z" });
+      return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    }
+    if (url.pathname === "/admin/customers/customer-1") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+        customer: { id: "customer-1", full_name: "Test Customer", email: "customer@example.com", total_orders: 1, total_spent_minor: 5000, loyalty_tier: "Standard" },
+        orders: [],
+        recommendations
+      }) });
+    }
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      customers: [{ id: "customer-1", full_name: "Test Customer", email: "customer@example.com", total_orders: 1, total_spent_minor: 5000, loyalty_tier: "Standard" }],
+      total: 1, total_pages: 1, page: 1
+    }) });
+  });
+
+  await page.goto("/admin-customers.html");
+  await page.locator("#admin-token").fill(token);
+  await page.locator("#signin-button").click();
+  await page.getByRole("button", { name: "Test Customer" }).click();
+  await expect(page.locator("#recommendation-form")).toBeVisible();
+  await page.locator("#recommendation-product-key").fill("16");
+  await page.locator("#recommendation-reason").fill("A considered accessory based on the customer's preferences.");
+  await page.locator("#recommendation-form button[type=submit]").click();
+  await expect(page.locator("#detail-recommendations")).toContainText("Classic Dad Hat");
+  await expect(page.locator("#detail-recommendations")).toContainText("A considered accessory");
+  expect(recommendations).toHaveLength(1);
+  expect(recommendations[0].product_key).toBe("16");
+});
+
 test("storefront administrator footer link and product grid fit every configured viewport", async ({ page }) => {
   await page.goto("/index.html");
   const adminLink = page.locator("footer a[href='/admin/']");

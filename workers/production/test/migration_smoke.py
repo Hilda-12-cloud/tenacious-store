@@ -13,8 +13,8 @@ CREATE TABLE orders (id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES c
 CREATE TABLE order_items (id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE, product_name TEXT NOT NULL);
 CREATE TABLE product_pricing (product_key TEXT PRIMARY KEY, product_name TEXT NOT NULL);
 CREATE TABLE concierge_ai_messages (id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, role TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL);
-INSERT INTO concierge_ai_messages(id,customer_id,role,content,created_at) VALUES ('message-1','customer-1','user','I would like a considered gift suggestion.','now');
 INSERT INTO customers(id) VALUES ('customer-1');
+INSERT INTO concierge_ai_messages(id,customer_id,role,content,created_at) VALUES ('message-1','customer-1','user','I would like a considered gift suggestion.','now');
 INSERT INTO orders(id,customer_id,status) VALUES ('order-1','customer-1','paid');
 INSERT INTO order_items(id,order_id,product_name) VALUES ('item-1','order-1','Classic Dad Hat'),('item-2','order-1','Classic Dad Hat');
 INSERT INTO product_pricing(product_key,product_name) VALUES ('16','Classic Dad Hat');

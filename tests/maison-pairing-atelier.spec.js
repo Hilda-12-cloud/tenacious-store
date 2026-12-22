@@ -8,6 +8,7 @@ test("Maison Living filter uses the new Maison collection taxonomy", async ({ pa
 });
 
 test("shop collection labels follow the live Maison catalogue taxonomy", async ({ page }) => {
+  await page.addInitScript(() => { window.__TENACIOUS_ENABLE_MAISON_API__ = true; });
   await page.route("https://tenacious-payments.hildaocran3.workers.dev/maison/catalogue", route => route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -39,6 +40,7 @@ test("Pairing Atelier adds both selected pieces using existing cart identifiers"
 });
 
 test("Pairing Atelier uses live backend prices and real variant options when available", async ({ page }) => {
+  await page.addInitScript(() => { window.__TENACIOUS_ENABLE_MAISON_API__ = true; });
   await page.route("https://tenacious-payments.hildaocran3.workers.dev/maison/pairings", route => route.fulfill({
     status: 200,
     contentType: "application/json",

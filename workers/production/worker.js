@@ -427,17 +427,17 @@ async function maisonPublicCatalogueRoute(request,env,url) {
   return json({collections:rows.map(r=>({name:r.collection,product_count:Number(r.product_count||0)}))});
  }
  if(url.pathname==="/maison/catalogue"){
-  const rows=(await env.DB.prepare("SELECT t.product_key,t.collection,t.edit,t.display_order,p.product_name,p.base_price_minor,p.currency,v.size,v.color,v.sku,v.price_minor AS variant_price_minor,v.currency AS variant_currency FROM maison_product_taxonomy t JOIN product_pricing p ON p.product_key=t.product_key LEFT JOIN catalog_variants v ON v.product_key=t.product_key AND v.active=1 ORDER BY t.display_order,v.size,v.color").all()).results||[];
+  const rows=(await env.DB.prepare("SELECT t.product_key,t.collection,t.edit,t.display_order,p.product_name,p.base_price_minor,p.currency,v.size,v.color,v.price_minor AS variant_price_minor,v.currency AS variant_currency FROM maison_product_taxonomy t JOIN product_pricing p ON p.product_key=t.product_key LEFT JOIN catalog_variants v ON v.product_key=t.product_key AND v.active=1 ORDER BY t.display_order,v.size,v.color").all()).results||[];
   const products=new Map();
   for(const row of rows){
    const key=String(row.product_key);
    if(!products.has(key))products.set(key,{product_key:key,product_name:row.product_name,collection:row.collection,edit:row.edit,display_order:Number(row.display_order||0),base_price_minor:Number(row.base_price_minor||0),currency:row.currency||"USD",variants:[]});
-   if(row.variant_price_minor!==null&&row.variant_price_minor!==undefined)products.get(key).variants.push({size:row.size||null,color:row.color||null,sku:row.sku||null,price_minor:Number(row.variant_price_minor),currency:row.variant_currency||row.currency||"USD"});
+   if(row.variant_price_minor!==null&&row.variant_price_minor!==undefined)products.get(key).variants.push({size:row.size||null,color:row.color||null,price_minor:Number(row.variant_price_minor),currency:row.variant_currency||row.currency||"USD"});
   }
   return json({products:[...products.values()]});
  }
  if(url.pathname==="/maison/pairings"){
-  const rows=(await env.DB.prepare("SELECT p.id,p.slug,p.title,p.description,p.collection,p.display_order,i.product_key,i.display_order AS item_order,i.default_color,i.default_size,pr.product_name,pr.base_price_minor,pr.currency,t.collection AS product_collection,t.edit,v.size,v.color,v.sku,v.price_minor AS variant_price_minor,v.currency AS variant_currency FROM maison_pairings p JOIN maison_pairing_items i ON i.pairing_id=p.id JOIN product_pricing pr ON pr.product_key=i.product_key JOIN maison_product_taxonomy t ON t.product_key=i.product_key LEFT JOIN catalog_variants v ON v.product_key=i.product_key AND v.active=1 WHERE p.active=1 ORDER BY p.display_order,i.display_order,v.size,v.color").all()).results||[];
+  const rows=(await env.DB.prepare("SELECT p.id,p.slug,p.title,p.description,p.collection,p.display_order,i.product_key,i.display_order AS item_order,i.default_color,i.default_size,pr.product_name,pr.base_price_minor,pr.currency,t.collection AS product_collection,t.edit,v.size,v.color,v.price_minor AS variant_price_minor,v.currency AS variant_currency FROM maison_pairings p JOIN maison_pairing_items i ON i.pairing_id=p.id JOIN product_pricing pr ON pr.product_key=i.product_key JOIN maison_product_taxonomy t ON t.product_key=i.product_key LEFT JOIN catalog_variants v ON v.product_key=i.product_key AND v.active=1 WHERE p.active=1 ORDER BY p.display_order,i.display_order,v.size,v.color").all()).results||[];
   const pairings=new Map();
   for(const row of rows){
    if(!pairings.has(row.id))pairings.set(row.id,{id:row.id,slug:row.slug,title:row.title,description:row.description,collection:row.collection,display_order:Number(row.display_order||0),items:[]});
@@ -447,7 +447,7 @@ async function maisonPublicCatalogueRoute(request,env,url) {
     item={product_key:String(row.product_key),product_name:row.product_name,collection:row.product_collection,edit:row.edit,display_order:Number(row.item_order||0),default_color:row.default_color||null,default_size:row.default_size||null,base_price_minor:Number(row.base_price_minor||0),currency:row.currency||"USD",variants:[]};
     pairing.items.push(item);
    }
-   if(row.variant_price_minor!==null&&row.variant_price_minor!==undefined)item.variants.push({size:row.size||null,color:row.color||null,sku:row.sku||null,price_minor:Number(row.variant_price_minor),currency:row.variant_currency||row.currency||"USD"});
+   if(row.variant_price_minor!==null&&row.variant_price_minor!==undefined)item.variants.push({size:row.size||null,color:row.color||null,price_minor:Number(row.variant_price_minor),currency:row.variant_currency||row.currency||"USD"});
   }
   return json({pairings:[...pairings.values()]});
  }

@@ -17,3 +17,44 @@ describe("production passkey service", () => {
     expect(r.headers.get("access-control-allow-origin")).not.toBe("*");
   });
 });
+
+describe("passkey registration step-up authentication", () => {
+  it("requires a fresh email-link session before registration options are issued", async () => {
+    const staleCreatedAt = new Date(Date.now() - 11 * 60 * 1000).toISOString();
+    const DB = {
+      prepare(sql: string) {
+        return {
+          bind() {
+            return {
+              first: async () => {
+                if (sql.includes("INSERT INTO passkey_rate_limits")) return { count: 1 };
+                if (sql.includes("SELECT c.id,c.email,c.full_name,s.created_at")) {
+                  return { id: "test-customer", email: "test@example.invalid", full_name: "Test", session_created_at: staleCreatedAt };
+                }
+                return null;
+              },
+            };
+          },
+        };
+      },
+    };
+    const env = { DB, ALLOWED_ORIGINS: "https://maisontenacious.com" } as never;
+    const response = await worker.fetch(new Request("https://api.maisontenacious.com/customer/passkeys/register/options", {
+      method: "POST",
+      headers: {
+        Origin: "https://maisontenacious.com",
+        Authorization: "Bearer " + "x".repeat(48),
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    }), env);
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toEqual({ error: "recent_email_verification_required" });
+  });
+
+  it("exposes a simple health check without requiring a storefront origin", async () => {
+    const response = await worker.fetch(new Request("https://api.maisontenacious.com/health"), {} as never);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ status: "ok", service: "passkeys" });
+  });
+});

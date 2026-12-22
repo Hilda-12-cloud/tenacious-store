@@ -18,7 +18,7 @@ Status: preparation branch only. No production Worker, D1 database, storefront, 
 2. Prefer attaching the service to a first-party API hostname such as `api.maisontenacious.com` after the Worker has been reviewed and deployed. Keep exact-origin CORS for the approved storefront origins, `Vary: Origin`, and allow only the required Authorization and Content-Type headers. No wildcard CORS and no credentialed cookie CORS are needed for this bearer-token design. Keep the existing production API base unchanged until the first-party hostname is verified.
 3. Reuse the existing production customer identity and session schema. Do not fork customer identity logic, weaken email-link token verification, or change the format of existing customer session records.
 4. Add discoverable WebAuthn authentication with user verification required, challenge expiry and atomic one-time consumption, strict origin/RP checks, credential ownership binding, rate limits, audit events, and counter handling compatible with synced passkeys (including zero counters).
-5. Registration must require a currently authenticated customer session and explicit user action. Store public keys only; never store authenticator private keys. Before enabling registration in the storefront, add and verify an appropriate step-up/recent-authentication safeguard for credential enrollment.
+5. Registration must require a currently authenticated customer session and explicit user action. Store public keys only; never store authenticator private keys. Before enabling registration in the storefront, require the existing bearer session to have been created within the previous 10 minutes. The current email-link sign-in flow creates that fresh session; both registration-options and registration-verification endpoints enforce the window.
 6. Keep passkey removal disabled until one-time server-verified email-link reauthentication, customer notification, audit logging, and recovery behavior are implemented.
 7. Logout must revoke the server-side bearer-session hash using the existing `/customer/logout` behavior. Add an automated replay test proving the old token receives 401; clearing `sessionStorage` alone is not sufficient.
 8. Preserve email-link recovery as the fallback. Passkey failure must not block email sign-in. Do not retire Zoho CPaaS legacy paths or alter Postmark settings as part of this change.
@@ -38,7 +38,7 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Passkey registration only for the authenticated customer; duplicate registration and cross-customer binding rejected.
 - Valid discoverable passkey authentication returns the correct existing customer.
 - Wrong origin, wrong RP ID, expired/replayed challenge, unknown/revoked credential, invalid signature and rate limit all rejected.
-- Session cookie flags verified; no token in JSON, URL, logs, localStorage or sessionStorage after migration.
+- Passkey sign-in returns the existing bearer-session token in JSON, matching the current account API contract; the storefront may store it only in its existing `sessionStorage` key. Never place tokens in URLs or logs, and do not introduce a cookie session.
 - Session expiry and server-side logout replay return 401.
 - CSRF and exact-origin credentialed CORS tests pass.
 - Synced passkeys with zero signature counter work without weakening signature verification.
@@ -49,8 +49,8 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Created separate D1 database `tenacious-passkeys-preproduction` (`066252d3-a79e-4215-b0d8-5bcf21affd94`) in WEUR and applied only the staging passkey test schema. It contains no production customer data.
 - Added `passkeys-preproduction/` Worker source and a separate GitHub Actions workflow. Its RP ID is `maisontenacious.com`; its exact allowed origin is `https://passkeys-preview.maisontenacious.com`.
 - The first CI run exposed stale staging-origin strings in the copied security tests (typecheck passed; tests failed before build/deploy). Those test fixtures were corrected in commit `dfe1ddf5b5c132f55cc0540d13fdd5cfb815f39a`; rerun is pending.
-- The custom domain has not yet been attached. Attach it only after the isolated Worker successfully passes CI and deploys. Then provision a disposable test customer/session and exercise registration, authentication, protected-cookie session check, and logout/replay.
-- This preproduction Worker uses a separate dummy customer/session schema. It validates first-party origin, WebAuthn RP ID, and cookie behavior, but it does **not** yet validate compatibility with the live production Worker's customer/session helpers.
+- The custom domain has not yet been attached. Attach it only after the isolated Worker successfully passes CI and deploys. Then provision a disposable test customer/session created within the preceding 10 minutes and exercise registration, authentication, protected-bearer session check, and logout/replay.
+- This preproduction Worker uses a separate dummy customer/session schema and bearer-token authentication only. It validates first-party origin, WebAuthn RP ID, session issuance, server-side revocation, and the 10-minute recent-authentication gate, but it does **not** yet validate compatibility with the live production Worker's customer/session helpers.
 
 ## Deployment and rollback gates
 - Take and verify a production D1 backup and preserve current Worker version/configuration.
@@ -64,4 +64,4 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - The deployed Worker source was retrieved read-only and saved as `workers/production-snapshot/tenacious-payments.js` on this preparation branch. It is a snapshot, not yet the maintained deployment source; establish a reviewed build/release workflow before editing or deploying it.
 - The exact live D1 customer/session/auth-code schema is now verified; a production D1 export/backup and restore test are still required before any migration.
 - The first-party API hostname and DNS/Worker custom-domain routing must be configured and verified before the passkey service can be exposed to the storefront. The service must retain the existing bearer-token session contract.
-- Staging logout test requires an explicit post-logout session check; do not infer revocation from cookie clearing alone.
+- The preproduction logout test must replay the same bearer token after logout and confirm HTTP 401; clearing a browser field alone is not proof of server-side revocation.

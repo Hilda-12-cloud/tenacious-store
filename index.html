@@ -9845,6 +9845,35 @@ images: [
 
 ];
     
+    // The live Worker catalogue is authoritative for Maison collection taxonomy.
+    // Keep the current storefront data as a safe fallback until its migration is released.
+    fetch("https://tenacious-payments.hildaocran3.workers.dev/maison/catalogue", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    }).then(response => {
+      if (!response.ok) throw new Error("Maison catalogue is not available yet.");
+      return response.json();
+    }).then(data => {
+      if (!data || !Array.isArray(data.products)) return;
+      const remoteProducts = new Map(data.products.map(item => [String(item.product_key), item]));
+      products.forEach(product => {
+        const remote = remoteProducts.get(String(product.id));
+        if (!remote) return;
+        if (remote.collection) product.maisonCollection = remote.collection;
+        if (remote.edit) product.maisonEdit = remote.edit;
+      });
+      document.querySelectorAll("#productGrid .product-card").forEach(card => {
+        const button = card.querySelector(".quick-view");
+        const product = button && products.find(item => Number(item.id) === Number(button.dataset.id));
+        const category = card.querySelector(".product-category");
+        if (product && category) category.textContent = (product.maisonCollection || product.category) + " · " + (product.maisonEdit || "");
+      });
+    }).catch(() => {
+      // The existing storefront taxonomy remains available if the backend is not released yet.
+    });
+
+    
     /* =========================================
        CART DATA
     ========================================= */

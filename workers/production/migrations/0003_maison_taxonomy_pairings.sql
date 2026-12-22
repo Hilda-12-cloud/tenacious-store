@@ -64,9 +64,9 @@ INSERT OR IGNORE INTO maison_pairings(id,slug,title,description,collection,displ
 ('table-ritual','table-ritual','The Table Ritual','A considered daily ritual: a handled travel mug alongside a classic glossy mug for home and away.','Maison Living',3,1);
 
 INSERT OR IGNORE INTO maison_pairing_items(id,pairing_id,product_key,display_order,default_color,default_size) VALUES
-('living-ritual-1','living-ritual','1',1,'Black','One Size'),
-('living-ritual-12','living-ritual','12',2,'Black','One Size'),
-('daily-carry-8','daily-carry','8',1,'Black','One Size'),
+('living-ritual-1','living-ritual','1',1,NULL,'One Size'),
+('living-ritual-12','living-ritual','12',2,NULL,'One Size'),
+('daily-carry-8','daily-carry','8',1,NULL,'One Size'),
 ('daily-carry-16','daily-carry','16',2,'Black','One Size'),
-('table-ritual-9','table-ritual','9',1,'White','25 oz'),
-('table-ritual-22','table-ritual','22',2,'White','11 oz');
+('table-ritual-9','table-ritual','9',1,NULL,'25 oz'),
+('table-ritual-22','table-ritual','22',2,NULL,'11 oz');

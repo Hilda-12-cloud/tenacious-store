@@ -14,7 +14,7 @@ The Wrangler configuration is a source-of-truth declaration of the existing reso
 
 ## Email verification boundary
 
-Customer sign-in uses Postmark verification links through `/customer/auth/request-link` and `/customer/auth/confirm-link`. In this maintained source, the legacy six-digit routes return HTTP 410 and cannot invoke Zoho CPaaS. The currently deployed Worker remains unchanged until a separately approved production release. Zoho CPaaS remains configured for the existing non-verification transactional mail flow; its credentials and invoice/receipt delivery configuration are not removed or rotated by this change.
+Customer sign-in uses Postmark verification links through `/customer/auth/request-link` and `/customer/auth/confirm-link`. In this maintained source, the legacy six-digit routes return HTTP 410 and cannot invoke Zoho CPaaS. The currently deployed Worker remains unchanged until a separately approved production release. The Concierge language guidance matches the seven published storefront languages: English, French, Spanish, Twi/Akan, Portuguese, Arabic, and German; Dutch is omitted until its complete locale is reviewed. Zoho CPaaS remains configured for the existing non-verification transactional mail flow; its credentials and invoice/receipt delivery configuration are not removed or rotated by this change.
 
 ## Verified-purchase reviews and order tracking
 
@@ -36,6 +36,6 @@ Customer sign-in uses Postmark verification links through `/customer/auth/reques
 ## Release safety
 
 - Pull requests and feature-branch pushes run syntax checks, route tests, and a Wrangler dry-run build.
-- Production deployment is available only through a manual workflow dispatch from `main`, with an explicit `deploy=true` input and the existing Cloudflare API token.
+- Production migration/deployment is available only through a manual workflow dispatch from `main`. It requires all three explicit approvals: `backup_restore_approved=true`, `apply_migrations=true`, and `deploy=true`, plus the existing Cloudflare API token.
 - This PR does not deploy or change the live Worker, D1 schema, Paystack, Printful, customer records, or secrets.
 - Before the first production deployment from this maintained source, complete a production D1 backup and restore rehearsal, compare deployed bindings/secrets/schedules with this configuration, and review the resulting diff. The manual deploy gate must remain disabled until those checks are signed off.

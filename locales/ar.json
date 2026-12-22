@@ -2703,5 +2703,10 @@
   "Pending moderation": "بانتظار المراجعة",
   "Purchased item": "المنتج الذي تم شراؤه",
   "Approved": "تمت الموافقة",
-  "Rejected": "مرفوض"
+  "Rejected": "مرفوض",
+  "Customer reviews": "آراء العملاء",
+  "Verified purchase": "شراء موثّق",
+  "No approved reviews yet.": "لا توجد تقييمات معتمدة حتى الآن.",
+  "Average rating": "متوسط التقييم",
+  "Reviews are temporarily unavailable.": "التقييمات غير متاحة مؤقتًا."
 }

@@ -33,6 +33,8 @@ test("Postmark email-link auth and Zoho transactional mail remain in the Worker"
   assert.equal(source.includes("async function customerAuthRequest("), false);
   assert.equal(source.includes("async function customerAuthVerify("), false);
   assert.doesNotMatch(source, /Verification code sent/);
+  assert.equal(source.includes('if (url.pathname === "/customer/auth/request-code" && request.method === "POST") return json({error:"email_link_auth_required"},410);'), true);
+  assert.equal(source.includes('if (url.pathname === "/customer/auth/verify-code" && request.method === "POST") return json({error:"email_link_auth_required"},410);'), true);
   assert.match(source, /single-use email verification link delivered through Postmark/);
   assert.doesNotMatch(source, /Dutch/);
 });

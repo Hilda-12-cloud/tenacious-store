@@ -37,6 +37,12 @@ jobs:
             sleep 3
           done
           exit 1
+      - name: Verify bearer sessions, registration step-up and server-side logout
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_D1_DATABASE_ID: 066252d3-a79e-4215-b0d8-5bcf21affd94
+          PASSKEY_PREPRODUCTION_URL: https://passkeys-preview.maisontenacious.com
+        run: npm run test:live
       - uses: actions/upload-artifact@v4
         with:
           name: passkey-preproduction-worker-bundle

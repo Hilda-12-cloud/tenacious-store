@@ -69,6 +69,7 @@ test("Maison feature administration APIs require the admin token", async () => {
     "/admin/inner-circle/invitations",
     "/admin/messages/reports",
     "/admin/reviews",
+    "/admin/customers/customer-1/recommendations",
   ];
   for (const path of paths) {
     const response = await worker.fetch(new Request(origin + path, {

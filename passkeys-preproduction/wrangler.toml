@@ -13,7 +13,7 @@ database_id = "066252d3-a79e-4215-b0d8-5bcf21affd94"
 [vars]
 RP_ID = "maisontenacious.com"
 RP_NAME = "Maison Tenacious"
-ALLOWED_ORIGIN = "https://passkeys-preview.maisontenacious.com"
+ALLOWED_ORIGINS = "https://passkeys-preview.maisontenacious.com"
 
 [observability]
 enabled = true

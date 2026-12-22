@@ -53,12 +53,12 @@ test("Maison catalogue groups variants under the server-owned taxonomy", async (
 
 test("Pairing Atelier API returns all three curated pairs with product variants", async () => {
   const pairings = [
-    ["living-ritual","The Living Ritual","1","Sherpa Blanket","Maison Living","The Living Edit","Black","One Size"],
-    ["living-ritual","The Living Ritual","12","Round Mouse Pad","Maison Living","The Everyday Edit","Black","One Size"],
-    ["daily-carry","The Daily Carry","8","Large Tote Bag","Maison Accessories","The Carry Edit","Black","One Size"],
+    ["living-ritual","The Living Ritual","1","Sherpa Blanket","Maison Living","The Living Edit",null,"One Size"],
+    ["living-ritual","The Living Ritual","12","Round Mouse Pad","Maison Living","The Everyday Edit",null,"One Size"],
+    ["daily-carry","The Daily Carry","8","Large Tote Bag","Maison Accessories","The Carry Edit",null,"One Size"],
     ["daily-carry","The Daily Carry","16","Classic Dad Hat","Maison Accessories","The Everyday Edit","Black","One Size"],
-    ["table-ritual","The Table Ritual","9","Travel Mug with Handle","Maison Living","The Table Edit","White","25 oz"],
-    ["table-ritual","The Table Ritual","22","White Glossy Mug","Maison Living","The Table Edit","White","11 oz"],
+    ["table-ritual","The Table Ritual","9","Travel Mug with Handle","Maison Living","The Table Edit",null,"25 oz"],
+    ["table-ritual","The Table Ritual","22","White Glossy Mug","Maison Living","The Table Edit",null,"11 oz"],
   ].map(([id,title,product_key,product_name,product_collection,edit,default_color,default_size],i)=>({
     id,slug:id,title,description:"Curated Maison pairing.",collection:id==="daily-carry"?"Maison Accessories":"Maison Living",display_order:id==="living-ritual"?1:id==="daily-carry"?2:3,
     product_key,product_name,product_collection,edit,item_order:i%2+1,default_color,default_size,base_price_minor:5000,currency:"USD",

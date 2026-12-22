@@ -8,7 +8,7 @@ Generated locally: 2026-12-22
 - Supported selector order: en, fr, es, tw, pt, ar, de.
 - Dutch is intentionally omitted from the selector until a complete, matching, human-reviewed locale catalog is available; it is not a published language or a release blocker.
 - Twi static storefront copy retains the existing 47 untranslated source strings (98% coverage); the third Pairing Atelier combination has been added to all seven locale catalogs.
-- Numeric-token differences are reported for manual inspection because valid locale number formatting can alter separators.
+- Standard product measurements such as `11 oz` and `25 oz` remain language-neutral; numeric-token differences elsewhere are reported for manual inspection because valid locale number formatting can alter separators.
 - HTML-entity differences can be valid in prose but must be checked, particularly when source strings contain markup.
 - Values differing from the English source are not automatically considered accurate or approved.
 - No locale content was sent to an external translation service.

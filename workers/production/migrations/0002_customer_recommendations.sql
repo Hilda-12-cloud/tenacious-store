@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS customer_recommendations (
   product_key TEXT NOT NULL,
   source TEXT NOT NULL CHECK (source IN ('concierge_ai','admin')),
   request_type TEXT,
+  reason TEXT,
   context_message_id TEXT REFERENCES concierge_ai_messages(id) ON DELETE SET NULL,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','dismissed','purchased')),
   created_at TEXT NOT NULL,

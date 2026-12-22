@@ -15,7 +15,8 @@
     {
       "binding": "DB",
       "database_name": "tenacious-commerce-db",
-      "database_id": "be1d9fea-8ecc-48dc-9e00-f7900efbacff"
+      "database_id": "be1d9fea-8ecc-48dc-9e00-f7900efbacff",
+      "migrations_dir": "migrations"
     }
   ],
   "send_email": [

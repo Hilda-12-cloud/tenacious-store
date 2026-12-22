@@ -2,6 +2,8 @@
   "use strict";
 
   const productKey = document.body && document.body.dataset.productKey;
+  const liveApiEnabled = window.__TENACIOUS_ENABLE_MAISON_API__ === true || ["maisontenacious.com", "www.maisontenacious.com"].includes(window.location.hostname);
+  if (!liveApiEnabled) return;
   const API = "https://tenacious-payments.hildaocran3.workers.dev";
   if (!productKey || !/^[0-9]{1,12}$/.test(productKey)) return;
 

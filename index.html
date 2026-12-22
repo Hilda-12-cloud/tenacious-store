@@ -1556,6 +1556,9 @@ font-size: clamp(48px, 11vw, 76px);
 .hero-visual {
 display: block;
 }
+}
+
+/* Shared slideshow rules: these must apply on desktop and mobile. */
 .hero-image {
 position: absolute;
 inset: 0;
@@ -1629,14 +1632,6 @@ transform: translate3d(-100%, 0, 0);
 100% {
 opacity: 0;
 transform: translate3d(-100%, 0, 0);
-}
-}
-
-@media (max-width: 768px) {
-.hero-slide {
-object-fit: contain;
-object-position: center;
-}
 }
 }
 

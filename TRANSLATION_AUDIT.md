@@ -1,13 +1,13 @@
 # Locale translation audit
 
-Generated locally: 2026-12-05
+Generated locally: 2026-12-22
 
 ## Summary
 
-- Canonical source: `locales/en.json` (2649 strings).
-- Supported selector order: en, fr, es, tw, nl, pt, ar, de.
-- Dutch catalog is missing. All 2649 source strings remain untranslated; production release is blocked.
-- Structural correction candidates across catalogs: 2903.
+- Canonical source: `locales/en.json` (2690 strings).
+- Supported selector order: en, fr, es, tw, pt, ar, de.
+- Dutch is intentionally omitted from the selector until a complete, matching, human-reviewed locale catalog is available; it is not a published language or a release blocker.
+- Twi static storefront copy retains the existing 47 untranslated source strings (98% coverage); the third Pairing Atelier combination has been added to all seven locale catalogs.
 - Numeric-token differences are reported for manual inspection because valid locale number formatting can alter separators.
 - HTML-entity differences can be valid in prose but must be checked, particularly when source strings contain markup.
 - Values differing from the English source are not automatically considered accurate or approved.
@@ -18,14 +18,14 @@ Generated locally: 2026-12-05
 
 | Locale | File | Translated values | Missing keys | Unchanged source values | Unreviewed translated values | Human-reviewed values | Duplicate keys | Empty values | Placeholder mismatches | Markup mismatches | Unbalanced markup | Numeric-token differences | HTML-entity differences | Official brand-phrase mismatches | Corrupted brand markers | Unapproved emails |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| en | yes | 0 | 0 | 2649 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| fr | yes | 2600 | 0 | 49 | 2600 | 0 | 0 | 0 | 0 | 0 | 0 | 65 | 0 | 1 | 0 | 0 |
-| es | yes | 2554 | 0 | 95 | 2554 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 13 | 0 | 0 | 0 |
-| tw | yes | 2516 | 0 | 133 | 2516 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| nl | no | 0 | 2649 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| pt | yes | 2582 | 0 | 67 | 2582 | 0 | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 1 | 0 | 0 |
-| ar | yes | 2601 | 0 | 48 | 2601 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 10 | 27 | 0 | 0 |
-| de | yes | 2580 | 0 | 69 | 2580 | 0 | 0 | 0 | 0 | 0 | 0 | 41 | 0 | 0 | 0 | 0 |
+| en | yes | 0 | 0 | 2690 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| fr | yes | 2639 | 0 | 51 | 2639 | 0 | 0 | 0 | 0 | 0 | 0 | 65 | 0 | 1 | 0 | 0 |
+| es | yes | 2592 | 0 | 98 | 2592 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 13 | 0 | 0 | 0 |
+| tw | yes | 2555 | 0 | 135 | 2555 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pt | yes | 2621 | 0 | 69 | 2621 | 0 | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 1 | 0 | 0 |
+| ar | yes | 2631 | 0 | 59 | 2631 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 10 | 27 | 0 | 0 |
+| de | yes | 2619 | 0 | 71 | 2619 | 0 | 0 | 0 | 0 | 0 | 0 | 41 | 0 | 0 | 0 | 0 |
+
 
 ## Human review status
 
@@ -35,8 +35,8 @@ Expected private manifest format:
 
 ```json
 {
-  "nl": {
-    "reviewer": "Owner-approved Dutch reviewer",
+  "locale-code": {
+    "reviewer": "Owner-approved fluent reviewer",
     "reviewedAt": "YYYY-MM-DD",
     "reviewedKeys": ["English source key"]
   }
@@ -51,7 +51,7 @@ Keep the manifest and translations in the owner-controlled repository. Review ea
 - Structural checks do not replace a line-by-line human audit of French, Spanish, Portuguese, Arabic, or German.
 - Exact customer-facing values that remain equal to English are candidates for review, but may be proper names, technical labels, or intentionally shared copy.
 - Numeric-token differences require review, not automatic rewriting; prices, specifications, and currency must remain source-accurate.
-- Dutch remains a release blocker until the owner provides a complete, privately prepared and human-reviewed catalog.
+- Dutch is not offered in the selector; it may be added only after a complete locale catalog matches the English keys and receives human review.
 
 ## Examples requiring inspection
 
@@ -95,4 +95,4 @@ No sampled structural examples.
 
 ## Local workflow
 
-Run `npm run audit:locales` to regenerate this report. The command reads only local JSON files, makes no network requests, and does not change catalog values. Prepare Dutch only from an owner-approved source, then add reviewed keys to the private review manifest. Run the audit and full test suite before requesting production release approval.
+Run `npm run audit:locales` to regenerate this report. The command reads only local JSON files, makes no network requests, and does not change catalog values. Add another language to the selector only after its complete locale catalog exists, matches the English source keys, and has been reviewed. Run the audit and full test suite before requesting production release approval.

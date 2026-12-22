@@ -76,6 +76,7 @@
     footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:#777;font-size:10px;letter-spacing:.12em}
     .footer-admin-link{color:inherit;font-size:9px;letter-spacing:.08em;opacity:.72}
     .footer-admin-link:hover{color:var(--gold);opacity:1}
+    .review-list{display:grid;gap:16px;margin-top:22px}.review-form{display:grid;gap:12px;padding:18px;border:1px solid var(--line);border-radius:10px}.review-form label{display:grid;gap:7px;color:var(--muted);font-size:12px}.review-form input,.review-form select,.review-form textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:11px;font:inherit}.review-form textarea{min-height:120px;resize:vertical}.review-form button{justify-self:start}.review-record{padding:16px;border:1px solid var(--line);border-radius:8px}.review-record p{white-space:pre-wrap;line-height:1.7}.review-state{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
     @media(min-width:1001px){.topbar{height:82px;padding-inline:clamp(40px,7vw,100px)}.toplinks{gap:30px;font-size:10px}main{width:min(1200px,calc(100% - 80px));padding:84px 0 110px}.dashboard-head{margin-bottom:40px}.account-nav{margin-bottom:32px}.panel{padding:36px}footer{display:flex;justify-content:center;align-items:center;gap:16px}}
     @media(max-width:720px){main{padding-top:42px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.order-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.toplinks{gap:14px;font-size:9px}}
     @media(max-width:460px){.topbar{height:62px;padding:0 16px}.toplinks a:not(:last-child){display:none}.dashboard-head{align-items:flex-start}.logout{padding:9px 10px}.info-grid{grid-template-columns:1fr}.order-top{flex-direction:column}.account-nav button{padding-inline:11px}}
@@ -129,6 +130,7 @@
           <button type="button" role="tab" data-view="overview" aria-selected="true">Overview</button>
           <button type="button" role="tab" data-view="orders" aria-selected="false">My orders</button>
           <button type="button" role="tab" data-view="tracking" aria-selected="false">Shipment tracking</button>
+          <button type="button" role="tab" data-view="reviews" aria-selected="false">Product reviews</button>
           <button type="button" role="tab" data-view="information" aria-selected="false">Account information</button>
         </div>
       </nav>

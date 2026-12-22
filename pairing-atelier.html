@@ -67,27 +67,80 @@
         9:{id:9,name:"Travel Mug with Handle",price:45,image:"travel-mug-with-a-handle-white-25-oz-front-6a5edf4b87dd1.png",link:"travel-mug-with-a-handle.html"},
         22:{id:22,name:"White Glossy Mug",price:34,image:"white-glossy-mug-white-15-oz-front-view-6a4d8c8d22ea8.png",link:"white-glossy-mug.html"}
       };
+      const MAISON_API="https://tenacious-payments.hildaocr3.workers.dev/maison/pairings";
       let rates=null;
       function currency(){return window.TenaciousCurrency?window.TenaciousCurrency.getSelectedCurrency():"USD";}
       function money(value){return window.TenaciousCurrency&&rates?window.TenaciousCurrency.format(value,currency(),rates):new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(value);}
       function selection(piece){const selects=piece.querySelectorAll("select");return {color:selects[0].value,size:selects[1].value};}
+      function priceFor(product,piece){
+        const item=product.catalogueItem;
+        if(!item)return product.price;
+        const option=selection(piece);
+        const variants=Array.isArray(item.variants)?item.variants:[];
+        const match=variants.find(variant=>(variant.size||"")===(option.size||"")&&(!variant.color||(variant.color||"")===(option.color||"")));
+        const amountMinor=match&&match.price_minor!=null?match.price_minor:item.base_price_minor;
+        const sourceCurrency=String((match&&match.currency)||item.currency||"USD").toUpperCase();
+        const amount=Number(amountMinor)/100;
+        if(!Number.isFinite(amount))return product.price;
+        if(sourceCurrency==="USD")return amount;
+        if(rates&&Number.isFinite(rates[sourceCurrency])&&rates[sourceCurrency]>0)return amount/rates[sourceCurrency];
+        return product.price;
+      }
+      function setOptions(select,values,fallbackLabel,selectedValue){
+        const unique=[...new Set(values.filter(value=>typeof value==="string"&&value.trim()))];
+        const options=unique.length?unique:[{value:"",label:fallbackLabel}];
+        select.replaceChildren(...options.map(option=>{
+          const value=typeof option==="string"?option:option.value;
+          const label=typeof option==="string"?option:option.label;
+          const element=document.createElement("option");
+          element.value=value;element.textContent=label;return element;
+        }));
+        const preferred=selectedValue==null?"":String(selectedValue);
+        if([...select.options].some(option=>option.value===preferred))select.value=preferred;
+        else if(select.options.length)select.selectedIndex=0;
+      }
+      function applyCatalogue(data){
+        if(!data||!Array.isArray(data.pairings))return;
+        const slugs={living:"living-ritual",carry:"daily-carry",table:"table-ritual"};
+        document.querySelectorAll(".pairing").forEach(section=>{
+          const pairing=data.pairings.find(item=>item.slug===slugs[section.dataset.pair]);
+          if(!pairing||!Array.isArray(pairing.items))return;
+          pairing.items.forEach(item=>{
+            const piece=section.querySelector('.piece[data-product="'+String(item.product_key)+'"]');
+            const product=products[Number(item.product_key)];
+            if(!piece||!product)return;
+            product.catalogueItem=item;
+            const selects=piece.querySelectorAll("select");
+            const variants=Array.isArray(item.variants)?item.variants:[];
+            const colours=variants.map(variant=>variant.color).filter(Boolean);
+            const sizes=variants.map(variant=>variant.size).filter(Boolean);
+            const colourLabel=selects[0].options[0]?.textContent||"Colour";
+            const sizeLabel=selects[1].options[0]?.textContent||"Size";
+            setOptions(selects[0],colours,colourLabel,item.default_color);
+            setOptions(selects[1],sizes,sizeLabel,item.default_size);
+          });
+        });
+        refreshPrices();
+      }
       function refreshPrices(){
         document.querySelectorAll(".pairing").forEach(section=>{
           let total=0;
           section.querySelectorAll(".piece").forEach(piece=>{
             const product=products[piece.dataset.product];
-            total+=product.price;
-            piece.querySelector("[data-price]").textContent=money(product.price);
+            const price=priceFor(product,piece);
+            total+=price;
+            piece.querySelector("[data-price]").textContent=money(price);
           });
           section.querySelector("[data-total]").textContent=money(total);
         });
       }
       function addPiece(product,piece){
         const option=selection(piece);
+        const price=priceFor(product,piece);
         const cart=JSON.parse(localStorage.getItem("tenaciousCart")||"[]");
         const existing=cart.find(item=>Number(item.id)===product.id&&(item.color||"")===option.color&&(item.size||"")===option.size);
         if(existing){existing.quantity=Math.max(1,Number(existing.quantity)||1)+1;}
-        else{cart.push({id:product.id,name:product.name,image:product.image,price:product.price,color:option.color,size:option.size,quantity:1});}
+        else{cart.push({id:product.id,name:product.name,image:product.image,price,color:option.color,size:option.size,quantity:1});}
         localStorage.setItem("tenaciousCart",JSON.stringify(cart));
       }
       document.querySelectorAll(".pairing").forEach(section=>{
@@ -104,7 +157,12 @@
           button.textContent="View your bag";
         });
       });
+      document.querySelectorAll(".piece select").forEach(select=>select.addEventListener("change",refreshPrices));
       if(window.TenaciousCurrency){window.TenaciousCurrency.getRates().then(value=>{rates=value;refreshPrices();}).catch(()=>refreshPrices());}
+      fetch(MAISON_API,{method:"GET",headers:{Accept:"application/json"},cache:"no-store"})
+        .then(response=>{if(!response.ok)throw new Error("Maison catalogue is not available yet.");return response.json();})
+        .then(applyCatalogue)
+        .catch(()=>{/* Keep the existing safe storefront fallback until the Worker release is available. */});
       refreshPrices();
       window.addEventListener("storage",event=>{if(event.key==="tenaciousCurrency")refreshPrices();});
     })();

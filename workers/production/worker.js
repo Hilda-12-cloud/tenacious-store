@@ -420,6 +420,40 @@ async function innerCircleAdminRoute(request,env,url) {
  return json({error:"not_found"},404);
 }
 
+async function maisonPublicCatalogueRoute(request,env,url) {
+ if(request.method!=="GET")return json({error:"method_not_allowed"},405);
+ if(url.pathname==="/maison/collections"){
+  const rows=(await env.DB.prepare("SELECT collection,COUNT(*) AS product_count,MIN(display_order) AS display_order FROM maison_product_taxonomy GROUP BY collection ORDER BY display_order").all()).results||[];
+  return json({collections:rows.map(r=>({name:r.collection,product_count:Number(r.product_count||0)}))});
+ }
+ if(url.pathname==="/maison/catalogue"){
+  const rows=(await env.DB.prepare("SELECT t.product_key,t.collection,t.edit,t.display_order,p.product_name,p.base_price_minor,p.currency,v.size,v.color,v.sku,v.price_minor AS variant_price_minor,v.currency AS variant_currency FROM maison_product_taxonomy t JOIN product_pricing p ON p.product_key=t.product_key LEFT JOIN catalog_variants v ON v.product_key=t.product_key AND v.active=1 ORDER BY t.display_order,v.size,v.color").all()).results||[];
+  const products=new Map();
+  for(const row of rows){
+   const key=String(row.product_key);
+   if(!products.has(key))products.set(key,{product_key:key,product_name:row.product_name,collection:row.collection,edit:row.edit,display_order:Number(row.display_order||0),base_price_minor:Number(row.base_price_minor||0),currency:row.currency||"USD",variants:[]});
+   if(row.variant_price_minor!==null&&row.variant_price_minor!==undefined)products.get(key).variants.push({size:row.size||null,color:row.color||null,sku:row.sku||null,price_minor:Number(row.variant_price_minor),currency:row.variant_currency||row.currency||"USD"});
+  }
+  return json({products:[...products.values()]});
+ }
+ if(url.pathname==="/maison/pairings"){
+  const rows=(await env.DB.prepare("SELECT p.id,p.slug,p.title,p.description,p.collection,p.display_order,i.product_key,i.display_order AS item_order,i.default_color,i.default_size,pr.product_name,pr.base_price_minor,pr.currency,t.collection AS product_collection,t.edit,v.size,v.color,v.sku,v.price_minor AS variant_price_minor,v.currency AS variant_currency FROM maison_pairings p JOIN maison_pairing_items i ON i.pairing_id=p.id JOIN product_pricing pr ON pr.product_key=i.product_key JOIN maison_product_taxonomy t ON t.product_key=i.product_key LEFT JOIN catalog_variants v ON v.product_key=i.product_key AND v.active=1 WHERE p.active=1 ORDER BY p.display_order,i.display_order,v.size,v.color").all()).results||[];
+  const pairings=new Map();
+  for(const row of rows){
+   if(!pairings.has(row.id))pairings.set(row.id,{id:row.id,slug:row.slug,title:row.title,description:row.description,collection:row.collection,display_order:Number(row.display_order||0),items:[]});
+   const pairing=pairings.get(row.id);
+   let item=pairing.items.find(x=>x.product_key===String(row.product_key));
+   if(!item){
+    item={product_key:String(row.product_key),product_name:row.product_name,collection:row.product_collection,edit:row.edit,display_order:Number(row.item_order||0),default_color:row.default_color||null,default_size:row.default_size||null,base_price_minor:Number(row.base_price_minor||0),currency:row.currency||"USD",variants:[]};
+    pairing.items.push(item);
+   }
+   if(row.variant_price_minor!==null&&row.variant_price_minor!==undefined)item.variants.push({size:row.size||null,color:row.color||null,sku:row.sku||null,price_minor:Number(row.variant_price_minor),currency:row.variant_currency||row.currency||"USD"});
+  }
+  return json({pairings:[...pairings.values()]});
+ }
+ return json({error:"not_found"},404);
+}
+
 function cleanReviewText(value,limit) {
  return String(value||"").replace(/<[^>]*>/g,"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,limit);
 }
@@ -2313,6 +2347,7 @@ if (url.pathname === "/quote" && request.method === "POST") {
       if (url.pathname === "/customer/auth/verify-code" && request.method === "POST") return json({error:"email_link_auth_required"},410);
       if (url.pathname === '/atelier-journal' && request.method === 'GET') { const limit=Math.min(30,Math.max(1,Number(url.searchParams.get('limit')||20))); const rows=(await env.DB.prepare("SELECT id,slug,title,excerpt,category,cover_image_url,published_at FROM atelier_journal_entries WHERE status='published' AND published_at<=? ORDER BY published_at DESC LIMIT ?").bind(nowIso(),limit).all()).results||[]; return json({entries:rows}); }
       if (url.pathname.indexOf('/atelier-journal/') === 0 && request.method === 'GET') { const slug=decodeURIComponent(url.pathname.slice('/atelier-journal/'.length)); const entry=await env.DB.prepare("SELECT slug,title,excerpt,body,category,cover_image_url,published_at FROM atelier_journal_entries WHERE slug=? AND status='published' AND published_at<=?").bind(slug,nowIso()).first(); if(!entry)return json({error:'journal_entry_not_found'},404); return json({entry}); }
+      if (["/maison/collections","/maison/catalogue","/maison/pairings"].includes(url.pathname)) return await maisonPublicCatalogueRoute(request,env,url);
       if (url.pathname.startsWith("/products/") && url.pathname.endsWith("/reviews") && request.method === "GET") return await publicProductReviews(request,env,url);
       if (url.pathname === "/admin/reviews" || url.pathname.startsWith("/admin/reviews/")) return await productReviewsAdminRoute(request,env,url);
       if (url.pathname.indexOf("/customer/") === 0) return await customerAccountRoute(request,env,url);

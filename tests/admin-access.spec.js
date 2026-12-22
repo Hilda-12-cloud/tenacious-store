@@ -124,6 +124,50 @@ test("administrator can inspect and add a customer-only product recommendation",
   expect(recommendations[0].product_key).toBe("16");
 });
 
+test("administrator can approve verified product reviews from the moderation workspace", async ({ page }) => {
+  const token = randomUUID();
+  let pending = [{
+    id: "review-1",
+    product_key: "1",
+    product_name: "Sherpa Blanket",
+    rating: 5,
+    title: "Beautiful quality",
+    body: "The finish and quality exceeded my expectations.",
+    status: "pending",
+    full_name: "Verified Buyer",
+    email: "buyer@example.invalid",
+    order_ref: "MT-REVIEW-1",
+    created_at: "2026-12-21T12:00:00.000Z"
+  }];
+  let decision = null;
+  await page.route(`${ADMIN_API}/admin/customers**`, route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ customers: [], total: 0, total_pages: 1, page: 1 })
+  }));
+  await page.route(`${ADMIN_API}/admin/reviews**`, async route => {
+    const request = route.request();
+    if ((request.headers().authorization || "") !== `Bearer ${token}`) {
+      return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "unauthorized" }) });
+    }
+    const url = new URL(request.url());
+    if (request.method() === "POST" && url.pathname.endsWith("/moderate")) {
+      decision = request.postDataJSON();
+      pending = [];
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, status: decision.status }) });
+    }
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reviews: pending }) });
+  });
+
+  await page.goto("/admin-customers.html");
+  await page.locator("#admin-token").fill(token);
+  await page.locator("#signin-button").click();
+  await expect(page.locator(".moderation-card")).toContainText("Beautiful quality");
+  await page.locator(".moderation-card button").filter({ hasText: "Approve" }).click();
+  await expect(page.locator("#pending-reviews")).toContainText("There are no product reviews awaiting moderation.");
+  expect(decision.status).toBe("approved");
+});
+
 test("storefront administrator footer link and product grid fit every configured viewport", async ({ page }) => {
   await page.goto("/index.html");
   const adminLink = page.locator("footer a[href='/admin/']");

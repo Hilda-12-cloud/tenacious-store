@@ -4,10 +4,10 @@ Generated locally: 2026-12-22
 
 ## Summary
 
-- Canonical source: `locales/en.json` (2690 strings).
+- Canonical source: `locales/en.json` (2763 strings).
 - Supported selector order: en, fr, es, tw, pt, ar, de.
 - Dutch is intentionally omitted from the selector until a complete, matching, human-reviewed locale catalog is available; it is not a published language or a release blocker.
-- Twi static storefront copy retains the existing 47 untranslated source strings (98% coverage); the third Pairing Atelier combination has been added to all seven locale catalogs.
+- All seven published locale catalogs contain the same 2763 keys with no missing, extra, or empty values. The current Twi static-copy scan reports 100% coverage and zero untranslated strings; this is structural coverage, not certification of idiom or fluency.
 - Standard product measurements such as `11 oz` and `25 oz` remain language-neutral; numeric-token differences elsewhere are reported for manual inspection because valid locale number formatting can alter separators.
 - HTML-entity differences can be valid in prose but must be checked, particularly when source strings contain markup.
 - Values differing from the English source are not automatically considered accurate or approved.
@@ -18,14 +18,13 @@ Generated locally: 2026-12-22
 
 | Locale | File | Translated values | Missing keys | Unchanged source values | Unreviewed translated values | Human-reviewed values | Duplicate keys | Empty values | Placeholder mismatches | Markup mismatches | Unbalanced markup | Numeric-token differences | HTML-entity differences | Official brand-phrase mismatches | Corrupted brand markers | Unapproved emails |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| en | yes | 0 | 0 | 2690 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| fr | yes | 2639 | 0 | 51 | 2639 | 0 | 0 | 0 | 0 | 0 | 0 | 65 | 0 | 1 | 0 | 0 |
-| es | yes | 2592 | 0 | 98 | 2592 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 13 | 0 | 0 | 0 |
-| tw | yes | 2555 | 0 | 135 | 2555 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| pt | yes | 2621 | 0 | 69 | 2621 | 0 | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 1 | 0 | 0 |
-| ar | yes | 2631 | 0 | 59 | 2631 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 10 | 27 | 0 | 0 |
-| de | yes | 2619 | 0 | 71 | 2619 | 0 | 0 | 0 | 0 | 0 | 0 | 41 | 0 | 0 | 0 | 0 |
-
+| en | yes | 0 | 0 | 2763 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| fr | yes | 2712 | 0 | 51 | 2712 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| es | yes | 2665 | 0 | 98 | 2665 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| tw | yes | 2628 | 0 | 135 | 2628 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pt | yes | 2694 | 0 | 69 | 2694 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ar | yes | 2704 | 0 | 59 | 2704 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| de | yes | 2692 | 0 | 71 | 2692 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Human review status
 

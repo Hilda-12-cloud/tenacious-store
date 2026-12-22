@@ -80,12 +80,17 @@
         localStorage.setItem("tenaciousCart",JSON.stringify(cart));
       }
       document.querySelectorAll(".pairing").forEach(section=>{
-        section.querySelector(".add-pair").addEventListener("click",()=>{
+        section.querySelector(".add-pair").addEventListener("click",event=>{
+          const button=event.currentTarget;
+          if(button.dataset.added==="true"){
+            window.location.href="cart.html";
+            return;
+          }
           const pieces=[...section.querySelectorAll(".piece")];
           pieces.forEach(piece=>addPiece(products[piece.dataset.product],piece));
           section.querySelector(".notice").textContent="Both pieces have been added to your bag.";
-          section.querySelector(".add-pair").textContent="View your bag";
-          section.querySelector(".add-pair").onclick=()=>{window.location.href="cart.html";};
+          button.dataset.added="true";
+          button.textContent="View your bag";
         });
       });
       if(window.TenaciousCurrency){window.TenaciousCurrency.getRates().then(value=>{rates=value;refreshPrices();}).catch(()=>refreshPrices());}

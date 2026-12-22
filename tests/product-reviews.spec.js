@@ -3,6 +3,7 @@ const { test, expect } = require("@playwright/test");
 const REVIEWS_API = "https://tenacious-payments.hildaocran3.workers.dev";
 
 test("product detail pages display only approved verified customer reviews", async ({ page }) => {
+  await page.addInitScript(() => { window.__TENACIOUS_ENABLE_MAISON_API__ = true; });
   await page.route(`${REVIEWS_API}/products/1/reviews`, route => route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -29,6 +30,7 @@ test("product detail pages display only approved verified customer reviews", asy
 });
 
 test("product review display handles a product with no approved reviews", async ({ page }) => {
+  await page.addInitScript(() => { window.__TENACIOUS_ENABLE_MAISON_API__ = true; });
   await page.route(`${REVIEWS_API}/products/12/reviews`, route => route.fulfill({
     status: 200,
     contentType: "application/json",

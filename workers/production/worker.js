@@ -457,11 +457,11 @@ async function innerCircleAdminRoute(request,env,url) {
 }
 
 function cleanReviewText(value,limit) {
- return String(value||"").replace(/<[^>]*>/g,"").replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/\\s+/g," ").trim().slice(0,limit);
+ return String(value||"").replace(/<[^>]*>/g,"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,limit);
 }
 
 async function publicProductReviews(request,env,url) {
- const match=url.pathname.match(/^\\/products\\/([0-9]{1,12})\\/reviews$/);
+ const match=url.pathname.match(/^\/products\/([0-9]{1,12})\/reviews$/);
  if(!match)return json({error:"product_key_invalid"},400);
  const productKey=match[1];
  const product=await env.DB.prepare("SELECT product_key,product_name FROM product_pricing WHERE product_key=?").bind(productKey).first();
@@ -482,7 +482,7 @@ async function productReviewsAdminRoute(request,env,url) {
   const rows=(await env.DB.prepare("SELECT r.id,r.product_key,r.order_item_id,r.order_id,r.customer_id,r.rating,r.title,r.body,r.status,r.verified_purchase,r.moderation_note,r.created_at,r.moderated_at,c.email,c.full_name,o.order_ref FROM product_reviews r JOIN customers c ON c.id=r.customer_id JOIN orders o ON o.id=r.order_id "+where+" ORDER BY r.created_at DESC LIMIT 100").bind(...params).all()).results||[];
   return json({reviews:rows});
  }
- const match=url.pathname.match(/^\\/admin\\/reviews\\/([^/]+)\\/moderate$/);
+ const match=url.pathname.match(/^\/admin\/reviews\/([^/]+)\/moderate$/);
  if(match&&request.method==="POST"){
   let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}
   const status=String(body.status||"");
@@ -508,6 +508,8 @@ async function customerAccountRoute(request,env,url) {
  }
  if(url.pathname==="/customer/reviews"&&request.method==="POST"){
   if(!(request.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return json({error:"unsupported_media_type"},415);
+  const declared=Number(request.headers.get("content-length")||0);if(declared>8192)return json({error:"body_too_large"},413);
+  if((await request.clone().arrayBuffer()).byteLength>8192)return json({error:"body_too_large"},413);
   let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}
   const orderItemId=String(body.order_item_id||"").trim().slice(0,120);
   const rawTitle=String(body.title||"").trim(),rawBody=String(body.body||"").trim();

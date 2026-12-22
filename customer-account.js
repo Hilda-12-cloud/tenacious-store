@@ -443,6 +443,9 @@
     sessionStorage.removeItem(SESSION_KEY);
     customer = null;
     orders = [];
+    eligibleReviews = [];
+    customerReviews = [];
+    reviewsError = "";
     dashboard.hidden = true;
     authCard.hidden = false;
   }

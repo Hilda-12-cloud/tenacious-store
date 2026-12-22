@@ -159,10 +159,12 @@
       });
       document.querySelectorAll(".piece select").forEach(select=>select.addEventListener("change",refreshPrices));
       if(window.TenaciousCurrency){window.TenaciousCurrency.getRates().then(value=>{rates=value;refreshPrices();}).catch(()=>refreshPrices());}
-      fetch(MAISON_API,{method:"GET",headers:{Accept:"application/json"},cache:"no-store"})
+      if(window.__TENACIOUS_ENABLE_MAISON_API__===true||["maisontenacious.com","www.maisontenacious.com"].includes(window.location.hostname)){
+        fetch(MAISON_API,{method:"GET",headers:{Accept:"application/json"},cache:"no-store"})
         .then(response=>{if(!response.ok)throw new Error("Maison catalogue is not available yet.");return response.json();})
         .then(applyCatalogue)
         .catch(()=>{/* Keep the existing safe storefront fallback until the Worker release is available. */});
+      }
       refreshPrices();
       window.addEventListener("storage",event=>{if(event.key==="tenaciousCurrency")refreshPrices();});
     })();

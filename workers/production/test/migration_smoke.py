@@ -4,6 +4,7 @@ import sqlite3
 root = Path(__file__).resolve().parents[1]
 migration = (root / "migrations" / "0001_verified_product_reviews.sql").read_text(encoding="utf-8")
 recommendations_migration = (root / "migrations" / "0002_customer_recommendations.sql").read_text(encoding="utf-8")
+maison_migration = (root / "migrations" / "0003_maison_taxonomy_pairings.sql").read_text(encoding="utf-8")
 
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys=ON")
@@ -17,11 +18,39 @@ INSERT INTO customers(id) VALUES ('customer-1');
 INSERT INTO concierge_ai_messages(id,customer_id,role,content,created_at) VALUES ('message-1','customer-1','user','I would like a considered gift suggestion.','now');
 INSERT INTO orders(id,customer_id,status) VALUES ('order-1','customer-1','paid');
 INSERT INTO order_items(id,order_id,product_name) VALUES ('item-1','order-1','Classic Dad Hat'),('item-2','order-1','Classic Dad Hat');
-INSERT INTO product_pricing(product_key,product_name) VALUES ('16','Classic Dad Hat');
+INSERT INTO product_pricing(product_key,product_name) VALUES
+('1','Embroidered Premium Sherpa Blanket'),
+('2','Laptop Sleeve'),
+('3','All-Over Print Recycled Unisex Hoodie'),
+('4','Unisex Oversized Tie-Dye T-Shirt'),
+('5','All-Over-Print Neck Gaiter'),
+('6','Unisex Urban Sweatpants'),
+('7','Organic Ribbed Beanie'),
+('8','All-Over Print Large Tote Bag'),
+('9','Travel Mug with Handle'),
+('10','Women\'s Columbia Fleece Vest'),
+('11','Unisex Organic Raglan Sweatshirt'),
+('12','Round Mouse Pad'),
+('13','Toddler Pullover Fleece Hoodie'),
+('14','Women\'s Pajama Shorts'),
+('15','Youth Cotton Crew Neck T-Shirt'),
+('16','Classic Dad Hat'),
+('17','Snap Case'),
+('18','Recycled Long Sleeve Crop Top'),
+('19','Recycled High-Waisted Bikini'),
+('20','Men\'s Rash Guard'),
+('21','Women\'s Rash Guard'),
+('22','White Glossy Mug');
 """)
 
 db.executescript(migration)
 db.executescript(recommendations_migration)
+db.executescript(maison_migration)
+assert db.execute("SELECT COUNT(*) FROM maison_product_taxonomy").fetchone()[0] == 22
+assert db.execute("SELECT COUNT(*) FROM maison_pairings WHERE active=1").fetchone()[0] == 3
+assert db.execute("SELECT COUNT(*) FROM maison_pairing_items").fetchone()[0] == 6
+collection_counts = dict(db.execute("SELECT collection,COUNT(*) FROM maison_product_taxonomy GROUP BY collection").fetchall())
+assert collection_counts == {"Maison Accessories": 6, "Maison Apparel": 12, "Maison Living": 4}, collection_counts
 product_key = db.execute("SELECT product_key FROM order_items WHERE id='item-1'").fetchone()[0]
 assert product_key == "16", f"historical exact-name product key was not backfilled: {product_key!r}"
 
@@ -61,4 +90,4 @@ assert db.execute("SELECT context_message_id FROM customer_recommendations WHERE
 assert db.execute("PRAGMA foreign_key_check").fetchall() == []
 db.execute("DELETE FROM order_items WHERE id='item-1'")
 assert db.execute("SELECT COUNT(*) FROM product_reviews").fetchone()[0] == 0
-print("Commerce migrations passed: verified-review backfill/constraints, admin recommendation records, and foreign-key cleanup.")
+print("Commerce migrations passed: verified reviews, admin recommendation records, Maison taxonomy (22 products), three curated pairings, and foreign-key cleanup.")

@@ -288,6 +288,78 @@
     return tr;
   }
 
+  function renderPendingReviews(reviews) {
+    const host = document.getElementById("pending-reviews");
+    host.replaceChildren();
+    if (!Array.isArray(reviews) || !reviews.length) {
+      host.appendChild(make("div", "empty", "There are no product reviews awaiting moderation."));
+      return;
+    }
+    reviews.forEach(review => {
+      const card = make("article", "moderation-card");
+      const product = field(review, ["product_name"]) || ("Product " + displayValue(review.product_key));
+      card.appendChild(make("strong", "", product + " · " + displayValue(review.rating) + "/5"));
+      card.appendChild(make("div", "muted", [field(review, ["full_name"]) || field(review, ["email"]), field(review, ["order_ref"]), dateValue(review.created_at)].filter(Boolean).join(" · ")));
+      if (review.title) card.appendChild(make("h4", "", review.title));
+      card.appendChild(make("p", "", review.body || ""));
+      const note = document.createElement("textarea");
+      note.className = "moderation-note";
+      note.maxLength = 500;
+      note.rows = 2;
+      note.placeholder = "Optional moderation note";
+      card.appendChild(note);
+      const actions = make("div", "moderation-actions");
+      const approve = make("button", "small-button", "Approve");
+      approve.type = "button";
+      const reject = make("button", "small-button", "Reject");
+      reject.type = "button";
+      const moderate = async status => {
+        approve.disabled = true;
+        reject.disabled = true;
+        setStatus(document.getElementById("review-moderation-status"), "Saving moderation decision…");
+        try {
+          await api("/admin/reviews/" + encodeURIComponent(String(review.id)) + "/moderate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status, note: note.value.trim() })
+          });
+          await loadPendingReviews();
+          setStatus(document.getElementById("review-moderation-status"), status === "approved" ? "Review approved." : "Review rejected.");
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            denyAccess();
+            return;
+          }
+          setStatus(document.getElementById("review-moderation-status"), error.message || "Could not moderate this review.", true);
+          approve.disabled = false;
+          reject.disabled = false;
+        }
+      };
+      approve.addEventListener("click", () => moderate("approved"));
+      reject.addEventListener("click", () => moderate("rejected"));
+      actions.append(approve, reject);
+      card.appendChild(actions);
+      host.appendChild(card);
+    });
+  }
+
+  async function loadPendingReviews() {
+    setStatus(document.getElementById("review-moderation-status"), "Loading pending reviews…");
+    try {
+      const body = await api("/admin/reviews?status=pending");
+      const data = payloadData(body);
+      renderPendingReviews(data && data.reviews);
+      setStatus(document.getElementById("review-moderation-status"), "");
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        denyAccess();
+        return;
+      }
+      renderPendingReviews([]);
+      setStatus(document.getElementById("review-moderation-status"), error.message || "Could not load pending reviews.", true);
+    }
+  }
+
   function renderRecommendations(host, recommendations) {
     host.replaceChildren();
     if (!Array.isArray(recommendations) || !recommendations.length) {
@@ -417,6 +489,7 @@
       signinInput.value = "";
       document.getElementById("signout").hidden = false;
       await loadCustomers();
+      await loadPendingReviews();
     } catch (error) {
       sessionStorage.removeItem("tenaciousAdminShortcut");
       adminToken = "";
@@ -478,6 +551,8 @@
       button.disabled = false;
     }
   });
+
+  document.getElementById("refresh-reviews").addEventListener("click", loadPendingReviews);
 
   document.getElementById("close-detail").addEventListener("click", function () {
     detailSection.hidden = true;

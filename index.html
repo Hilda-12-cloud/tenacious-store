@@ -10268,19 +10268,18 @@ window.addEventListener("storage", event => {
 
             filteredProducts = products;
 
-          } else if (filter === "lifestyle") {
-
-            filteredProducts = products.filter(
-              product =>
-                product.category.toLowerCase() ===
-                "home & lifestyle"
-            );
-
           } else {
 
+            const collectionByFilter = {
+              apparel: "Maison Apparel",
+              accessories: "Maison Accessories",
+              lifestyle: "Maison Living"
+            };
+
+            const selectedCollection = collectionByFilter[filter];
+
             filteredProducts = products.filter(
-              product =>
-                product.category.toLowerCase() === filter
+              product => product.maisonCollection === selectedCollection
             );
 
           }

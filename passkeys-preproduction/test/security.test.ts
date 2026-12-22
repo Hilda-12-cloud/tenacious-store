@@ -6,7 +6,7 @@ const env = {} as never;
 
 describe("passkey staging Worker boundary", () => {
   it("does not expose unknown routes", async () => {
-    const response = await worker.fetch(new Request(origin + "/not-a-route"), env);
+    const response = await worker.fetch(new Request(origin + "/not-a-route", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: "{}" }), { DB: mockD1({}) } as never);
     expect(response.status).toBe(404);
   });
 
@@ -59,7 +59,7 @@ function verifyRequest(challenge: string) {
 function mockD1(options: {
   challengeRow?: { id: string; customer_id: string | null; credential_id: string | null } | null;
   updateChanges?: number;
-  credentialRow?: { credential_id: string; customer_id: string; public_key: string; sign_count: number; transports_json: string } | null;
+  credentialRow?: { credential_id: string; customer_id: string; user_handle: string; public_key: string; sign_count: number; transports_json: string } | null;
   sessionRow?: { id: string; email: string; full_name: string | null; session_created_at?: string } | null;
   sqlSeen?: string[];
 }) {
@@ -70,10 +70,10 @@ function mockD1(options: {
       return {
         bind(..._values: unknown[]) { return this; },
         async first() {
-          if (sql.includes("INSERT INTO passkey_rate_limits")) return { request_count: 1 };
-          if (sql.includes("SELECT id,customer_id,credential_id FROM passkey_challenges")) return options.challengeRow ?? null;
-          if (sql.includes("SELECT credential_id,customer_id,public_key")) return options.credentialRow ?? null;
-          if (sql.includes("SELECT c.id, c.email, c.full_name")) return options.sessionRow ?? null;
+          if (sql.includes("INSERT INTO passkey_rate_limits")) return { count: 1 };
+          if (sql.includes("SELECT id,customer_id FROM passkey_challenges")) return options.challengeRow ?? null;
+          if (sql.includes("SELECT credential_id,customer_id,user_handle,public_key")) return options.credentialRow ?? null;
+          if (sql.includes("SELECT c.id,c.email,c.full_name,s.created_at")) return options.sessionRow ?? null;
           return null;
         },
         async run() { return { meta: { changes: options.updateChanges ?? 1 } }; },

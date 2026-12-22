@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tenacious-payments",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "account_id": "11bcdb40500dc98c602a66e58cc2ff5e",
+  "workers_dev": true,
+  "preview_urls": true,
+  "keep_vars": true,
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tenacious-commerce-db",
+      "database_id": "be1d9fea-8ecc-48dc-9e00-f7900efbacff"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@maisontenacious.com"]
+    }
+  ],
+  "triggers": {
+    "crons": ["0 * * * *", "0 4 * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": false,
+      "persist": false,
+      "head_sampling_rate": 1
+    }
+  }
+}

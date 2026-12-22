@@ -18,10 +18,10 @@ Customer sign-in uses Postmark verification links through `/customer/auth/reques
 
 ## Verified-purchase reviews and order tracking
 
-- Paid order items now retain the verified catalogue `product_key` from the server-side catalogue lookup; the checkout client cannot choose or forge the product key.
-- The additive migration adds `order_items.product_key` and a `product_reviews` table linked to the owning customer, order, and order item. Exact product-name matches are backfilled for historical items; unmatched historical items remain ineligible.
+- In this maintained source, paid order items retain the verified catalogue `product_key` from the server-side catalogue lookup; the checkout client cannot choose or forge the product key.
+- The staged additive migration adds `order_items.product_key` and a `product_reviews` table linked to the owning customer, order, and order item. Exact product-name matches are backfilled for historical items; unmatched historical items remain ineligible.
 - Customer review submission requires an authenticated session and a paid/fulfilling/fulfilled order item belonging to that customer. One review is allowed per order item; new reviews enter moderation as pending and are not public until approved.
-- Public product review reads expose only approved verified-purchase reviews and never expose customer email or ID. Admin review listing and approval/rejection are protected by the existing admin token.
+- The staged public product-review API exposes only approved verified-purchase reviews and never exposes customer email or ID. Admin review listing and approval/rejection are protected by the existing admin token. These review routes become available only after the production D1 migration and Worker release are separately approved.
 - Existing Printful tracking sync and customer order-history/tracking APIs remain in place. No frontend review UI has been added in this backend-only change.
 
 ## Release safety

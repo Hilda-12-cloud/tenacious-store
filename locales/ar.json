@@ -2700,5 +2700,8 @@
   "Your review has been submitted for moderation.": "تم إرسال تقييمك للمراجعة.",
   "Could not load your review options.": "تعذر تحميل خيارات التقييم.",
   "Please write at least 20 characters.": "يرجى كتابة 20 حرفًا على الأقل.",
-  "Pending moderation": "بانتظار المراجعة"
+  "Pending moderation": "بانتظار المراجعة",
+  "Purchased item": "المنتج الذي تم شراؤه",
+  "Approved": "تمت الموافقة",
+  "Rejected": "مرفوض"
 }

@@ -22,7 +22,9 @@ Customer sign-in uses Postmark verification links through `/customer/auth/reques
 - The staged additive migration adds `order_items.product_key` and a `product_reviews` table linked to the owning customer, order, and order item. Exact product-name matches are backfilled for historical items; unmatched historical items remain ineligible.
 - Customer review submission requires an authenticated session and a paid/fulfilling/fulfilled order item belonging to that customer. One review is allowed per order item; new reviews enter moderation as pending and are not public until approved.
 - The staged public product-review API exposes only approved verified-purchase reviews and never exposes customer email or ID. Admin review listing and approval/rejection are protected by the existing admin token. These review routes become available only after the production D1 migration and Worker release are separately approved.
-- Existing Printful tracking sync and customer order-history/tracking APIs remain in place. No frontend review UI has been added in this backend-only change.
+- Existing Printful tracking sync and customer order-history/tracking APIs remain in place. The scheduled birthday-email job targets opted-in customers with a saved birthday and uses idempotent `email_outbox` records/retries.
+- Concierge AI recommendations are recorded in `customer_recommendations` with customer, product key, source, request type, conversation context, and rationale. The admin customer detail and dedicated recommendation endpoints are protected by the existing admin token; customers cannot read these internal records. Manual admin recommendations are supported.
+- No frontend review UI or customer-facing recommendation-history UI has been added in this backend-only change.
 
 ## Release safety
 

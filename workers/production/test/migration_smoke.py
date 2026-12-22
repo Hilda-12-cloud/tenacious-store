@@ -49,6 +49,8 @@ db.executescript(maison_migration)
 assert db.execute("SELECT COUNT(*) FROM maison_product_taxonomy").fetchone()[0] == 22
 assert db.execute("SELECT COUNT(*) FROM maison_pairings WHERE active=1").fetchone()[0] == 3
 assert db.execute("SELECT COUNT(*) FROM maison_pairing_items").fetchone()[0] == 6
+pairing_defaults = dict(db.execute("SELECT product_key,default_color FROM maison_pairing_items").fetchall())
+assert pairing_defaults == {"1": None, "12": None, "8": None, "16": "Black", "9": None, "22": None}, pairing_defaults
 collection_counts = dict(db.execute("SELECT collection,COUNT(*) FROM maison_product_taxonomy GROUP BY collection").fetchall())
 assert collection_counts == {"Maison Accessories": 6, "Maison Apparel": 12, "Maison Living": 4}, collection_counts
 product_key = db.execute("SELECT product_key FROM order_items WHERE id='item-1'").fetchone()[0]

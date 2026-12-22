@@ -101,6 +101,33 @@ test("public product reviews expose only approved verified reviews", async () =>
   assert.equal("email" in body.reviews[0], false);
 });
 
+test("admin moderation queue includes the catalogue product name", async () => {
+  const DB = mockDb({
+    reviews: [{
+      id: "review-1",
+      product_key: "1",
+      product_name: "Sherpa Blanket",
+      order_item_id: "item-1",
+      order_id: "order-1",
+      customer_id: customer.id,
+      rating: 5,
+      title: "Excellent",
+      body: "A verified review with enough detail.",
+      status: "pending",
+      verified_purchase: 1,
+      email: customer.email,
+      full_name: customer.full_name,
+      order_ref: "MT-TEST"
+    }]
+  });
+  const response = await worker.fetch(new Request(origin + "/admin/reviews?status=pending", {
+    headers: { Origin: origin, Authorization: "Bearer admin-review-secret" }
+  }), { DB, ADMIN_API_TOKEN: "admin-review-secret" });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.reviews[0].product_name, "Sherpa Blanket");
+});
+
 test("invalid review ratings are rejected", async () => {
   const DB = mockDb();
   const response = await worker.fetch(new Request(origin + "/customer/reviews", {

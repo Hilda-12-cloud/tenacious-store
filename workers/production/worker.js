@@ -478,7 +478,7 @@ async function productReviewsAdminRoute(request,env,url) {
   if(!["pending","approved","rejected","all"].includes(status))return json({error:"invalid_review_status"},400);
   const where=status==="all"?"":"WHERE r.status=?";
   const params=status==="all"?[]:[status];
-  const rows=(await env.DB.prepare("SELECT r.id,r.product_key,r.order_item_id,r.order_id,r.customer_id,r.rating,r.title,r.body,r.status,r.verified_purchase,r.moderation_note,r.created_at,r.moderated_at,c.email,c.full_name,o.order_ref FROM product_reviews r JOIN customers c ON c.id=r.customer_id JOIN orders o ON o.id=r.order_id "+where+" ORDER BY r.created_at DESC LIMIT 100").bind(...params).all()).results||[];
+  const rows=(await env.DB.prepare("SELECT r.id,r.product_key,p.product_name,r.order_item_id,r.order_id,r.customer_id,r.rating,r.title,r.body,r.status,r.verified_purchase,r.moderation_note,r.created_at,r.moderated_at,c.email,c.full_name,o.order_ref FROM product_reviews r JOIN product_pricing p ON p.product_key=r.product_key JOIN customers c ON c.id=r.customer_id JOIN orders o ON o.id=r.order_id "+where+" ORDER BY r.created_at DESC LIMIT 100").bind(...params).all()).results||[];
   return json({reviews:rows});
  }
  const match=url.pathname.match(/^\/admin\/reviews\/([^/]+)\/moderate$/);

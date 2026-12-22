@@ -22,7 +22,7 @@ test("Pairing Atelier adds both selected pieces using existing cart identifiers"
 });
 
 test("Pairing Atelier uses live backend prices and real variant options when available", async ({ page }) => {
-  await page.route("https://tenacious-payments.hildaocr3.workers.dev/maison/pairings", route => route.fulfill({
+  await page.route("https://tenacious-payments.hildaocran3.workers.dev/maison/pairings", route => route.fulfill({
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({
@@ -77,7 +77,7 @@ test("Pairing Atelier includes the second Maison Living combination", async ({ p
 test("Customer account lets a verified buyer submit a review for a paid order item", async ({ page }) => {
   let submitted = false;
   await page.addInitScript(() => sessionStorage.setItem("tenaciousCustomerSession", "review-test-session"));
-  await page.route("https://tenacious-payments.hildaocr3.workers.dev/**", async route => {
+  await page.route("https://tenacious-payments.hildaocran3.workers.dev/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.pathname === "/customer/me") {

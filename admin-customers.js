@@ -390,6 +390,8 @@
     document.getElementById("detail-fields").replaceChildren();
     document.getElementById("detail-orders").replaceChildren();
     document.getElementById("detail-recommendations").replaceChildren();
+    document.getElementById("pending-reviews").replaceChildren();
+    setStatus(document.getElementById("review-moderation-status"), "");
     setStatus(document.getElementById("recommendation-status"), "");
     setStatus(detailStatus, "Loading customer details…");
     try {

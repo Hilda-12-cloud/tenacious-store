@@ -93,7 +93,7 @@ test("Pairing Atelier includes the second Maison Living combination", async ({ p
 
 test("Customer account lets a verified buyer submit a review for a paid order item", async ({ page }) => {
   let submitted = false;
-  await page.addInitScript(() => sessionStorage.setItem("tenaciousCustomerSession", "review-test-session"));
+  
   await page.route("https://tenacious-payments.hildaocran3.workers.dev/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -117,6 +117,9 @@ test("Customer account lets a verified buyer submit a review for a paid order it
   });
 
   await page.goto("/account.html", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => sessionStorage.setItem("tenaciousCustomerSession", "review-test-session"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("#dashboard")).toBeVisible();
   await page.getByRole("tab", { name: "Product reviews" }).click();
   await expect(page.locator(".review-form")).toHaveCount(1);
   await page.locator(".review-form textarea").fill("The finish and quality were excellent.");

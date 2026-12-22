@@ -118,6 +118,7 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
           !/^-?\$[\d,.]+$/.test(key) &&
           !/^(?:XXS|XS|S|M|L|XL|\d+XL|\d+XS|\d+T)\s—\s[$€£₵][\d,.]+$/.test(key) &&
           !/^\d+T$/.test(key) &&
+          !/^\d+(?:\.\d+)?\s*oz$/i.test(key) &&
           !/^\d+\s—\s[$€£₵][\d,.]+$/.test(key) &&
           !/^(?:USD|GHS|GBP|EUR)\s—\s[A-Za-z ]+$/.test(key) &&
           !/^\d+\s\/\s[\d,.]+$/.test(key) &&

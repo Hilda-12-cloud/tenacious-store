@@ -9847,6 +9847,7 @@ images: [
     
     // The live Worker catalogue is authoritative for Maison collection taxonomy.
     // Keep the current storefront data as a safe fallback until its migration is released.
+    if (window.__TENACIOUS_ENABLE_MAISON_API__ === true || ["maisontenacious.com", "www.maisontenacious.com"].includes(window.location.hostname)) {
     fetch("https://tenacious-payments.hildaocran3.workers.dev/maison/catalogue", {
       method: "GET",
       headers: { Accept: "application/json" },
@@ -9872,6 +9873,7 @@ images: [
     }).catch(() => {
       // The existing storefront taxonomy remains available if the backend is not released yet.
     });
+    }
 
     
     /* =========================================

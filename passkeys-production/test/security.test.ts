@@ -49,7 +49,7 @@ describe("passkey registration step-up authentication", () => {
       body: "{}",
     }), env);
     expect(response.status).toBe(403);
-    await expect(response.json()).resolves.toEqual({ error: "recent_email_verification_required" });
+    await expect(response.json()).resolves.toEqual({ error: "recent_authentication_required" });
   });
 
   it("exposes a simple health check without requiring a storefront origin", async () => {

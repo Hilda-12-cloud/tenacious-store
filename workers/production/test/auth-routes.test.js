@@ -31,3 +31,46 @@ test("Postmark email-link auth and Zoho transactional mail remain in the Worker"
   assert.match(source, /sendZohoTransactional/);
   assert.match(source, /sendPaidOrderEmail/);
 });
+
+test("customer feature APIs require an authenticated customer session", async () => {
+  const paths = [
+    "/customer/first-access",
+    "/customer/concierge/history",
+    "/customer/concierge/profile",
+    "/customer/gifting/experience",
+    "/customer/atelier-journal",
+    "/customer/inner-circle",
+    "/customer/time-capsules",
+    "/customer/discovery-passport",
+    "/customer/maison-memory",
+    "/customer/achievements",
+    "/customer/loyalty",
+    "/customer/preferences",
+    "/customer/addresses",
+    "/customer/orders",
+    "/customer/messages",
+  ];
+  for (const path of paths) {
+    const response = await worker.fetch(new Request(origin + path, {
+      headers: { Origin: origin },
+    }), {});
+    assert.equal(response.status, 401, `${path} must require a customer session`);
+  }
+});
+
+test("Maison feature administration APIs require the admin token", async () => {
+  const paths = [
+    "/admin/first-access/offers",
+    "/admin/concierge/requests",
+    "/admin/gifting/experiences",
+    "/admin/atelier-journal",
+    "/admin/inner-circle/invitations",
+    "/admin/messages/reports",
+  ];
+  for (const path of paths) {
+    const response = await worker.fetch(new Request(origin + path, {
+      headers: { Origin: origin },
+    }), {});
+    assert.equal(response.status, 401, `${path} must require admin authentication`);
+  }
+});

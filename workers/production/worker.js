@@ -456,9 +456,76 @@ async function innerCircleAdminRoute(request,env,url) {
  return json({error:"not_found"},404);
 }
 
+function cleanReviewText(value,limit) {
+ return String(value||"").replace(/<[^>]*>/g,"").replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/\\s+/g," ").trim().slice(0,limit);
+}
+
+async function publicProductReviews(request,env,url) {
+ const match=url.pathname.match(/^\\/products\\/([0-9]{1,12})\\/reviews$/);
+ if(!match)return json({error:"product_key_invalid"},400);
+ const productKey=match[1];
+ const product=await env.DB.prepare("SELECT product_key,product_name FROM product_pricing WHERE product_key=?").bind(productKey).first();
+ if(!product)return json({error:"product_not_found"},404);
+ const summary=await env.DB.prepare("SELECT COUNT(*) AS review_count,COALESCE(ROUND(AVG(rating),2),0) AS average_rating FROM product_reviews WHERE product_key=? AND status='approved' AND verified_purchase=1").bind(productKey).first();
+ const limit=Math.min(50,Math.max(1,Number(url.searchParams.get("limit")||20)||20));
+ const rows=(await env.DB.prepare("SELECT rating,title,body,created_at,verified_purchase FROM product_reviews WHERE product_key=? AND status='approved' AND verified_purchase=1 ORDER BY created_at DESC LIMIT ?").bind(productKey,limit).all()).results||[];
+ return json({product:{product_key:product.product_key,product_name:product.product_name},summary:{review_count:Number(summary&&summary.review_count||0),average_rating:Number(summary&&summary.average_rating||0)},reviews:rows.map(r=>({rating:Number(r.rating),title:r.title||"",body:r.body,created_at:r.created_at,verified_purchase:true}))});
+}
+
+async function productReviewsAdminRoute(request,env,url) {
+ if(!isAdmin(request,env))return json({error:"unauthorized"},401);
+ if(url.pathname==="/admin/reviews"&&request.method==="GET"){
+  const status=String(url.searchParams.get("status")||"pending");
+  if(!["pending","approved","rejected","all"].includes(status))return json({error:"invalid_review_status"},400);
+  const where=status==="all"?"":"WHERE r.status=?";
+  const params=status==="all"?[]:[status];
+  const rows=(await env.DB.prepare("SELECT r.id,r.product_key,r.order_item_id,r.order_id,r.customer_id,r.rating,r.title,r.body,r.status,r.verified_purchase,r.moderation_note,r.created_at,r.moderated_at,c.email,c.full_name,o.order_ref FROM product_reviews r JOIN customers c ON c.id=r.customer_id JOIN orders o ON o.id=r.order_id "+where+" ORDER BY r.created_at DESC LIMIT 100").bind(...params).all()).results||[];
+  return json({reviews:rows});
+ }
+ const match=url.pathname.match(/^\\/admin\\/reviews\\/([^/]+)\\/moderate$/);
+ if(match&&request.method==="POST"){
+  let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}
+  const status=String(body.status||"");
+  if(!["approved","rejected"].includes(status))return json({error:"moderation_status_must_be_approved_or_rejected"},400);
+  const note=cleanReviewText(body.note,500)||null,at=nowIso(),id=decodeURIComponent(match[1]);
+  const result=await env.DB.prepare("UPDATE product_reviews SET status=?,moderation_note=?,moderated_at=?,moderated_by='admin',updated_at=? WHERE id=? AND status='pending'").bind(status,note,at,at,id).run();
+  if(!result.meta||Number(result.meta.changes)!==1)return json({error:"review_not_pending_or_not_found"},404);
+  return json({ok:true,review_id:id,status,moderated_at:at});
+ }
+ return json({error:"not_found"},404);
+}
+
 async function customerAccountRoute(request,env,url) {
  const customer=await customerSession(request,env);
  if(!customer)return json({error:"unauthorized"},401);
+ if(url.pathname==="/customer/reviews/eligible"&&request.method==="GET"){
+  const rows=(await env.DB.prepare("SELECT oi.id AS order_item_id,oi.product_key,oi.product_name,oi.variant_name,oi.quantity,o.order_ref,o.created_at AS purchased_at FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.customer_id=? AND oi.product_key IS NOT NULL AND o.status IN ('paid','fulfilling','fulfilled') AND NOT EXISTS (SELECT 1 FROM product_reviews r WHERE r.order_item_id=oi.id) ORDER BY o.created_at DESC LIMIT 100").bind(customer.id).all()).results||[];
+  return json({eligible:rows});
+ }
+ if(url.pathname==="/customer/reviews"&&request.method==="GET"){
+  const rows=(await env.DB.prepare("SELECT r.id,r.product_key,r.order_item_id,r.order_id,o.order_ref,r.rating,r.title,r.body,r.status,r.verified_purchase,r.created_at,r.moderated_at FROM product_reviews r JOIN orders o ON o.id=r.order_id WHERE r.customer_id=? ORDER BY r.created_at DESC LIMIT 100").bind(customer.id).all()).results||[];
+  return json({reviews:rows});
+ }
+ if(url.pathname==="/customer/reviews"&&request.method==="POST"){
+  if(!(request.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return json({error:"unsupported_media_type"},415);
+  let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}
+  const orderItemId=String(body.order_item_id||"").trim().slice(0,120);
+  const rawTitle=String(body.title||"").trim(),rawBody=String(body.body||"").trim();
+  const rating=Number(body.rating);
+  if(!orderItemId||!Number.isInteger(rating)||rating<1||rating>5||rawTitle.length>100||rawBody.length>2000)return json({error:"valid_order_item_rating_and_review_required"},400);
+  const title=cleanReviewText(rawTitle,100),reviewBody=cleanReviewText(rawBody,2000);
+  if(reviewBody.length<20)return json({error:"review_body_must_be_20_to_2000_characters"},400);
+  const item=await env.DB.prepare("SELECT oi.id,oi.order_id,oi.product_key,o.order_ref FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.id=? AND o.customer_id=? AND oi.product_key IS NOT NULL AND o.status IN ('paid','fulfilling','fulfilled')").bind(orderItemId,customer.id).first();
+  if(!item)return json({error:"verified_paid_purchase_required"},404);
+  const prior=await env.DB.prepare("SELECT id FROM product_reviews WHERE order_item_id=?").bind(orderItemId).first();
+  if(prior)return json({error:"review_already_submitted_for_order_item"},409);
+  const id=newId(),at=nowIso();
+  try{
+   await env.DB.prepare("INSERT INTO product_reviews (id,product_key,order_item_id,order_id,customer_id,rating,title,body,status,verified_purchase,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?, 'pending',1,?,?)").bind(id,String(item.product_key),item.id,item.order_id,customer.id,rating,title,reviewBody,at,at).run();
+  }catch{return json({error:"review_already_submitted_for_order_item"},409);}
+  return json({ok:true,review_id:id,product_key:String(item.product_key),status:"pending",verified_purchase:true},201);
+ }
+
  if(url.pathname==="/customer/me")return json({customer});
  
  // MAISON_BEFORE_CARE_V1
@@ -2254,6 +2321,8 @@ if (url.pathname === "/quote" && request.method === "POST") {
       if (url.pathname === "/customer/auth/verify-code" && request.method === "POST") return json({error:"email_link_auth_required"},410);
       if (url.pathname === '/atelier-journal' && request.method === 'GET') { const limit=Math.min(30,Math.max(1,Number(url.searchParams.get('limit')||20))); const rows=(await env.DB.prepare("SELECT id,slug,title,excerpt,category,cover_image_url,published_at FROM atelier_journal_entries WHERE status='published' AND published_at<=? ORDER BY published_at DESC LIMIT ?").bind(nowIso(),limit).all()).results||[]; return json({entries:rows}); }
       if (url.pathname.indexOf('/atelier-journal/') === 0 && request.method === 'GET') { const slug=decodeURIComponent(url.pathname.slice('/atelier-journal/'.length)); const entry=await env.DB.prepare("SELECT slug,title,excerpt,body,category,cover_image_url,published_at FROM atelier_journal_entries WHERE slug=? AND status='published' AND published_at<=?").bind(slug,nowIso()).first(); if(!entry)return json({error:'journal_entry_not_found'},404); return json({entry}); }
+      if (url.pathname.startsWith("/products/") && url.pathname.endsWith("/reviews") && request.method === "GET") return await publicProductReviews(request,env,url);
+      if (url.pathname === "/admin/reviews" || url.pathname.startsWith("/admin/reviews/")) return await productReviewsAdminRoute(request,env,url);
       if (url.pathname.indexOf("/customer/") === 0) return await customerAccountRoute(request,env,url);
       if ((url.pathname === "/admin/customers" || url.pathname.indexOf("/admin/customers/") === 0) && request.method === "GET") return await adminCustomersRoute(request,env,url);
       if (url.pathname === "/initialize" && request.method === "POST") {

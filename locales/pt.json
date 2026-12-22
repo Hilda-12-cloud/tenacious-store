@@ -2688,5 +2688,17 @@
   "Glossy mug size": "Tamanho da caneca brilhante",
   "View piece & sizes": "Ver peça e tamanhos",
   "11 oz": "11 oz",
-  "25 oz": "25 oz"
+  "25 oz": "25 oz",
+  "Product reviews": "Avaliações de produtos",
+  "Write a product review": "Escrever uma avaliação do produto",
+  "Rating": "Classificação",
+  "Review title (optional)": "Título da avaliação (opcional)",
+  "Your review": "A sua avaliação",
+  "Submit review": "Enviar avaliação",
+  "Your submitted reviews": "As suas avaliações enviadas",
+  "You do not have any eligible purchases to review yet.": "Ainda não tem compras elegíveis para avaliar.",
+  "Your review has been submitted for moderation.": "A sua avaliação foi enviada para moderação.",
+  "Could not load your review options.": "Não foi possível carregar as opções de avaliação.",
+  "Please write at least 20 characters.": "Escreva pelo menos 20 caracteres.",
+  "Pending moderation": "A aguardar moderação"
 }

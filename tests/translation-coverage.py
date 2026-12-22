@@ -86,6 +86,7 @@ IGNORED_NAMES = {
     "TikTok",
     "MAISON D'ARTISANAT & ECOSYSTEM",
     "@TENACIOUS — MAISON D'ARTISANAT & ECOSYSTEM",
+    "MAISON TENACIOUS · RESILIENT BY CHOICE",
 }
 VOID_ELEMENTS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",

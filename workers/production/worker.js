@@ -917,12 +917,37 @@ const CONCIERGE_HILDA_KNOWLEDGE = "IDENTITY: Maison Tenacious is the business id
 async function adminCustomersRoute(request,env,url) {
  if(!isAdmin(request,env))return json({error:"unauthorized"},401);
  const id=url.pathname.slice("/admin/customers/".length);
- if(id){const customer=await env.DB.prepare("SELECT id,email,full_name,phone,created_at,updated_at,total_orders,total_spent_minor,loyalty_tier,subscribed_updates,birthday FROM customers WHERE id=?").bind(decodeURIComponent(id)).first();if(!customer)return json({error:"customer_not_found"},404);const orders=(await env.DB.prepare("SELECT order_ref,status,currency,subtotal_minor,discount_minor,shipping_minor,total_minor,created_at,updated_at FROM orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.id).all()).results||[];return json({customer,orders});}
+ if(id){const customer=await env.DB.prepare("SELECT id,email,full_name,phone,created_at,updated_at,total_orders,total_spent_minor,loyalty_tier,subscribed_updates,birthday FROM customers WHERE id=?").bind(decodeURIComponent(id)).first();if(!customer)return json({error:"customer_not_found"},404);const orders=(await env.DB.prepare("SELECT order_ref,status,currency,subtotal_minor,discount_minor,shipping_minor,total_minor,created_at,updated_at FROM orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 100").bind(customer.id).all()).results||[];const recommendations=(await env.DB.prepare("SELECT r.id,r.product_key,p.product_name,r.source,r.request_type,r.status,r.created_at,r.created_by_admin FROM customer_recommendations r LEFT JOIN product_pricing p ON p.product_key=r.product_key WHERE r.customer_id=? ORDER BY r.created_at DESC LIMIT 100").bind(customer.id).all()).results||[];return json({customer,orders,recommendations});}
  const page=Math.max(1,Number(url.searchParams.get("page")||1)),limit=Math.min(50,Math.max(1,Number(url.searchParams.get("limit")||25))),q=String(url.searchParams.get("q")||"").trim().slice(0,100);
  const where=q?"WHERE email LIKE ? OR full_name LIKE ?":"",params=q?["%"+q+"%","%"+q+"%"]:[];
  const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM customers "+where).bind(...params).first();
  const customers=(await env.DB.prepare("SELECT id,email,full_name,phone,created_at,total_orders,total_spent_minor,loyalty_tier FROM customers "+where+" ORDER BY created_at DESC LIMIT ? OFFSET ?").bind(...params,limit,(page-1)*limit).all()).results||[];
  return json({customers,total:Number(count&&count.total||0),page,limit});
+}
+
+async function adminCustomerRecommendationsRoute(request,env,url) {
+ if(!isAdmin(request,env))return json({error:"unauthorized"},401);
+ const match=url.pathname.match(/^\/admin\/customers\/([^/]+)\/recommendations$/);
+ if(!match)return json({error:"not_found"},404);
+ const customerId=decodeURIComponent(match[1]);
+ const customer=await env.DB.prepare("SELECT id FROM customers WHERE id=?").bind(customerId).first();
+ if(!customer)return json({error:"customer_not_found"},404);
+ if(request.method==="GET"){
+  const rows=(await env.DB.prepare("SELECT r.id,r.product_key,p.product_name,r.source,r.request_type,r.status,r.created_at,r.created_by_admin FROM customer_recommendations r LEFT JOIN product_pricing p ON p.product_key=r.product_key WHERE r.customer_id=? ORDER BY r.created_at DESC LIMIT 100").bind(customerId).all()).results||[];
+  return json({recommendations:rows});
+ }
+ if(request.method==="POST"){
+  if((request.headers.get("content-type")||"").split(";")[0].trim().toLowerCase()!=="application/json")return json({error:"unsupported_media_type"},415);
+  const declared=Number(request.headers.get("content-length")||0);if(declared>4096||(await request.clone().arrayBuffer()).byteLength>4096)return json({error:"body_too_large"},413);
+  let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}
+  const productKey=String(body.product_key||"").trim();
+  const product=await env.DB.prepare("SELECT product_key FROM product_pricing WHERE product_key=?").bind(productKey).first();
+  if(!product)return json({error:"product_not_found"},404);
+  const id=newId(),at=nowIso(),reason=cleanReviewText(body.reason,500);
+  await env.DB.prepare("INSERT INTO customer_recommendations (id,customer_id,product_key,source,request_type,context_message_id,status,created_at,created_by_admin) VALUES (?,?,?,'admin','manual',NULL,'active',?,'admin')").bind(id,customerId,productKey,at).run();
+  return json({ok:true,recommendation:{id,customer_id:customerId,product_key:productKey,source:"admin",reason:reason||null,status:"active",created_at:at}},201);
+ }
+ return json({error:"method_not_allowed"},405);
 }
 
 async function recordSuccessfulPayment(env, tx) {
@@ -2327,6 +2352,7 @@ if (url.pathname === "/quote" && request.method === "POST") {
       if (url.pathname.startsWith("/products/") && url.pathname.endsWith("/reviews") && request.method === "GET") return await publicProductReviews(request,env,url);
       if (url.pathname === "/admin/reviews" || url.pathname.startsWith("/admin/reviews/")) return await productReviewsAdminRoute(request,env,url);
       if (url.pathname.indexOf("/customer/") === 0) return await customerAccountRoute(request,env,url);
+      if (url.pathname.match(/^\/admin\/customers\/[^/]+\/recommendations$/) && ["GET","POST"].includes(request.method)) return await adminCustomerRecommendationsRoute(request,env,url);
       if ((url.pathname === "/admin/customers" || url.pathname.indexOf("/admin/customers/") === 0) && request.method === "GET") return await adminCustomersRoute(request,env,url);
       if (url.pathname === "/initialize" && request.method === "POST") {
         return await initializeTransaction(request, env);

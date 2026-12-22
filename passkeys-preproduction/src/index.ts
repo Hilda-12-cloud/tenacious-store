@@ -60,11 +60,8 @@ const sha256 = async (value: string) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 
 function sessionTokenFromRequest(request: Request) {
-  const cookieHeader = request.headers.get("Cookie") || "";
-  const cookieToken = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith("__Host-tenacious_preproduction_session="))?.slice("__Host-tenacious_preproduction_session=".length) || "";
   const bearer = request.headers.get("Authorization") || "";
-  const bearerToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
-  return cookieToken || bearerToken;
+  return bearer.toLowerCase().startsWith("bearer ") ? bearer.slice(7).trim() : "";
 }
 
 async function customerFromSession(request: Request, env: Env) {
@@ -72,8 +69,14 @@ async function customerFromSession(request: Request, env: Env) {
   if (!token || token.length < 32) return null;
   const tokenHash = await sha256(token);
   return env.DB.prepare(
-    "SELECT c.id, c.email, c.full_name FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?",
-  ).bind(tokenHash, now()).first<{ id: string; email: string; full_name: string | null }>();
+    "SELECT c.id, c.email, c.full_name, s.created_at AS session_created_at FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?",
+  ).bind(tokenHash, now()).first<{ id: string; email: string; full_name: string | null; session_created_at: string }>();
+}
+
+function hasRecentAuthentication(customer: { session_created_at: string }) {
+  const created = Date.parse(customer.session_created_at || "");
+  const age = Date.now() - created;
+  return Number.isFinite(created) && age >= 0 && age <= 10 * 60_000;
 }
 
 async function sessionStatus(request: Request, env: Env) {
@@ -88,9 +91,7 @@ async function logout(request: Request, env: Env) {
     await env.DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL")
       .bind(now(), await sha256(token)).run();
   }
-  const response = json({ loggedOut: true });
-  response.headers.append("set-cookie", "__Host-tenacious_preproduction_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict");
-  return response;
+  return json({ loggedOut: true });
 }
 
 async function saveChallenge(env: Env, challenge: string, customerId: string | null, credentialId: string | null, purpose: "registration" | "authentication") {
@@ -115,6 +116,7 @@ async function consumeChallenge(env: Env, challenge: string, purpose: "registrat
 async function registrationOptions(request: Request, env: Env) {
   const customer = await customerFromSession(request, env);
   if (!customer) return json({ error: "unauthorized" }, 401);
+  if (!hasRecentAuthentication(customer)) return json({ error: "recent_authentication_required" }, 403);
   const rpID = env.RP_ID || "passkeys-preview.maisontenacious.com";
   const handle = await env.DB.prepare("SELECT user_handle FROM passkey_user_handles WHERE customer_id=?").bind(customer.id).first<{ user_handle: string }>();
   const userHandle = handle?.user_handle || randomId(32);
@@ -144,6 +146,7 @@ async function registrationOptions(request: Request, env: Env) {
 async function registrationVerify(request: Request, env: Env) {
   const customer = await customerFromSession(request, env);
   if (!customer) return json({ error: "unauthorized" }, 401);
+  if (!hasRecentAuthentication(customer)) return json({ error: "recent_authentication_required" }, 403);
   let body: any;
   try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
   if (!body?.response || typeof body.response !== "object") return json({ error: "invalid_response" }, 400);
@@ -236,9 +239,7 @@ async function authenticationVerify(request: Request, env: Env) {
       .bind(randomId(), credential.customer_id, await sha256(sessionToken), new Date(Date.now() + 30 * 86400_000).toISOString(), now()).run();
     await env.DB.prepare("INSERT INTO passkey_audit_events (id,customer_id,event_type,credential_id,created_at) VALUES (?,?,?,?,?)")
       .bind(randomId(), credential.customer_id, "passkey_authenticated", credentialId, now()).run();
-    const responseResult = json({ verified: true, expiresIn: 30 * 86400 });
-    responseResult.headers.append("set-cookie", `__Host-tenacious_preproduction_session=${sessionToken}; Path=/; Max-Age=${30 * 86400}; Secure; HttpOnly; SameSite=Strict`);
-    return responseResult;
+    return json({ verified: true, token: sessionToken, expiresIn: 30 * 86400 });
   } catch {
     return json({ error: "passkey_authentication_failed" }, 401);
   }

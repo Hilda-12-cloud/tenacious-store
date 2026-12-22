@@ -467,7 +467,8 @@ async function publicProductReviews(request,env,url) {
  const product=await env.DB.prepare("SELECT product_key,product_name FROM product_pricing WHERE product_key=?").bind(productKey).first();
  if(!product)return json({error:"product_not_found"},404);
  const summary=await env.DB.prepare("SELECT COUNT(*) AS review_count,COALESCE(ROUND(AVG(rating),2),0) AS average_rating FROM product_reviews WHERE product_key=? AND status='approved' AND verified_purchase=1").bind(productKey).first();
- const limit=Math.min(50,Math.max(1,Number(url.searchParams.get("limit")||20)||20));
+ const requestedLimit=Number(url.searchParams.get("limit")||20);
+ const limit=Number.isFinite(requestedLimit)?Math.min(50,Math.max(1,Math.floor(requestedLimit))):20;
  const rows=(await env.DB.prepare("SELECT rating,title,body,created_at,verified_purchase FROM product_reviews WHERE product_key=? AND status='approved' AND verified_purchase=1 ORDER BY created_at DESC LIMIT ?").bind(productKey,limit).all()).results||[];
  return json({product:{product_key:product.product_key,product_name:product.product_name},summary:{review_count:Number(summary&&summary.review_count||0),average_rating:Number(summary&&summary.average_rating||0)},reviews:rows.map(r=>({rating:Number(r.rating),title:r.title||"",body:r.body,created_at:r.created_at,verified_purchase:true}))});
 }
@@ -507,7 +508,7 @@ async function customerAccountRoute(request,env,url) {
   return json({reviews:rows});
  }
  if(url.pathname==="/customer/reviews"&&request.method==="POST"){
-  if(!(request.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return json({error:"unsupported_media_type"},415);
+  if((request.headers.get("content-type")||"").split(";")[0].trim().toLowerCase()!=="application/json")return json({error:"unsupported_media_type"},415);
   const declared=Number(request.headers.get("content-length")||0);if(declared>8192)return json({error:"body_too_large"},413);
   if((await request.clone().arrayBuffer()).byteLength>8192)return json({error:"body_too_large"},413);
   let body;try{body=await request.json();}catch{return json({error:"invalid_json"},400);}

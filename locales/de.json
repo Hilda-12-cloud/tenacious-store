@@ -2703,5 +2703,10 @@
   "Pending moderation": "Ausstehende Moderation",
   "Purchased item": "Gekaufter Artikel",
   "Approved": "Genehmigt",
-  "Rejected": "Abgelehnt"
+  "Rejected": "Abgelehnt",
+  "Customer reviews": "Kundenbewertungen",
+  "Verified purchase": "Verifizierter Kauf",
+  "No approved reviews yet.": "Noch keine freigegebenen Bewertungen.",
+  "Average rating": "Durchschnittliche Bewertung",
+  "Reviews are temporarily unavailable.": "Bewertungen sind vorübergehend nicht verfügbar."
 }

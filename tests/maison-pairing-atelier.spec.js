@@ -21,6 +21,44 @@ test("Pairing Atelier adds both selected pieces using existing cart identifiers"
   expect(cart.every(item => item.color === "")).toBeTruthy();
 });
 
+test("Pairing Atelier uses live backend prices and real variant options when available", async ({ page }) => {
+  await page.route("https://tenacious-payments.hildaocr3.workers.dev/maison/pairings", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      pairings: [{
+        slug: "living-ritual",
+        items: [
+          {
+            product_key: "1",
+            base_price_minor: 9900,
+            currency: "USD",
+            default_color: null,
+            default_size: "One Size",
+            variants: [{ size: "One Size", color: null, price_minor: 12500, currency: "USD" }]
+          },
+          {
+            product_key: "12",
+            base_price_minor: 3200,
+            currency: "USD",
+            default_color: null,
+            default_size: "One Size",
+            variants: [{ size: "One Size", color: null, price_minor: 3500, currency: "USD" }]
+          }
+        ]
+      }]
+    })
+  }));
+  await page.goto("/pairing-atelier.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('[data-pair="living"] [data-price]').first()).toContainText("125");
+  await expect(page.locator('[data-pair="living"] [data-total]')).toContainText("160");
+  await page.evaluate(() => localStorage.removeItem("tenaciousCart"));
+  await page.locator('[data-pair="living"] .add-pair').click();
+  const cart = await page.evaluate(() => JSON.parse(localStorage.getItem("tenaciousCart") || "[]"));
+  expect(cart.find(item => item.id === 1).price).toBe(125);
+  expect(cart.find(item => item.id === 12).price).toBe(35);
+});
+
 test("Pairing Atelier includes the second Maison Living combination", async ({ page }) => {
   await page.goto("/pairing-atelier.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".pairing")).toHaveCount(3);

@@ -183,11 +183,11 @@ test("Twi catalog has complete, non-empty translations with matching placeholder
     currencyMismatchCount: 0,
     untranslatedKeyCount: 0
   });
-  // The base production commit (830fb13) already has 47 untranslated Twi strings (98% coverage).
-  // Keep this PR non-regressing while the existing translation backlog is reviewed separately.
+  // The merged, reviewed source keys now have matching Twi catalogue entries.
+  // Structural coverage does not certify idiom or fluency; a Ghanaian Akan reviewer is still required.
   expect(audit.languageCoverage.tw, `Twi storefront static copy; untranslated: ${(audit.languageCoverage.tw.untranslatedExamples || []).join(" | ")}`).toMatchObject({
-    coveragePercent: 98,
-    untranslatedDistinctCount: 47
+    coveragePercent: 100,
+    untranslatedDistinctCount: 0
   });
 });
 

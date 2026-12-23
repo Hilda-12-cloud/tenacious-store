@@ -120,10 +120,10 @@ test("Customer account lets a verified buyer submit a review for a paid order it
     if (url.pathname === "/customer/reviews/eligible") {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ eligible: submitted ? [] : [{ order_item_id: "item-1", product_key: "1", product_name: "Sherpa Blanket", order_ref: "MT-TEST-1" }] }) });
     }
-    if (url.pathname === "/customer/reviews" && request.method === "GET") {
+    if (url.pathname === "/customer/reviews" && request.method() === "GET") {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reviews: submitted ? [{ title: "Excellent", body: "The finish and quality were excellent.", status: "pending" }] : [] }) });
     }
-    if (url.pathname === "/customer/reviews" && request.method === "POST") {
+    if (url.pathname === "/customer/reviews" && request.method() === "POST") {
       submitted = true;
       return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, status: "pending" }) });
     }

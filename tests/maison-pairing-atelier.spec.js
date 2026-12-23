@@ -99,6 +99,18 @@ test("Customer account lets a verified buyer submit a review for a paid order it
   await page.route("https://tenacious-payments.hildaocran3.workers.dev/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
+    // Authorization triggers a browser CORS preflight for this cross-origin API.
+    // Answer it explicitly so the test exercises the authenticated GET/POST routes.
+    if (request.method() === "OPTIONS") {
+      return route.fulfill({
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": request.headers().origin || "*",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type"
+        }
+      });
+    }
     if (url.pathname === "/customer/me") {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ customer: { id: "customer-1", email: "buyer@example.invalid", full_name: "Test Buyer", total_orders: 1 } }) });
     }

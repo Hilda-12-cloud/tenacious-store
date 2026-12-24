@@ -5476,7 +5476,25 @@ transform: translate3d(-100%, 0, 0);
   }
 
 
-  </style>
+  
+/* MAISON HOUSE FRONT DOOR — private preview entry */
+.maison-entry{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,rgba(91,68,43,.28),transparent 42%),linear-gradient(180deg,#090909 0%,#030303 100%);color:#f5f3ef;text-align:center;overflow:auto}
+.maison-entry__inner{width:min(100%,620px);display:flex;flex-direction:column;align-items:center;gap:20px}
+.maison-entry__eyebrow{font:10px Montserrat,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#c5a059}
+.maison-entry__door-link{display:block;width:min(72vw,340px);height:min(68vh,510px);min-height:390px;position:relative;padding:13px;border:1px solid rgba(197,160,89,.72);border-radius:170px 170px 4px 4px;background:linear-gradient(135deg,#4a3827,#17110d 42%,#302217 72%,#100d0a);box-shadow:0 0 0 7px rgba(197,160,89,.08),0 0 65px rgba(197,160,89,.15),inset 0 0 35px rgba(0,0,0,.85);text-decoration:none;transition:transform .35s ease,box-shadow .35s ease}
+.maison-entry__door-link:hover{transform:translateY(-4px);box-shadow:0 0 0 8px rgba(197,160,89,.12),0 0 85px rgba(197,160,89,.24),inset 0 0 35px rgba(0,0,0,.85)}
+.maison-entry__panel{height:100%;border:1px solid rgba(197,160,89,.34);border-radius:158px 158px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:repeating-linear-gradient(90deg,transparent 0 31%,rgba(197,160,89,.055) 31.2% 31.6%,transparent 31.8% 63%),linear-gradient(90deg,rgba(0,0,0,.18),transparent 45%,rgba(0,0,0,.24))}
+.maison-entry__panel:before,.maison-entry__panel:after{content:"";position:absolute;left:13%;right:13%;height:28%;border:1px solid rgba(197,160,89,.25);border-radius:120px 120px 0 0}
+.maison-entry__panel:before{top:12%}.maison-entry__panel:after{bottom:10%;border-radius:3px}
+.maison-entry__name{position:relative;z-index:1;font:clamp(20px,4vw,30px) Georgia,serif;letter-spacing:.18em;color:#e8d7b5;text-shadow:0 2px 14px #000}
+.maison-entry__motto{position:relative;z-index:1;margin-top:13px;font:9px Montserrat,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#c5a059}
+.maison-entry__handle{position:absolute;right:13%;top:54%;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bd,#c5a059 55%,#6d4d1e);box-shadow:0 0 14px rgba(197,160,89,.4)}
+.maison-entry__cta{font:10px Montserrat,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#f5f3ef}
+.maison-entry__note{font:11px Montserrat,sans-serif;color:#888;letter-spacing:.08em}
+@media(max-width:520px){.maison-entry__door-link{width:min(78vw,300px);min-height:380px;height:58vh}.maison-entry__inner{gap:15px}}
+@media(prefers-reduced-motion:reduce){.maison-entry__door-link{transition:none}}
+
+</style>
 
   <script src="language.js"></script>
 
@@ -5484,6 +5502,22 @@ transform: translate3d(-100%, 0, 0);
 
 
 <body>
+
+<div class="maison-entry" id="maison-entry" role="dialog" aria-modal="true" aria-label="Enter Maison Tenacious">
+  <div class="maison-entry__inner">
+    <div class="maison-entry__eyebrow">A private world of considered details</div>
+    <a class="maison-entry__door-link" href="maison-house.html" aria-label="Open the Maison Tenacious entrance">
+      <span class="maison-entry__panel">
+        <span class="maison-entry__name">MAISON<br>TENACIOUS</span>
+        <span class="maison-entry__motto">Resilient by Choice</span>
+        <span class="maison-entry__handle" aria-hidden="true"></span>
+      </span>
+    </a>
+    <a class="maison-entry__cta" href="maison-house.html">Open the Maison&nbsp; ↗</a>
+    <div class="maison-entry__note">Beyond this door, four rooms await.</div>
+  </div>
+</div>
+
 
 
 <!-- =========================
@@ -5553,7 +5587,7 @@ transform: translate3d(-100%, 0, 0);
     <a href="#journal"
        class="mobile-link">
 
-      Journal
+      Atelier Journal
 
     </a>
 
@@ -5662,7 +5696,7 @@ transform: translate3d(-100%, 0, 0);
         <a href="#journal"
            class="nav-link">
 
-          Journal
+          Atelier Journal
 
         </a>
         <a href="tenacious-circle.html"
@@ -6345,7 +6379,7 @@ transform: translate3d(-100%, 0, 0);
     <div class="fade-in">
 
       <div class="section-label">
-        The Journal
+        Atelier Journal
       </div>
 
       <h2 class="section-title">
@@ -6356,7 +6390,7 @@ transform: translate3d(-100%, 0, 0);
       </h2>
 
       <p class="section-text">
-        The @TENACIOUS Journal explores resilience,
+        The Maison Tenacious Atelier Journal explores resilience,
         creativity, culture and the people shaping
         their own paths.
       </p>
@@ -7159,7 +7193,7 @@ transform: translate3d(-100%, 0, 0);
 
           <a href="#journal">
 
-            Journal
+            Atelier Journal
 
           </a>
 
@@ -11972,7 +12006,7 @@ function renderCart() {
     function showJournalMessage() {
 
       alert(
-        "The @TENACIOUS Journal is coming soon. Our stories are currently being curated."
+        "The Maison Tenacious Atelier Journal is coming soon. Our stories are currently being curated."
       );
 
     }

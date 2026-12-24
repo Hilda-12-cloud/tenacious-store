@@ -4,7 +4,7 @@
 - The new entry experience is `maison-house.html`.
 - The house presents four rooms: Winter Silk (6 current products), Two-Moon Night (5), Orbit (6), and Phoenix Room (5).
 - All 22 currently published products remain accessible through their existing product-detail pages.
-- The current rooms are all open. Future products can extend a room or introduce a new door; existing products are not hidden behind future releases.
+- The current rooms are all open and accessible from the House entrance. Future products can extend a room or introduce a new door; existing products are not hidden behind future releases.
 - The primary house identity is MAISON TENACIOUS. The public-facing @TENACIOUS identity remains part of the brand system.
 - No product IDs, variant IDs, Printful mappings, prices, cart behavior, checkout, payment, or fulfilment logic are changed by this work.
 

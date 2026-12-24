@@ -558,6 +558,8 @@
       sessionStorage.setItem(SESSION_KEY, token);
       confirmLinkForm.hidden = true;
       await loadAccount(token);
+      const returnTarget = new URLSearchParams(window.location.search).get("return");
+      if (returnTarget === "personal-concierge.html") window.location.replace("personal-concierge.html");
     } catch (error) {
       pendingVerificationToken = "";
       confirmLinkForm.hidden = true;

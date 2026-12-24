@@ -481,7 +481,7 @@
       document.getElementById("welcome-name").textContent = customerName(customer);
       document.getElementById("welcome-email").textContent = displayValue(field(customer, ["email", "email_address"]));
       dashboard.hidden = false;
-      renderView("overview");
+      renderView(location.hash === "#passport" ? "passport" : "overview");
       setStatus(dashboardStatus, "");
 
       try {

@@ -83,6 +83,19 @@
     return data;
   }
 
+  function friendlyError(error) {
+    if (error && error.message === "passkey_not_found") {
+      return "No passkey was found for this account on this device. Sign in with your email link instead.";
+    }
+    if (error && error.message === "rate_limited") {
+      return "Too many passkey attempts. Please wait a little and try again.";
+    }
+    if (error && error.message === "challenge_expired_or_invalid") {
+      return "That passkey request expired. Please try again.";
+    }
+    return error && error.message ? error.message : "The passkey request could not be completed.";
+  }
+
   async function serviceAvailable() {
     if (!window.PublicKeyCredential || !navigator.credentials) return false;
     try {
@@ -109,7 +122,7 @@
       sessionStorage.setItem(SESSION_KEY, verified.token);
       location.reload();
     } catch (error) {
-      status(error.message || "Passkey sign-in could not be completed.", "error");
+      status(friendlyError(error), "error");
       signInButton.disabled = false;
     }
   });
@@ -137,7 +150,7 @@
       if (error.status === 403 && error.message === "recent_authentication_required") {
         status("For security, sign out and sign in again with your email link. Then add your passkey within 10 minutes.", "error");
       } else {
-        status(error.message || "Passkey registration could not be completed.", "error");
+        status(friendlyError(error), "error");
       }
     } finally {
       registerButton.disabled = false;

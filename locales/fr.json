@@ -2761,5 +2761,7 @@
   "Sending your secure sign-in link…": "Envoi de votre lien de connexion sécurisé…",
   "This verification link could not be confirmed. Request a new link.": "Ce lien de vérification n’a pas pu être confirmé. Demandez un nouveau lien.",
   "This verification link is missing or has expired. Request a new link.": "Ce lien de vérification est introuvable ou a expiré. Demandez un nouveau lien.",
-  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Votre lien de connexion sécurisé est prêt. Sélectionnez Confirmer et se connecter pour continuer."
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Votre lien de connexion sécurisé est prêt. Sélectionnez Confirmer et se connecter pour continuer.",
+  "Add a passkey": "Ajouter une clé d’accès",
+  "Sign in with a passkey": "Se connecter avec une clé d’accès"
 }

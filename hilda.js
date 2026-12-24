@@ -143,7 +143,7 @@
     closeButton.textContent = "×";
     closeButton.setAttribute("aria-label", translate("Close Hilda concierge"));
     welcome.textContent = translate(
-      "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge. How may I make your experience exceptional today?"
+      "Welcome to Maison Tenacious. I’m Hilda, your Maison Guide. I can help you discover the rooms, understand the Maison, and find your way around."
     );
     suggestionButtons.forEach(function (item) {
       item.button.textContent = translate(item.key);

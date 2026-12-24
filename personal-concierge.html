@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>The Personal Concierge — Maison Tenacious</title>
+<meta name="description" content="A private shopping companion shaped around your preferences at Maison Tenacious.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#121212;--gold:#c5a059;--ink:#f5f1e9;--muted:#aaa39a;--line:rgba(197,160,89,.28)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#242019 0,#090909 50%);color:var(--ink);font-family:Montserrat,Arial,sans-serif;line-height:1.65}
+a{color:inherit;text-decoration:none}.shell{width:min(1120px,calc(100% - 36px));margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);gap:18px}
+.brand{font:500 19px 'Bodoni Moda',Georgia,serif;letter-spacing:.13em}.brand small{display:block;color:var(--gold);font:9px Montserrat,sans-serif;letter-spacing:.3em;margin-top:5px}
+nav{display:flex;gap:18px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}nav a:hover{color:var(--gold)}
+.hero{text-align:center;padding:58px 0 36px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.3em;text-transform:uppercase}.hero h1{font:400 clamp(38px,7vw,70px)/1.05 'Bodoni Moda',Georgia,serif;margin:12px 0}.hero p{max-width:650px;margin:14px auto;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:18px;padding-bottom:64px}
+.panel{background:rgba(18,18,18,.94);border:1px solid var(--line);padding:22px;min-width:0}.panel h2{font:400 27px 'Bodoni Moda',Georgia,serif;margin:0 0 4px}.sub{color:var(--muted);font-size:11px;margin:0 0 18px}
+label{display:block;color:#ddd4c6;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #494136;background:#0c0c0c;color:var(--ink);padding:11px 12px;border-radius:0;font:12px Montserrat,sans-serif}
+textarea{min-height:82px;resize:vertical}input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.button{border:1px solid var(--gold);background:var(--gold);color:#111;padding:11px 16px;font:600 10px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.button.secondary{background:transparent;color:var(--gold)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.status{font-size:11px;color:var(--muted);min-height:20px;margin:10px 0 0}.privacy{border-top:1px solid var(--line);padding-top:13px;margin-top:18px;color:var(--muted);font-size:10px}
+.chat-log{display:flex;flex-direction:column;gap:10px;min-height:190px;max-height:350px;overflow:auto;padding:8px 0 14px}
+.bubble{max-width:92%;padding:11px 13px;border:1px solid #39332a;background:#1a1917;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;border-color:#69532e;background:#211c14}.bubble.assistant{border-left:2px solid var(--gold)}
+.results{display:grid;gap:8px;margin-top:14px}.result{padding:11px;border:1px solid #40392f;background:#0d0d0d;font-size:11px}.result strong{display:block;color:#e7d2a6;font-weight:500}.result small{color:var(--muted)}
+.wardrobe{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.wardrobe h3{font:400 22px 'Bodoni Moda',Georgia,serif;margin:0}.foot{text-align:center;padding:20px 0 34px;color:#80796f;font-size:9px;letter-spacing:.16em}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.hero{padding-top:42px}.panel{padding:17px}header{align-items:flex-start}nav{gap:10px;flex-wrap:wrap;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><a class="brand" href="maison-house.html">MAISON TENACIOUS<small>RESILIENT BY CHOICE</small></a><nav><a href="maison-house.html">The House</a><a href="account.html#passport">Passport</a><a href="account.html">My Account</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">A more personal way to discover</div><h1>The Personal Concierge</h1><p>A private shopping companion that learns only what you choose to share, then uses your preferences and the active Maison catalogue to help you explore with greater intention.</p></section>
+<div class="layout">
+<section class="panel" aria-labelledby="profile-title">
+<h2 id="profile-title">Your Style Mirror</h2><p class="sub">Set the preferences that should guide your recommendations. You can change or clear them at any time.</p>
+<form id="preferences-form">
+<label for="categories">What do you enjoy exploring?</label><select id="categories" name="categories" multiple size="4"><option value="apparel">Apparel</option><option value="accessories">Accessories</option><option value="home">Home</option><option value="lifestyle">Lifestyle</option></select>
+<div class="row"><div><label for="colours">Colours you gravitate towards</label><input id="colours" name="colours" placeholder="e.g. black, ivory, earth tones"></div><div><label for="currency">Budget currency</label><select id="currency" name="currency"><option>USD</option><option>GHS</option><option>GBP</option><option>EUR</option></select></div></div>
+<div class="row"><div><label for="budget-min">Minimum budget</label><input id="budget-min" type="number" min="0" step="0.01" placeholder="Optional"></div><div><label for="budget-max">Maximum budget</label><input id="budget-max" type="number" min="0" step="0.01" placeholder="Optional"></div></div>
+<label for="sizes">Usual sizes (optional)</label><input id="sizes" placeholder="e.g. apparel: M, accessories: one size">
+<label for="notes">Your style notes</label><textarea id="notes" maxlength="500" placeholder="Tell the Concierge about your preferred silhouettes, occasions, colours or the feeling you look for."></textarea>
+<div class="actions"><button class="button" type="submit">Save my preferences</button><button class="button secondary" type="button" id="clear-preferences">Clear preferences</button></div><p class="status" id="profile-status" role="status" aria-live="polite"></p>
+</form>
+<div class="privacy">Your preferences are private to your account and used to shape recommendations. They do not change product prices, checkout totals, membership status or loyalty eligibility.</div>
+<div class="wardrobe"><h3>Wardrobe Architect</h3><p class="sub">Explore a considered edit from the active catalogue, guided by your selected category.</p><label for="wardrobe-category">Explore a category</label><select id="wardrobe-category"><option value="apparel">Apparel</option><option value="accessories">Accessories</option><option value="home">Home</option><option value="lifestyle">Lifestyle</option></select><div class="actions"><button class="button secondary" id="build-wardrobe" type="button">Build my edit</button></div><div class="results" id="wardrobe-results" aria-live="polite"></div><p class="status" id="wardrobe-status" role="status"></p></div>
+</section>
+<section class="panel" aria-labelledby="concierge-title">
+<h2 id="concierge-title">Speak with your Concierge</h2><p class="sub">Ask for product guidance, styling ideas or thoughtful gift suggestions.</p>
+<div class="chat-log" id="chat-log" role="log" aria-live="polite"><div class="bubble assistant">Welcome. Tell me what you are looking for, and I’ll help you explore the Maison with your preferences in mind.</div></div>
+<form id="concierge-form"><label for="request-type">How may I help?</label><select id="request-type"><option value="product_advice">Find a piece</option><option value="styling">Personal styling</option><option value="gift_advice">Gift guidance</option></select><label for="message">Your request</label><textarea id="message" maxlength="1200" required placeholder="I’m looking for something understated for everyday wear…"></textarea><div class="actions"><button class="button" id="ask-concierge" type="submit">Ask the Concierge</button><button class="button secondary" id="clear-chat" type="button">Clear conversation</button></div></form>
+<div class="results" id="recommendations" aria-live="polite"></div><p class="status" id="chat-status" role="status"></p>
+<div class="privacy">Recommendations are drawn from the active catalogue. The Concierge does not confirm live stock, guarantee fit, calculate final checkout totals or promise delivery dates. Product size charts and the live checkout remain authoritative.</div>
+</section>
+</div>
+</main>
+<footer class="foot">MAISON TENACIOUS · RESILIENT BY CHOICE</footer>
+</div>
+<script src="language.js"></script>
+<script src="maison-preview-demo.js"></script>
+<script src="personal-concierge.js" defer></script>
+</body>
+</html>

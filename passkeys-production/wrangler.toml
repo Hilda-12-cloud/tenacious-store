@@ -13,3 +13,7 @@ database_id = "be1d9fea-8ecc-48dc-9e00-f7900efbacff"
 [vars]
 RP_ID = "maisontenacious.com"
 ALLOWED_ORIGINS = "https://maisontenacious.com,https://www.maisontenacious.com"
+
+[[routes]]
+pattern = "api.maisontenacious.com/*"
+zone_name = "maisontenacious.com"

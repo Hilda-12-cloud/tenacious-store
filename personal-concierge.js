@@ -53,11 +53,11 @@
     });
     if(!products||!products.length){const p=document.createElement("p");p.className="sub";p.textContent="No clear catalogue matches yet. Try another category or tell the Concierge a little more.";target.appendChild(p);}
   }
-  function selectedCategories(){return Array.from($("categories").selectedOptions).map(o=>o.value);}
+  function selectedCategories(){return Array.from($("categories").querySelectorAll("input[name=categories]:checked")).map(o=>o.value);}
   async function loadProfile(){
     const data=await api("/customer/style-mirror");
     const p=data.profile||{};
-    Array.from($("categories").options).forEach(o=>o.selected=(p.preferred_categories||[]).includes(o.value));
+    Array.from($("categories").querySelectorAll("input[name=categories]")).forEach(o=>o.checked=(p.preferred_categories||[]).includes(o.value));
     $("colours").value=(p.preferred_colours||[]).join(", ");
     $("currency").value=(p.budget&&p.budget.currency)||"USD";
     $("budget-min").value=p.budget&&p.budget.min_minor!=null?(p.budget.min_minor/100):"";
@@ -71,6 +71,8 @@
       const sizes={};$("sizes").value.split(",").forEach(part=>{const pair=part.split(":");if(pair.length>1&&pair[0].trim())sizes[pair[0].trim().toLowerCase()]=pair.slice(1).join(":").trim();});
       const min=$("budget-min").value===""?null:Math.round(Number($("budget-min").value)*100);
       const max=$("budget-max").value===""?null:Math.round(Number($("budget-max").value)*100);
+      if(min!==null&&min<0||max!==null&&max<0){status("profile-status","Budget amounts cannot be negative.");return;}
+      if(min!==null&&max!==null&&min>max){status("profile-status","Your maximum budget must be at least your minimum budget.");return;}
       const data=await api("/customer/style-mirror",{method:"PATCH",body:JSON.stringify({preferred_categories:selectedCategories(),preferred_colours:$("colours").value.split(",").map(x=>x.trim()).filter(Boolean),usual_sizes:sizes,style_notes:$("notes").value,budget_min_minor:min,budget_max_minor:max,currency:$("currency").value})});
       status("profile-status",data.notice||"Your preferences have been saved.");
     }catch(error){status("profile-status",error.message);}
@@ -88,7 +90,7 @@
   $("concierge-form").addEventListener("submit",async event=>{
     event.preventDefault();const message=$("message").value.trim();if(message.length<3)return;
     addBubble("user",message);$("message").value="";$("ask-concierge").disabled=true;status("chat-status","Your Concierge is considering the request…");$("recommendations").replaceChildren();
-    try{const data=await api("/customer/concierge/ask",{method:"POST",body:JSON.stringify({message,request_type:$("request-type").value})});addBubble("assistant",data.answer||"I’m here to help you explore the Maison.");renderProducts($("recommendations"),data.recommendations||[]);if(data.follow_up_question)addBubble("assistant",data.follow_up_question);status("chat-status","Recommendations are based on the active Maison catalogue.");}
+    try{const data=await api("/customer/concierge/ask",{method:"POST",body:JSON.stringify({message,request_type:$("request-type").value})});addBubble("assistant",data.answer||"I’m here to help you explore the Maison.");renderProducts($("recommendations"),data.recommendations||[]);if(data.follow_up_question)addBubble("assistant",data.follow_up_question);status("chat-status",data.basis==="preview_demo_catalogue"?"Preview demonstration using sample catalogue pieces. Live availability is not confirmed.":"Recommendations are based on the active Maison catalogue.");}
     catch(error){status("chat-status",error.message);addBubble("assistant","I couldn’t complete that request just now. Please try again shortly.");}
     finally{$("ask-concierge").disabled=false;}
   });

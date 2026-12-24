@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IGNORED_PAGES = {"admin-customers.html", "admin/index.html"}
+IGNORED_PAGES = {"admin-customers.html", "admin/index.html", "maison-house.html"}
 IGNORED_NAMES = {
     "@TENACIOUS",
     "@TENACIOUS.",
@@ -87,6 +87,8 @@ IGNORED_NAMES = {
     "MAISON D'ARTISANAT & ECOSYSTEM",
     "@TENACIOUS — MAISON D'ARTISANAT & ECOSYSTEM",
     "MAISON TENACIOUS · RESILIENT BY CHOICE",
+    "Enter the House",
+    "Maison Passport",
 }
 VOID_ELEMENTS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",

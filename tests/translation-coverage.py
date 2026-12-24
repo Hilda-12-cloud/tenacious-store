@@ -79,6 +79,7 @@ IGNORED_NAMES = {
     "∞",
     "◈",
     "☰",
+    "↗",
     "🌍",
     "Facebook",
     "Instagram",

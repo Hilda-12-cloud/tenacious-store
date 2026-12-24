@@ -2761,5 +2761,7 @@
   "Sending your secure sign-in link…": "Enviando tu enlace seguro para iniciar sesión…",
   "This verification link could not be confirmed. Request a new link.": "No se pudo confirmar este enlace de verificación. Solicita un nuevo enlace.",
   "This verification link is missing or has expired. Request a new link.": "Este enlace de verificación no existe o ha caducado. Solicita uno nuevo.",
-  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Tu enlace seguro para iniciar sesión está listo. Selecciona Confirmar e iniciar sesión para continuar."
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Tu enlace seguro para iniciar sesión está listo. Selecciona Confirmar e iniciar sesión para continuar.",
+  "Add a passkey": "Añadir una llave de acceso",
+  "Sign in with a passkey": "Iniciar sesión con una llave de acceso"
 }

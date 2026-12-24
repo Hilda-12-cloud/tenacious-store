@@ -2761,5 +2761,7 @@
   "Sending your secure sign-in link…": "Sending your secure sign-in link…",
   "This verification link could not be confirmed. Request a new link.": "This verification link could not be confirmed. Request a new link.",
   "This verification link is missing or has expired. Request a new link.": "This verification link is missing or has expired. Request a new link.",
-  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Your secure sign-in link is ready. Select Confirm and sign in to continue."
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Your secure sign-in link is ready. Select Confirm and sign in to continue.",
+  "Add a passkey": "Add a passkey",
+  "Sign in with a passkey": "Sign in with a passkey"
 }

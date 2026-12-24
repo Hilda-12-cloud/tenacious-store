@@ -191,6 +191,28 @@
       /(?:\+\s?\d{1,3}|00\s?\d{1,3})(?:[\s().-]*\d){7,}/.test(reply);
   }
 
+  function addNavigationMessage(message, label, destination) {
+    const bubble = element("div", "hilda-message hilda-message-assistant");
+    const copy = element("p", "hilda-message-copy", message);
+    copy.dataset.noTranslate = "";
+    const link = element("a", "hilda-suggestion hilda-navigation-link", label);
+    link.href = destination;
+    link.setAttribute("data-hilda-navigation", "atelier-journal");
+    bubble.append(copy, link);
+    conversation.insertBefore(bubble, typing);
+    conversation.scrollTop = conversation.scrollHeight;
+  }
+
+  function getMaisonNavigationRequest(message) {
+    const asksForJournal = /\\b(?:atelier\\s+)?journal\\b|\\bnotes?\\s+from\\s+the\\s+maison\\b|\\beditorial\\s+stories\\b/i.test(message);
+    if (!asksForJournal) return null;
+    return {
+      reply: "Of course. The Atelier Journal is where Maison Tenacious shares stories beyond the garment — reflections on resilience, creativity, culture and personal expression. Let me take you there.",
+      label: "Open the Atelier Journal",
+      href: new URL("/index.html#journal", window.location.origin).href
+    };
+  }
+
   async function sendMessage(rawMessage) {
     if (sending) return;
     const content = String(rawMessage || "").trim();
@@ -207,6 +229,15 @@
     addMessage("user", content);
     input.value = "";
     setSending(true);
+
+    const navigation = getMaisonNavigationRequest(content);
+    if (navigation) {
+      history.push({ role: "assistant", content: navigation.reply });
+      addNavigationMessage(navigation.reply, navigation.label, navigation.href);
+      setSending(false);
+      input.focus();
+      return;
+    }
 
     const currentRequest = ++requestNumber;
     const language = window.TenaciousLanguage.getLanguage();

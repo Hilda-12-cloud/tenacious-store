@@ -5,6 +5,7 @@ root = Path(__file__).resolve().parents[1]
 migration = (root / "migrations" / "0001_verified_product_reviews.sql").read_text(encoding="utf-8")
 recommendations_migration = (root / "migrations" / "0002_customer_recommendations.sql").read_text(encoding="utf-8")
 maison_migration = (root / "migrations" / "0003_maison_taxonomy_pairings.sql").read_text(encoding="utf-8")
+discovery_migration = (root / "migrations" / "0004_maison_discovery_passport.sql").read_text(encoding="utf-8")
 
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys=ON")
@@ -46,6 +47,7 @@ INSERT INTO product_pricing(product_key,product_name) VALUES
 db.executescript(migration)
 db.executescript(recommendations_migration)
 db.executescript(maison_migration)
+db.executescript(discovery_migration)
 assert db.execute("SELECT COUNT(*) FROM maison_product_taxonomy").fetchone()[0] == 22
 assert db.execute("SELECT COUNT(*) FROM maison_pairings WHERE active=1").fetchone()[0] == 3
 assert db.execute("SELECT COUNT(*) FROM maison_pairing_items").fetchone()[0] == 6
@@ -90,6 +92,21 @@ VALUES ('recommendation-1','customer-1','16','concierge_ai','gift','message-1','
 db.execute("DELETE FROM concierge_ai_messages WHERE id='message-1'")
 assert db.execute("SELECT context_message_id FROM customer_recommendations WHERE id='recommendation-1'").fetchone()[0] is None
 assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+db.execute("""
+INSERT INTO maison_discovery_events(id,customer_id,event_type,reference_key,created_at)
+VALUES ('discovery-1','customer-1','journal_read','atelier-journal-1','now')
+""")
+assert db.execute("SELECT COUNT(*) FROM maison_discovery_events WHERE customer_id='customer-1'").fetchone()[0] == 1
+try:
+    db.execute("""
+    INSERT INTO maison_discovery_events(id,customer_id,event_type,reference_key,created_at)
+    VALUES ('discovery-invalid','customer-1','purchase_reward','x','now')
+    """)
+    raise AssertionError("unsupported discovery event type was accepted")
+except sqlite3.IntegrityError:
+    pass
+
 db.execute("DELETE FROM order_items WHERE id='item-1'")
 assert db.execute("SELECT COUNT(*) FROM product_reviews").fetchone()[0] == 0
-print("Commerce migrations passed: verified reviews, admin recommendation records, Maison taxonomy (22 products), three curated pairings, and foreign-key cleanup.")
+assert db.execute("SELECT COUNT(*) FROM maison_discovery_events").fetchone()[0] == 1
+print("Commerce migrations passed: verified reviews, admin recommendation records, Maison taxonomy (22 products), three curated pairings, private discovery passport storage, and foreign-key cleanup.")

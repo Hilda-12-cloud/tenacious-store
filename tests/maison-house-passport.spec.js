@@ -135,3 +135,11 @@ test("customer-facing Journal naming is Atelier Journal across homepage navigati
   await expect(page.locator("#journal .section-label")).toHaveText("Atelier Journal");
   await expect(page.locator("#journal .section-text")).toContainText("Maison Tenacious Atelier Journal");
 });
+
+
+test("Winter Silk presents the Maison name for the recycled hoodie", async ({ page }) => {
+  await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
+  const winterSilk = page.locator("#winter-silk");
+  await expect(winterSilk.getByRole("link", { name: /The Aurelian — Recycled Hoodie/ })).toBeVisible();
+  await expect(winterSilk).not.toContainText("Recycled Unisex Hoodie");
+});

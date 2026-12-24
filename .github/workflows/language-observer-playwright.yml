@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, feature/maison-living-pairing-atelier]
+    branches: [main, feature/passkeys-production-integration, feature/maison-living-pairing-atelier]
   workflow_dispatch:
 
 permissions:

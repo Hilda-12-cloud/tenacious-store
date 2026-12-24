@@ -86,7 +86,7 @@ export default {
       }
       let customerReply = String(selected.customer_reply || "").trim().slice(0, 1400);
       if (!customerReply) return reply({ error: "concierge_empty_response" }, 502, origin);
-      const unsafeContact = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i.test(customerReply.replace(/support@maisontenacious\\.com/ig, "")) || /\\b(?:whatsapp|telegram|signal\\.me|wa\\.me)\\b|\\b(?:call|text|phone|message)\\s+(?:me|us|the owner|support)\\b/i.test(customerReply);
+      const unsafeContact = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(customerReply.replace(/support@maisontenacious\.com/ig, "")) || /\b(?:whatsapp|telegram|signal\.me|wa\.me)\b|\b(?:call|text|phone|message)\s+(?:me|us|the owner|support)\b/i.test(customerReply);
       if (unsafeContact) customerReply = "For further assistance, please contact the Maison Tenacious support team at support@maisontenacious.com.";
       return reply({ answer: customerReply, recommendations, follow_up_question: String(selected.follow_up_question || "").trim().slice(0, 240), basis: "preview_ai_sample_catalogue", note: "AI-assisted preview. Sample catalogue only; no live stock, prices or fit confirmation." }, 200, origin);
     } catch (_) {

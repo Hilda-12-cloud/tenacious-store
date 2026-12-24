@@ -27,6 +27,30 @@
     "Women's Rash Guard":"The Selene — Women's Swim Layer",
     "White Glossy Mug":"The Stillpoint — Ceramic Cup"
   };
+  const productLinks = {
+    "All-Over Print Recycled Unisex Hoodie":"hoodie.html",
+    "Unisex Oversized Tie-Dye T-Shirt":"tie-dye-t-shirt.html",
+    "All-Over Print Recycled Long Sleeve Crop Top":"all-over-print-recycled-long-sleeve-crop-top.html",
+    "Women's Pajama Shorts":"all-over-print-womens-pajama-shorts.html",
+    "Youth Cotton Crew Neck T-Shirt":"all-over-print-youth-cotton-crew-neck-t-shirt.html",
+    "Unisex Organic Raglan Sweatshirt":"unisex-organic-raglan-sweatshirt.html",
+    "Unisex Urban Sweatpants":"urban-sweatpants.html",
+    "Men's Rash Guard":"mens-rash-guard.html",
+    "Women's Rash Guard":"womens-rash-guard.html",
+    "All-Over Print Large Tote Bag":"all-over-print-large-tote-bag.html",
+    "Laptop Sleeve":"laptop-sleeve.html",
+    "Organic Ribbed Beanie":"organic-ribbed-beanie.html",
+    "Classic Dad Hat":"classic-dad-hat.html",
+    "Snap Case":"iphone-snap-case.html",
+    "All-Over-Print Neck Gaiter":"neck-gaiter.html",
+    "Recycled High-Waisted Bikini":"high-waisted-bikini.html",
+    "Women's Columbia Fleece Vest":"womens-columbia-fleece-vest.html",
+    "Embroidered Premium Sherpa Blanket":"blanket.html",
+    "White Glossy Mug":"white-glossy-mug.html",
+    "Travel Mug with Handle":"travel-mug-with-a-handle.html",
+    "Round Mouse Pad":"round-mouse-pad.html",
+    "Toddler Pullover Fleece Hoodie":"toddler-pullover-fleece-hoodie.html"
+  };
   function token(){try{return sessionStorage.getItem(SESSION)||"";}catch(_){return "";}}
   function headers(){return {"Content-Type":"application/json","Authorization":"Bearer "+token()};}
   async function api(path, options){
@@ -43,13 +67,19 @@
     target.replaceChildren();
     (products||[]).forEach(item=>{
       const card=document.createElement("div");card.className="result";
-      const title=document.createElement("strong");title.textContent=names[item.product_name||item.name]||item.product_name||item.name||"Maison catalogue selection";
+      const rawName=item.product_name||item.name||"Maison catalogue selection";
+      const displayName=names[rawName]||rawName;
+      const href=item.href||productLinks[rawName]||productLinks[displayName];
+      const title=document.createElement(href?"a":"strong");title.textContent=displayName;
+      if(href&&/^[a-z0-9-]+\\.html$/.test(href)){title.href=href;title.setAttribute("aria-label","View "+displayName);title.className="product-result-link";}
       const small=document.createElement("small");
       const min=item.min_price_minor??(item.price_range&&item.price_range.min_minor);
       const max=item.max_price_minor??(item.price_range&&item.price_range.max_minor);
       const currency=item.currency||(item.price_range&&item.price_range.currency)||"USD";
       small.textContent=(min!==undefined&&max!==undefined?money(min,max,currency):"Catalogue selection")+(Array.isArray(item.variants)?" · "+item.variants.length+" listed variants":(typeof item.variants==="number"?" · "+item.variants+" listed variants":""));
-      card.append(title,small);target.appendChild(card);
+      card.append(title,small);
+      if(item.facts){const detail=document.createElement("p");detail.className="result-facts";detail.textContent=item.facts;card.appendChild(detail);}
+      target.appendChild(card);
     });
     if(!products||!products.length){const p=document.createElement("p");p.className="sub";p.textContent="No clear catalogue matches yet. Try another category or tell the Concierge a little more.";target.appendChild(p);}
   }

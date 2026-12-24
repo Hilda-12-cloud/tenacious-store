@@ -143,3 +143,18 @@ test("Winter Silk presents the Maison name for the recycled hoodie", async ({ pa
   await expect(winterSilk.getByRole("link", { name: /The Aurelian — Recycled Hoodie/ })).toBeVisible();
   await expect(winterSilk).not.toContainText("Recycled Unisex Hoodie");
 });
+
+
+test("Personal Concierge and Wardrobe Architect work safely with preview fixtures", async ({ page }) => {
+  await page.addInitScript(() => { window.__MAISON_PREVIEW_TEST_MODE__ = true; });
+  await page.goto("/personal-concierge.html", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "The Personal Concierge" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your Style Mirror" })).toBeVisible();
+  await expect(page.locator("#notes")).toHaveValue("Clean lines, understated pieces");
+  await page.getByRole("button", { name: "Build my edit" }).click();
+  await expect(page.locator("#wardrobe-results")).toContainText("The Aurelian");
+  await page.locator("#message").fill("I would like an understated everyday look.");
+  await page.getByRole("button", { name: "Ask the Concierge" }).click();
+  await expect(page.locator("#chat-log")).toContainText("Based on the preferences in your Style Mirror");
+  await expect(page.locator("#recommendations")).toContainText("The Aurelian");
+});

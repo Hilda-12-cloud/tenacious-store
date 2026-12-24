@@ -1,0 +1,28 @@
+# Maison House and Passport — release notes
+
+## House experience
+- The new entry experience is `maison-house.html`.
+- The house presents four rooms: Winter Silk (6 current products), Two-Moon Night (5), Orbit (6), and Phoenix Room (5).
+- All 22 currently published products remain accessible through their existing product-detail pages.
+- The current rooms are all open. Future products can extend a room or introduce a new door; existing products are not hidden behind future releases.
+- The primary house identity is MAISON TENACIOUS. The public-facing @TENACIOUS identity remains part of the brand system.
+- No product IDs, variant IDs, Printful mappings, prices, cart behavior, checkout, payment, or fulfilment logic are changed by this work.
+
+## Maison Passport
+The authenticated My Account Passport view consumes the staged backend routes from PR #5:
+- `GET /customer/passport`
+- `GET /customer/achievements`
+- `GET /customer/growth`
+- `GET /customer/growth-profile`
+- `PATCH /customer/growth-profile`
+- `GET /customer/leaderboard`
+
+The view includes a private passport number, membership record, paid-purchase and gifting milestones, achievement gallery, Growth balance, Rising Spirit / Steadfast Spirit / Tenacious Spirit badges, and an optional Growth Leaderboard. Leaderboard participation is off by default and requires a customer-selected alias. The UI never submits a real name or email as the leaderboard identity.
+
+Growth points and achievements do not issue discounts or reward codes. VIP and loyalty policy remain separate.
+
+## Localization gate
+The new House page's editorial copy has not yet received reviewed translations. It is temporarily excluded from the Twi static-copy audit rather than falsely reported as translated. The Maison Passport label is treated as a brand feature name. Do not describe the new House editorial copy as localized or release it to all language audiences until the seven published locale catalogs and a fluent Ghanaian Akan review have been completed.
+
+## Release safety
+This branch is a draft preview. It requires the coordinated backend/storefront release: the Passport UI depends on PR #5's API routes and additive schema. No production Worker, D1 migration, DNS route, or live storefront deployment is performed by this branch.

@@ -1,0 +1,57 @@
+(function () {
+  "use strict";
+  var host = location.hostname;
+  if (host !== "feature-maison-house-passpor.tenacious-store.pages.dev") return;
+  var API_HOST = "tenacious-payments.hildaocran3.workers.dev";
+  var sessionKey = "tenaciousCustomerSession";
+  var token = "maison-preview-demo-session";
+  var profile = { display_alias: null, leaderboard_opt_in: 0 };
+  var customer = { id: "preview-member", email: "preview-member@example.invalid", full_name: "Maison Preview Member", created_at: "2026-01-12T00:00:00Z", total_orders: 3, total_spent_minor: 48500, loyalty_tier: "Standard" };
+  var orders = [{ order_reference: "MT-DEMO-001", status: "fulfilled", order_date: "2026-02-14T00:00:00Z", total: 245, currency: "GHS", carrier: "Demo carrier", shipment_status: "Delivered" }];
+  var passport = { number: "MT-PREVIEW-0001", issued_at: "2026-01-12T00:00:00Z", member_since: "2026-01-12T00:00:00Z", display_name: "Maison Preview Member", account_tier: "Standard", paid_purchases: 3, gifts_sent: 1, gifts_received: 0, growth_points: 24, milestones: [{ key: "first_purchase", label: "First Maison purchase", achieved: true, achieved_at: "2026-01-14T00:00:00Z" }, { key: "five_purchases", label: "Five paid Maison purchases", achieved: false }] };
+  var achievements = { summary: { earned: 2, available: 8 }, achievements: [
+    { key: "first_purchase", title: "A First Chapter", description: "Complete your first Maison purchase.", status: "earned", earned_at: "2026-01-14T00:00:00Z" },
+    { key: "growth_10", title: "Rising Spirit", description: "Reach 10 growth points.", status: "earned", earned_at: "2026-01-20T00:00:00Z" },
+    { key: "five_purchases", title: "A Familiar Name", description: "Complete five paid Maison purchases.", status: "locked" }
+  ] };
+  var growth = { points: 24, badges: [{ badge_key: "growth_10", status: "active" }, { badge_key: "growth_20", status: "active" }] };
+  var discovery = { passport: { total_discoveries: 5, stamps: [{ event_type: "collection_explored", count: 2 }, { event_type: "journal_read", count: 1 }, { event_type: "category_explored", count: 2 }], recent: [{ event_type: "collection_explored", created_at: "2026-02-12T00:00:00Z" }, { event_type: "journal_read", created_at: "2026-02-10T00:00:00Z" }], points_awarded: 0, loyalty_effect: false } };
+  function json(data, status) { return new Response(JSON.stringify({ data: data }), { status: status || 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }); }
+  function denied() { return json({ error: "Preview mode: live account, order, and payment actions are disabled." }, 403); }
+  window.MAISON_PREVIEW_DEMO = true;
+  try { sessionStorage.setItem(sessionKey, token); } catch (_) {}
+  var nativeFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var raw = typeof input === "string" ? input : input && input.url;
+    var url;
+    try { url = new URL(raw, location.href); } catch (_) { return nativeFetch(input, init); }
+    if (url.hostname !== API_HOST) return nativeFetch(input, init);
+    var path = url.pathname, method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    if (path === "/customer/me" && method === "GET") return Promise.resolve(json({ customer: customer }));
+    if (path === "/customer/orders" && method === "GET") return Promise.resolve(json({ orders: orders }));
+    if (path === "/customer/reviews/eligible" && method === "GET") return Promise.resolve(json({ eligible: [] }));
+    if (path === "/customer/reviews" && method === "GET") return Promise.resolve(json({ reviews: [] }));
+    if (path === "/customer/passport" && method === "GET") return Promise.resolve(json({ passport: passport }));
+    if (path === "/customer/achievements" && method === "GET") return Promise.resolve(json(achievements));
+    if (path === "/customer/growth" && method === "GET") return Promise.resolve(json(growth));
+    if (path === "/customer/discovery-passport" && method === "GET") return Promise.resolve(json(discovery));
+    if (path === "/customer/growth-profile" && method === "GET") return Promise.resolve(json(profile));
+    if (path === "/customer/leaderboard" && method === "GET") return Promise.resolve(json({ leaderboard: profile.leaderboard_opt_in ? [{ rank: 1, alias: profile.display_alias || "MaisonGuest", points: 24 }] : [] }));
+    if (path === "/customer/growth-profile" && method === "PATCH") {
+      try { profile = Object.assign({}, profile, JSON.parse((init && init.body) || "{}")); } catch (_) {}
+      return Promise.resolve(json(Object.assign({ ok: true }, profile)));
+    }
+    if (path === "/customer/discovery-passport/events" && method === "POST") return Promise.resolve(json({ ok: true, points_awarded: 0, loyalty_effect: false }));
+    if (path === "/customer/logout" && method === "POST") return Promise.resolve(json({ logged_out: true }));
+    return Promise.resolve(denied());
+  };
+  document.addEventListener("DOMContentLoaded", function () {
+    var style = document.createElement("style");
+    style.textContent = ".maison-preview-ribbon{position:sticky;top:0;z-index:99999;padding:9px 14px;text-align:center;background:#c5a059;color:#111;font:700 10px/1.4 Montserrat,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}";
+    document.head.appendChild(style);
+    var ribbon = document.createElement("div");
+    ribbon.className = "maison-preview-ribbon";
+    ribbon.textContent = "Private preview · Demo data only · Live account, orders and payments are disabled";
+    document.body.prepend(ribbon);
+  });
+})();

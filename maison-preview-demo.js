@@ -1,7 +1,8 @@
 (function () {
   "use strict";
   var host = location.hostname;
-  if (host !== "feature-maison-house-passpor.tenacious-store.pages.dev") return;
+  var isPreviewHost = host === "feature-maison-house-passpor.tenacious-store.pages.dev" || (/^[a-f0-9]{8}\\.tenacious-store\\.pages\\.dev$/.test(host) && !["6ad668cc", "4e1a75cd"].includes(host.split(".")[0]));
+  if (!isPreviewHost && window.__MAISON_PREVIEW_TEST_MODE__ !== true) return;
   var API_HOST = "tenacious-payments.hildaocran3.workers.dev";
   var sessionKey = "tenaciousCustomerSession";
   var token = "maison-preview-demo-session";

@@ -31,7 +31,8 @@
   function headers(){return {"Content-Type":"application/json","Authorization":"Bearer "+token()};}
   async function api(path, options){
     const response=await fetch(API+path,Object.assign({headers:headers(),cache:"no-store"},options||{}));
-    const data=await response.json().catch(()=>({}));
+    const parsed=await response.json().catch(()=>({}));
+    const data=parsed&&parsed.data&&typeof parsed.data==="object"?parsed.data:parsed;
     if(!response.ok) throw new Error(data.message||data.error||("Request failed ("+response.status+")"));
     return data;
   }
@@ -47,7 +48,7 @@
       const min=item.min_price_minor??(item.price_range&&item.price_range.min_minor);
       const max=item.max_price_minor??(item.price_range&&item.price_range.max_minor);
       const currency=item.currency||(item.price_range&&item.price_range.currency)||"USD";
-      small.textContent=(min!==undefined&&max!==undefined?money(min,max,currency):"Catalogue selection")+(item.variants?" · "+item.variants.length+" listed variants":"");
+      small.textContent=(min!==undefined&&max!==undefined?money(min,max,currency):"Catalogue selection")+(Array.isArray(item.variants)?" · "+item.variants.length+" listed variants":(typeof item.variants==="number"?" · "+item.variants+" listed variants":""));
       card.append(title,small);target.appendChild(card);
     });
     if(!products||!products.length){const p=document.createElement("p");p.className="sub";p.textContent="No clear catalogue matches yet. Try another category or tell the Concierge a little more.";target.appendChild(p);}

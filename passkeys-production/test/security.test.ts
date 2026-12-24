@@ -52,17 +52,23 @@ describe("passkey registration step-up authentication", () => {
     await expect(response.json()).resolves.toEqual({ error: "recent_authentication_required" });
   });
 
-  it("exposes a simple health check without requiring a storefront origin", async () => {
-    const response = await worker.fetch(new Request("https://api.maisontenacious.com/health"), {} as never);
+  const readyDb = {
+    prepare() {
+      return { first: async () => ({ n: 5 }) };
+    },
+  };
+
+  it("exposes a ready health check without requiring a storefront origin", async () => {
+    const response = await worker.fetch(new Request("https://api.maisontenacious.com/health"), { DB: readyDb } as never);
     expect(response.status).toBe(200);
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
     await expect(response.json()).resolves.toMatchObject({ status: "ok", service: "passkeys" });
   });
 
-  it("allows the approved storefront to feature-detect the passkey service", async () => {
+  it("allows the approved storefront to feature-detect the ready passkey service", async () => {
     const response = await worker.fetch(new Request("https://api.maisontenacious.com/health", {
       headers: { Origin: "https://maisontenacious.com" },
-    }), {} as never);
+    }), { DB: readyDb } as never);
     expect(response.status).toBe(200);
     expect(response.headers.get("access-control-allow-origin")).toBe("https://maisontenacious.com");
     expect(response.headers.get("vary")).toBe("Origin");
@@ -71,8 +77,16 @@ describe("passkey registration step-up authentication", () => {
   it("does not grant health-check CORS to an unapproved origin", async () => {
     const response = await worker.fetch(new Request("https://api.maisontenacious.com/health", {
       headers: { Origin: "https://evil.example" },
-    }), {} as never);
+    }), { DB: readyDb } as never);
     expect(response.status).toBe(200);
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("keeps passkey controls unavailable until the additive schema exists", async () => {
+    const response = await worker.fetch(new Request("https://api.maisontenacious.com/health"), {
+      DB: { prepare() { return { first: async () => ({ n: 2 }) }; } },
+    } as never);
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({ status: "degraded", service: "passkeys" });
   });
 });

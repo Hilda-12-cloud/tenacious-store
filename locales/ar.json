@@ -2763,5 +2763,16 @@
   "This verification link is missing or has expired. Request a new link.": "رابط التحقق هذا غير موجود أو انتهت صلاحيته. اطلب رابطًا جديدًا.",
   "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "رابط تسجيل الدخول الآمن جاهز. اختر «تأكيد وتسجيل الدخول» للمتابعة.",
   "Add a passkey": "إضافة مفتاح مرور",
-  "Sign in with a passkey": "تسجيل الدخول باستخدام مفتاح مرور"
+  "Sign in with a passkey": "تسجيل الدخول باستخدام مفتاح مرور",
+  "Enter the Maison.": "ادخل إلى ميزون.",
+  "The Maison Passport": "جواز ميزون",
+  "Your story within the house": "قصتك داخل ميزون",
+  "Your private record of discoveries, milestones, growth, and achievements. Keep your progress personal, or choose to join the Growth Leaderboard under a display alias. Participation is optional.": "سجلك الخاص للاكتشافات والمحطات والتطور والإنجازات. احتفظ بتقدمك لنفسك أو اختر الانضمام إلى لوحة النمو باسم عرض مستعار. المشاركة اختيارية.",
+  "Open your Passport ↗": "افتح جوازك ↗",
+  "No address. It finds you.": "لا عنوان. هي تجدك.",
+  "The rooms": "الغرف",
+  "Room I · 06 pieces": "الغرفة الأولى · 06 قطع",
+  "Room II · 05 pieces": "الغرفة الثانية · 05 قطع",
+  "Room III · 06 pieces": "الغرفة الثالثة · 06 قطع",
+  "Room IV · 05 pieces": "الغرفة الرابعة · 05 قطع"
 }

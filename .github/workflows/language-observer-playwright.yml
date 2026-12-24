@@ -2,7 +2,7 @@ name: Language observer Playwright
 
 on:
   push:
-    branches: [main, feature/passkeys-production-integration, feature/maison-living-pairing-atelier]
+    branches: [main, feature/passkeys-production-integration, feature/maison-living-pairing-atelier, feature/maison-house-passport]
   pull_request:
     branches: [main, feature/passkeys-production-integration, feature/maison-living-pairing-atelier]
   workflow_dispatch:

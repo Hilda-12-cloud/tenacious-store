@@ -45,6 +45,8 @@
     .dashboard[hidden],.auth-card[hidden]{display:none}
     .dashboard-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:32px}
     .dashboard-head .muted{margin:4px 0 0}
+    .account-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .button.passkey-button{margin-top:12px;width:100%;background:transparent;color:var(--gold)}
     .logout{background:none;border:1px solid var(--line);color:var(--white);padding:10px 16px;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
     .logout:hover{border-color:var(--gold);color:var(--gold)}
     .account-nav{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:26px}
@@ -76,6 +78,7 @@
     footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:#777;font-size:10px;letter-spacing:.12em}
     .footer-admin-link{color:inherit;font-size:9px;letter-spacing:.08em;opacity:.72}
     .footer-admin-link:hover{color:var(--gold);opacity:1}
+    .review-list{display:grid;gap:16px;margin-top:22px}.review-form{display:grid;gap:12px;padding:18px;border:1px solid var(--line);border-radius:10px}.review-form label{display:grid;gap:7px;color:var(--muted);font-size:12px}.review-form input,.review-form select,.review-form textarea{width:100%;background:var(--charcoal);color:var(--white);border:1px solid var(--line);border-radius:6px;padding:11px;font:inherit}.review-form textarea{min-height:120px;resize:vertical}.review-form button{justify-self:start}.review-record{padding:16px;border:1px solid var(--line);border-radius:8px}.review-record p{white-space:pre-wrap;line-height:1.7}.review-state{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
     @media(min-width:1001px){.topbar{height:82px;padding-inline:clamp(40px,7vw,100px)}.toplinks{gap:30px;font-size:10px}main{width:min(1200px,calc(100% - 80px));padding:84px 0 110px}.dashboard-head{margin-bottom:40px}.account-nav{margin-bottom:32px}.panel{padding:36px}footer{display:flex;justify-content:center;align-items:center;gap:16px}}
     @media(max-width:720px){main{padding-top:42px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.order-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.toplinks{gap:14px;font-size:9px}}
     @media(max-width:460px){.topbar{height:62px;padding:0 16px}.toplinks a:not(:last-child){display:none}.dashboard-head{align-items:flex-start}.logout{padding:9px 10px}.info-grid{grid-template-columns:1fr}.order-top{flex-direction:column}.account-nav button{padding-inline:11px}}
@@ -101,6 +104,7 @@
         <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="Email address">
         <button class="button" id="send-code" type="submit">Send sign-in link</button>
       </form>
+      <button class="button passkey-button" id="passkey-signin" type="button" hidden>Sign in with a passkey</button>
       <div id="link-sent" hidden>
         <p class="muted">Check your inbox for your secure sign-in link. It expires in 30 minutes. When the link opens, select Confirm to complete sign-in.</p>
         <button class="text-button" id="resend-link" type="button">Resend link</button>
@@ -121,7 +125,10 @@
     <section class="dashboard" id="dashboard" hidden aria-label="Customer account">
       <div class="dashboard-head">
         <div><p class="eyebrow">Your account</p><h2 id="welcome-name">Account overview</h2><p class="muted" id="welcome-email"></p></div>
-        <button class="logout" id="logout" type="button">Sign out</button>
+        <div class="account-actions">
+          <button class="text-button" id="passkey-register" type="button" hidden>Add a passkey</button>
+          <button class="logout" id="logout" type="button">Sign out</button>
+        </div>
       </div>
       <nav class="account-nav" aria-label="Account navigation">
         <a href="messages.html">Messages</a>
@@ -129,6 +136,7 @@
           <button type="button" role="tab" data-view="overview" aria-selected="true">Overview</button>
           <button type="button" role="tab" data-view="orders" aria-selected="false">My orders</button>
           <button type="button" role="tab" data-view="tracking" aria-selected="false">Shipment tracking</button>
+          <button type="button" role="tab" data-view="reviews" aria-selected="false">Product reviews</button>
           <button type="button" role="tab" data-view="information" aria-selected="false">Account information</button>
         </div>
       </nav>
@@ -138,6 +146,7 @@
   </main>
   <footer>@TENACIOUS · RESILIENT BY CHOICE <a class="footer-admin-link" href="/admin/">Administrator</a></footer>
   <script src="customer-account.js?v=20261220-link-auth" defer></script>
+  <script src="customer-passkeys.js?v=20261224-passkeys" defer></script>
   <script src="admin-shortcut.js" defer></script>
 </body>
 </html>

@@ -25,6 +25,9 @@
   let customer = null;
   let orders = [];
   let ordersError = "";
+  let eligibleReviews = [];
+  let customerReviews = [];
+  let reviewsError = "";
 
   function setStatus(element, message, kind) {
     element.textContent = message || "";
@@ -236,6 +239,134 @@
     host.appendChild(listHost);
   }
 
+  function translate(key) {
+    return window.t ? window.t(key) : key;
+  }
+
+  function renderReviews(panel) {
+    panel.appendChild(makeElement("h2", "", translate("Product reviews")));
+    if (reviewsError) {
+      const empty = makeElement("div", "empty");
+      empty.append(makeElement("strong", "", translate("Could not load your review options.")), makeElement("span", "", reviewsError));
+      panel.appendChild(empty);
+      return;
+    }
+
+    panel.appendChild(makeElement("h3", "", translate("Write a product review")));
+    if (!eligibleReviews.length) {
+      panel.appendChild(makeElement("div", "empty", translate("You do not have any eligible purchases to review yet.")));
+    } else {
+      const list = makeElement("div", "review-list");
+      eligibleReviews.forEach(item => {
+        const form = makeElement("form", "review-form");
+        form.appendChild(makeElement("strong", "", field(item, ["product_name"]) || translate("Purchased item")));
+        form.appendChild(makeElement("span", "muted", field(item, ["order_ref"]) || ""));
+        const ratingLabel = makeElement("label");
+        ratingLabel.appendChild(makeElement("span", "", translate("Rating")));
+        const rating = document.createElement("select");
+        rating.name = "rating";
+        rating.required = true;
+        [5,4,3,2,1].forEach(value => {
+          const option = makeElement("option", "", value + " / 5");
+          option.value = String(value);
+          rating.appendChild(option);
+        });
+        ratingLabel.appendChild(rating);
+        const titleLabel = makeElement("label");
+        titleLabel.appendChild(makeElement("span", "", translate("Review title (optional)")));
+        const title = document.createElement("input");
+        title.name = "title";
+        title.maxLength = 100;
+        titleLabel.appendChild(title);
+        const bodyLabel = makeElement("label");
+        bodyLabel.appendChild(makeElement("span", "", translate("Your review")));
+        const body = document.createElement("textarea");
+        body.name = "body";
+        body.minLength = 20;
+        body.maxLength = 2000;
+        body.required = true;
+        bodyLabel.appendChild(body);
+        const submit = makeElement("button", "action-button", translate("Submit review"));
+        submit.type = "submit";
+        const status = makeElement("p", "status");
+        form.append(ratingLabel, titleLabel, bodyLabel, submit, status);
+        form.addEventListener("submit", async event => {
+          event.preventDefault();
+          if (body.value.trim().length < 20) {
+            setStatus(status, translate("Please write at least 20 characters."), "error");
+            return;
+          }
+          submit.disabled = true;
+          setStatus(status, "");
+          try {
+            const token = sessionStorage.getItem(SESSION_KEY);
+            await api("/customer/reviews", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                order_item_id: item.order_item_id,
+                rating: Number(rating.value),
+                title: title.value.trim(),
+                body: body.value.trim()
+              })
+            });
+            setStatus(dashboardStatus, translate("Your review has been submitted for moderation."));
+            await loadReviews(token);
+            renderView("reviews");
+          } catch (error) {
+            if (error.status === 401 || error.status === 403) {
+              clearSession();
+              showSignIn("Your session has expired. Please sign in again.", "error");
+              return;
+            }
+            setStatus(status, error.message || translate("Could not load your review options."), "error");
+          } finally {
+            submit.disabled = false;
+          }
+        });
+        list.appendChild(form);
+      });
+      panel.appendChild(list);
+    }
+
+    panel.appendChild(makeElement("h3", "", translate("Your submitted reviews")));
+    if (!customerReviews.length) {
+      panel.appendChild(makeElement("p", "muted", "—"));
+      return;
+    }
+    const records = makeElement("div", "review-list");
+    customerReviews.forEach(review => {
+      const card = makeElement("article", "review-record");
+      const title = field(review, ["title"]) || field(review, ["product_name"]) || translate("Purchased item");
+      card.appendChild(makeElement("strong", "", title));
+      const status = String(review.status || "pending");
+      const statusLabel = status === "pending" ? translate("Pending moderation") : status === "approved" ? translate("Approved") : status === "rejected" ? translate("Rejected") : status;
+      card.appendChild(makeElement("div", "review-state", statusLabel));
+      if (review.body) card.appendChild(makeElement("p", "", review.body));
+      records.appendChild(card);
+    });
+    panel.appendChild(records);
+  }
+
+  async function loadReviews(token) {
+    try {
+      const [eligibleBody, reviewBody] = await Promise.all([
+        api("/customer/reviews/eligible", { headers: { Authorization: "Bearer " + token } }),
+        api("/customer/reviews", { headers: { Authorization: "Bearer " + token } })
+      ]);
+      const eligibleData = payloadData(eligibleBody);
+      const reviewData = payloadData(reviewBody);
+      eligibleReviews = Array.isArray(eligibleData.eligible) ? eligibleData.eligible : [];
+      customerReviews = Array.isArray(reviewData.reviews) ? reviewData.reviews : [];
+      reviewsError = "";
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) throw error;
+      eligibleReviews = [];
+      customerReviews = [];
+      reviewsError = error.message || translate("Could not load your review options.");
+    }
+  }
+
   function renderView(view) {
     content.replaceChildren();
     document.querySelectorAll(".account-nav [role=tab]").forEach(tab => {
@@ -255,6 +386,13 @@
       overview.appendChild(metrics);
       overview.appendChild(makeElement("p", "muted", customer ? "Your account summary is provided by @TENACIOUS." : "Your profile is not available."));
       content.appendChild(overview);
+      return;
+    }
+
+    if (view === "reviews") {
+      const panel = makeElement("section", "panel");
+      renderReviews(panel);
+      content.appendChild(panel);
       return;
     }
 
@@ -307,6 +445,9 @@
     sessionStorage.removeItem(SESSION_KEY);
     customer = null;
     orders = [];
+    eligibleReviews = [];
+    customerReviews = [];
+    reviewsError = "";
     dashboard.hidden = true;
     authCard.hidden = false;
   }
@@ -338,6 +479,7 @@
         const result = orderCollection(orderBody);
         if (!result) throw new Error("The order history response was invalid.");
         orders = result;
+        await loadReviews(token);
         renderView(document.querySelector(".account-nav [aria-selected=true]")?.dataset.view || "overview");
       } catch (error) {
         if (error.status === 401 || error.status === 403) {

@@ -71,7 +71,7 @@
       const displayName=names[rawName]||rawName;
       const href=item.href||productLinks[rawName]||productLinks[displayName];
       const title=document.createElement(href?"a":"strong");title.textContent=displayName;
-      if(href&&/^[a-z0-9-]+\\.html$/.test(href)){title.href=href;title.setAttribute("aria-label","View "+displayName);title.className="product-result-link";}
+      if(href&&/^[a-z0-9-]+\.html$/.test(href)){title.href=href;title.setAttribute("aria-label","View "+displayName);title.className="product-result-link";}
       const small=document.createElement("small");
       const min=item.min_price_minor??(item.price_range&&item.price_range.min_minor);
       const max=item.max_price_minor??(item.price_range&&item.price_range.max_minor);

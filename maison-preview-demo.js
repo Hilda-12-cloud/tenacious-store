@@ -8,6 +8,7 @@
   var token = "maison-preview-demo-session";
   var profile = { display_alias: null, leaderboard_opt_in: 0 };
   var styleMirror = { preferred_categories: ["apparel", "accessories"], usual_sizes: { apparel: "M" }, preferred_colours: ["black", "ivory"], style_notes: "Clean lines, understated pieces", budget: { min_minor: null, max_minor: null, currency: "USD" }, updated_at: "2026-02-14T00:00:00Z" };
+  try { var savedStyleMirror = sessionStorage.getItem("maisonPreviewStyleMirror"); if (savedStyleMirror) styleMirror = Object.assign(styleMirror, JSON.parse(savedStyleMirror)); } catch (_) {}
   var customer = { id: "preview-member", email: "preview-member@example.invalid", full_name: "Maison Preview Member", created_at: "2026-01-12T00:00:00Z", total_orders: 3, total_spent_minor: 48500, loyalty_tier: "Standard" };
   var orders = [{ order_reference: "MT-DEMO-001", status: "fulfilled", order_date: "2026-02-14T00:00:00Z", total: 245, currency: "GHS", carrier: "Demo carrier", shipment_status: "Delivered" }];
   var passport = { number: "MT-PREVIEW-0001", issued_at: "2026-01-12T00:00:00Z", member_since: "2026-01-12T00:00:00Z", display_name: "Maison Preview Member", account_tier: "Standard", paid_purchases: 3, gifts_sent: 1, gifts_received: 0, growth_points: 24, milestones: [{ key: "first_purchase", label: "First Maison purchase", achieved: true, achieved_at: "2026-01-14T00:00:00Z" }, { key: "five_purchases", label: "Five paid Maison purchases", achieved: false }] };
@@ -53,6 +54,7 @@
         usual_sizes: styleBody.usual_sizes || styleMirror.usual_sizes,
         budget: { min_minor: styleBody.budget_min_minor, max_minor: styleBody.budget_max_minor, currency: styleBody.currency || styleMirror.budget.currency }
       });
+      try { sessionStorage.setItem("maisonPreviewStyleMirror", JSON.stringify(styleMirror)); } catch (_) {}
       return Promise.resolve(json({ ok: true, notice: "Your preferences have been saved for this preview session.", profile: styleMirror }));
     }
     if (path === "/customer/wardrobe-architect" && method === "GET") {

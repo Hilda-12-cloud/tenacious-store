@@ -2761,5 +2761,7 @@
   "Sending your secure sign-in link…": "Yɛresoma wo sign-in link a ahobammɔ wom…",
   "This verification link could not be confirmed. Request a new link.": "Yɛantumi ansi verification link yi so dua. Bisa link foforo.",
   "This verification link is missing or has expired. Request a new link.": "Verification link yi nni hɔ anaa ne bere atwam. Bisa link foforo.",
-  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Wo sign-in link a ahobammɔ wom no ayɛ krado. Paw Si so dua na fa wo ho hyɛ mu na toa so."
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Wo sign-in link a ahobammɔ wom no ayɛ krado. Paw Si so dua na fa wo ho hyɛ mu na toa so.",
+  "Add a passkey": "Fa passkey ka ho",
+  "Sign in with a passkey": "Fa passkey kɔ mu"
 }

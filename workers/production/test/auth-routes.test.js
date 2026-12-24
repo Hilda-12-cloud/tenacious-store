@@ -49,6 +49,7 @@ test("customer feature APIs require an authenticated customer session", async ()
     "/customer/inner-circle",
     "/customer/time-capsules",
     "/customer/discovery-passport",
+    "/customer/discovery-passport/events",
     "/customer/maison-memory",
     "/customer/achievements",
     "/customer/loyalty",
@@ -65,6 +66,13 @@ test("customer feature APIs require an authenticated customer session", async ()
     }), {});
     assert.equal(response.status, 401, `${path} must require a customer session`);
   }
+});
+
+test("Maison discovery records remain private and never affect growth or loyalty", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  assert.match(source, /customer\/discovery-passport\/events/);
+  assert.match(source, /points_awarded:0,loyalty_effect:false/);
+  assert.match(source, /'journal_read','collection_explored','category_explored','preview_interest','design_story_read'/);
 });
 
 test("Maison feature administration APIs require the admin token", async () => {

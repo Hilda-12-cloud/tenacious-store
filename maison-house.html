@@ -85,5 +85,23 @@
 </section>
 </main>
 <footer class="shell">MAISON TENACIOUS · RESILIENT BY CHOICE · THE HOUSE IS ALWAYS EVOLVING</footer>
+<script>
+(() => {
+  const session = sessionStorage.getItem("tenaciousCustomerSession");
+  if (!session) return;
+  const api = "https://tenacious-payments.hildaocran3.workers.dev";
+  document.querySelectorAll(".door[href^='#']").forEach(door => {
+    door.addEventListener("click", () => {
+      const room = door.getAttribute("href").slice(1);
+      fetch(api + "/customer/discovery-passport/events", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + session, "Content-Type": "application/json" },
+        body: JSON.stringify({ event_type: "collection_explored", reference_key: room }),
+        keepalive: true
+      }).catch(() => {});
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -43,6 +43,23 @@
       return Promise.resolve(json(Object.assign({ ok: true }, profile)));
     }
     if (path === "/customer/discovery-passport/events" && method === "POST") return Promise.resolve(json({ ok: true, points_awarded: 0, loyalty_effect: false }));
+    if (path === "/customer/style-mirror" && method === "GET") return Promise.resolve(json({ profile: { preferred_categories: ["apparel", "accessories"], usual_sizes: { apparel: "M" }, preferred_colours: ["black", "ivory"], style_notes: "Clean lines, understated pieces", budget: { min_minor: 3000, max_minor: 12000, currency: "USD" }, updated_at: "2026-02-14T00:00:00Z" }, privacy: "Demo preferences are local to this preview." }));
+    if (path === "/customer/style-mirror" && method === "PATCH") {
+      var styleBody = {}; try { styleBody = JSON.parse((init && init.body) || "{}"); } catch (_) {}
+      return Promise.resolve(json({ ok: true, notice: "Demo preferences saved in this preview.", profile: styleBody }));
+    }
+    if (path === "/customer/wardrobe-architect" && method === "GET") return Promise.resolve(json({ wardrobe: { category: "apparel", products: [
+      { product_key: "demo-aurelian", name: "All-Over Print Recycled Unisex Hoodie", price_range: { min_minor: 11400, max_minor: 12600, currency: "USD" }, available_variants: 12 },
+      { product_key: "demo-chromatique", name: "Unisex Oversized Tie-Dye T-Shirt", price_range: { min_minor: 6800, max_minor: 7800, currency: "USD" }, available_variants: 6 }
+    ], basis: "preview_demo_catalogue", note: "Preview edit only. These examples demonstrate the experience and do not confirm live availability." } }));
+    if (path === "/customer/concierge/ask" && method === "POST") {
+      var askBody = {}; try { askBody = JSON.parse((init && init.body) || "{}"); } catch (_) {}
+      return Promise.resolve(json({ answer: "Based on the preferences in your Style Mirror, I would begin with pieces that keep the silhouette relaxed and the palette considered. Here are two catalogue examples to explore.", recommendations: [
+        { product_key: "demo-aurelian", product_name: "All-Over Print Recycled Unisex Hoodie", min_price_minor: 11400, max_price_minor: 12600, currency: "USD", variants: [{}, {}] },
+        { product_key: "demo-chromatique", product_name: "Unisex Oversized Tie-Dye T-Shirt", min_price_minor: 6800, max_price_minor: 7800, currency: "USD", variants: [{}, {}] }
+      ], follow_up_question: "Would you prefer a more understated look or a more expressive statement?", request_type: askBody.request_type || "styling", products_considered: 22 }));
+    }
+    if (path === "/customer/concierge/history" && method === "DELETE") return Promise.resolve(json({ ok: true, cleared: true }));
     if (path === "/customer/logout" && method === "POST") return Promise.resolve(json({ logged_out: true }));
     return Promise.resolve(denied());
   };

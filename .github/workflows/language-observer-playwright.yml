@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: language-observer-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   chromium:
@@ -29,6 +29,10 @@ jobs:
           python-version: "3.12"
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Report exact Twi storefront strings needing translation
+        run: |
+          python3 tests/translation-coverage.py > /tmp/translation-audit.json
+          python3 -c 'import json; d=json.load(open("/tmp/translation-audit.json")); print("\\n".join(x["text"] for x in d["missingStrings"] if "tw" in x["missingLanguages"]))'
       - name: Verify Twi translation coverage
         run: npx playwright test tests/translation-data.spec.js --grep "Twi catalog"
       - run: npm run test:browser

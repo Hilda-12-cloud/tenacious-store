@@ -1,0 +1,69 @@
+name: Production commerce Worker checks
+
+on:
+  pull_request:
+    paths:
+      - "workers/production/**"
+      - ".github/workflows/production-worker-checks.yml"
+  push:
+    branches: [feature/passkeys-production-integration]
+    paths:
+      - "workers/production/**"
+      - ".github/workflows/production-worker-checks.yml"
+  workflow_dispatch:
+    inputs:
+      backup_restore_approved:
+        description: "Confirm the production D1 backup and restore rehearsal is complete"
+        required: true
+        type: boolean
+        default: false
+      apply_migrations:
+        description: "Apply the reviewed additive D1 migrations to production"
+        required: true
+        type: boolean
+        default: false
+      deploy:
+        description: "Deploy the reviewed production Worker from main"
+        required: true
+        type: boolean
+        default: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - run: npm run test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python test/migration_smoke.py
+      - run: npm run build
+      - name: Apply production D1 migrations (backup approval required)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.backup_restore_approved == true && inputs.apply_migrations == true && github.ref == 'refs/heads/main' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is required for production migrations."
+            exit 1
+          fi
+          npx wrangler d1 migrations apply tenacious-commerce-db --remote
+      - name: Deploy production Worker (manual approval and migration gate)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.backup_restore_approved == true && inputs.apply_migrations == true && inputs.deploy == true && github.ref == 'refs/heads/main' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is required for production deployment."
+            exit 1
+          fi
+          npx wrangler deploy

@@ -2763,5 +2763,16 @@
   "This verification link is missing or has expired. Request a new link.": "Verification link yi nni hɔ anaa ne bere atwam. Bisa link foforo.",
   "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Wo sign-in link a ahobammɔ wom no ayɛ krado. Paw Si so dua na fa wo ho hyɛ mu na toa so.",
   "Add a passkey": "Fa passkey ka ho",
-  "Sign in with a passkey": "Fa passkey kɔ mu"
+  "Sign in with a passkey": "Fa passkey kɔ mu",
+  "Enter the Maison.": "Hyɛ Maison no mu.",
+  "The Maison Passport": "Maison Passport",
+  "Your story within the house": "Wo abakɔsɛm wɔ Maison no mu",
+  "Your private record of discoveries, milestones, growth, and achievements. Keep your progress personal, or choose to join the Growth Leaderboard under a display alias. Participation is optional.": "Wo koko wo kokoɔ, nkɔsoɔ ne nkonimdi ho kyerɛwtohɔ a ɛyɛ wo dea. Wubetumi de wo nkɔsoɔ asie wo nko ara, anaa wode din foforo akɔ Growth Leaderboard no mu. Ɛnyɛ nhyɛ sɛ wubɛka ho.",
+  "Open your Passport ↗": "Bue wo Passport ↗",
+  "No address. It finds you.": "A address biara nni hɔ. Ɛno ara na ɛbɛhwehwɛ wo.",
+  "The rooms": "Nneɛma dan ahorow",
+  "Room I · 06 pieces": "Dan I · nneɛma 06",
+  "Room II · 05 pieces": "Dan II · nneɛma 05",
+  "Room III · 06 pieces": "Dan III · nneɛma 06",
+  "Room IV · 05 pieces": "Dan IV · nneɛma 05"
 }

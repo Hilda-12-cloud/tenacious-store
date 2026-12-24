@@ -22,6 +22,9 @@ The view includes a private passport number, membership record, paid-purchase an
 
 The Passport also displays read-only discovery stamps from `GET /customer/discovery-passport`. Signed-in customers' explicit room selections are recorded through `POST /customer/discovery-passport/events`; anonymous browsing is not recorded. Discovery events award zero points and have no loyalty effect. Growth points and achievements do not issue discounts or reward codes. VIP and loyalty policy remain separate.
 
+## Browser coverage
+The Playwright House test verifies the four open rooms and all 22 existing product links, then simulates a signed-in customer entering Winter Silk and confirms the private discovery event is sent with zero growth points and no loyalty effect. The Passport test covers the passport number, achievement gallery, discovery stamps, all three Spirit badge states, alias privacy settings, and explicit leaderboard opt-in.
+
 ## Localization gate
 The new House page's editorial copy has not yet received reviewed translations. It is temporarily excluded from the Twi static-copy audit rather than falsely reported as translated. The Maison Passport label is treated as a brand feature name. Do not describe the new House editorial copy as localized or release it to all language audiences until the seven published locale catalogs and a fluent Ghanaian Akan review have been completed.
 

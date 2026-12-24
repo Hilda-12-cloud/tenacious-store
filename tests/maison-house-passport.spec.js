@@ -85,3 +85,32 @@ test("Maison House loads the shared language selector and supports French and Ar
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { name: "ادخل إلى ميزون." })).toBeVisible();
 });
+
+
+test("private preview Passport uses demo data and never calls the live Worker", async ({ page }) => {
+  let liveWorkerRequests = 0;
+  await page.addInitScript(() => { window.__MAISON_PREVIEW_TEST_MODE__ = true; });
+  await page.route("https://tenacious-payments.hildaocran3.workers.dev/**", async route => {
+    liveWorkerRequests += 1;
+    return route.abort();
+  });
+  await page.goto("/account.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#dashboard")).toBeVisible();
+  await expect(page.locator(".maison-preview-ribbon")).toContainText("Demo data only");
+  await page.getByRole("tab", { name: "Maison Passport" }).click();
+  await expect(page.locator("#account-content")).toContainText("MT-PREVIEW-0001");
+  await expect(page.locator("#account-content")).toContainText("Achievement Gallery");
+  await expect(page.locator("#account-content")).toContainText("Discovery record");
+  await expect(page.locator("#account-content")).toContainText("Tenacious Spirit");
+  await page.locator(".passport-privacy-form input[type=text]").fill("PreviewGuest");
+  await page.locator(".passport-optin input").check();
+  await page.getByRole("button", { name: "Save privacy settings" }).click();
+  await expect(page.locator(".passport-note")).toContainText("saved");
+  await expect(page.locator(".passport-leaderboard")).toContainText("PreviewGuest");
+  expect(liveWorkerRequests).toBe(0);
+});
+
+test("language selector names Twi/Akan to match backend-supported language", async ({ page }) => {
+  await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#tenacious-language option[value='tw']")).toHaveText("Twi / Akan");
+});

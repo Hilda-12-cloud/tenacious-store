@@ -2763,5 +2763,16 @@
   "This verification link is missing or has expired. Request a new link.": "Ce lien de vérification est introuvable ou a expiré. Demandez un nouveau lien.",
   "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Votre lien de connexion sécurisé est prêt. Sélectionnez Confirmer et se connecter pour continuer.",
   "Add a passkey": "Ajouter une clé d’accès",
-  "Sign in with a passkey": "Se connecter avec une clé d’accès"
+  "Sign in with a passkey": "Se connecter avec une clé d’accès",
+  "Enter the Maison.": "Entrez dans la Maison.",
+  "The Maison Passport": "Le Passeport Maison",
+  "Your story within the house": "Votre histoire au sein de la Maison",
+  "Your private record of discoveries, milestones, growth, and achievements. Keep your progress personal, or choose to join the Growth Leaderboard under a display alias. Participation is optional.": "Votre registre privé de découvertes, d’étapes, de progression et de réussites. Gardez votre parcours privé ou choisissez de rejoindre le classement de progression sous un pseudonyme. La participation est facultative.",
+  "Open your Passport ↗": "Ouvrir votre Passeport ↗",
+  "No address. It finds you.": "Aucune adresse. Elle vous trouve.",
+  "The rooms": "Les salles",
+  "Room I · 06 pieces": "Salle I · 06 pièces",
+  "Room II · 05 pieces": "Salle II · 05 pièces",
+  "Room III · 06 pieces": "Salle III · 06 pièces",
+  "Room IV · 05 pieces": "Salle IV · 05 pièces"
 }

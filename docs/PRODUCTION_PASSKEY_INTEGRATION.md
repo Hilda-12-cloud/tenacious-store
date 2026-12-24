@@ -54,7 +54,7 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Physical-device WebAuthn registration and authentication have already been exercised by the founder across Android devices, including a family member's phone, in the prior passkey testing sessions. The founder has explicitly confirmed these tests were completed; do not ask for repeated device ceremonies. The automated smoke test remains supplementary evidence. If the relying-party hostname or origin is changed after those tests, verify the final hostname configuration without repeating the full test suite.
 
 ## Deployment and rollback gates
-- Take and verify a production D1 backup and preserve current Worker version/configuration.
+- Preserve the verified production D1 backup object and current Worker version/configuration. The isolated restore rehearsal has passed; production remains unchanged.
 - Deploy to a separate production-like environment first, using a test customer and separate D1.
 - Run all automated and manual acceptance tests.
 - Apply additive migration only after schema/backup review.
@@ -63,7 +63,7 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 
 ## Remaining release gates
 - A maintained commerce Worker source now exists at `workers/production/worker.js`, with Wrangler resource configuration, syntax/route tests, a dry-run build, and a manual-only production deploy workflow. The live production Worker has **not** been changed; the manual deploy gate is not being used.
-- A production D1 export/backup and restore rehearsal are still required before applying the additive passkey migration or deploying the production passkey service.
+- Production D1 backup and isolated restore rehearsal completed on 2026-12-24. The SQL backup was stored in the dedicated R2 backup bucket and restored into `tenacious-commerce-restore-test`, never into production. The restored database matched production schema objects exactly (105 objects), all 54 user-table row counts matched (626 total rows), and both databases reported zero foreign-key violations. Production D1 was read-only throughout the rehearsal.
 - Verify the staged `api.maisontenacious.com/*` Worker route configuration, then create the required proxied DNS record and deploy only after the production backup/restore rehearsal and release approval. The existing storefront API base must remain unchanged until the new hostname is verified.
 - Record the founder-confirmed physical-device registration, authentication, email-link recovery, and logout/replay tests as completed. Do not repeat them unless the final RP ID/origin configuration changes or a specific failure is found.
 - The maintained commerce Worker source retires legacy six-digit verification endpoints, but that change is staged only; the currently deployed production Worker continues unchanged until a separately approved release.

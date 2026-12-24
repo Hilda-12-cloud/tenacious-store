@@ -16,10 +16,11 @@ The authenticated My Account Passport view consumes the staged backend routes fr
 - `GET /customer/growth-profile`
 - `PATCH /customer/growth-profile`
 - `GET /customer/leaderboard`
+- `GET /customer/discovery-passport`
 
 The view includes a private passport number, membership record, paid-purchase and gifting milestones, achievement gallery, Growth balance, Rising Spirit / Steadfast Spirit / Tenacious Spirit badges, and an optional Growth Leaderboard. Leaderboard participation is off by default and requires a customer-selected alias. The UI never submits a real name or email as the leaderboard identity.
 
-Growth points and achievements do not issue discounts or reward codes. VIP and loyalty policy remain separate.
+The Passport also displays read-only discovery stamps from `GET /customer/discovery-passport`. Discovery events currently award zero points and have no loyalty effect. Growth points and achievements do not issue discounts or reward codes. VIP and loyalty policy remain separate.
 
 ## Localization gate
 The new House page's editorial copy has not yet received reviewed translations. It is temporarily excluded from the Twi static-copy audit rather than falsely reported as translated. The Maison Passport label is treated as a brand feature name. Do not describe the new House editorial copy as localized or release it to all language audiences until the seven published locale catalogs and a fluent Ghanaian Akan review have been completed.

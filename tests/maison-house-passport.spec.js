@@ -3,6 +3,12 @@ const { test, expect } = require("@playwright/test");
 const API = "https://tenacious-payments.hildaocran3.workers.dev";
 
 test("Maison house opens four rooms with all 22 existing product links", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("tenaciousCustomerSession", "passport-test-session"));
+  let recordedDiscovery = null;
+  await page.route(API + "/customer/discovery-passport/events", async route => {
+    recordedDiscovery = route.request().postDataJSON();
+    return route.fulfill({status:201,contentType:"application/json",body:JSON.stringify({ok:true,points_awarded:0,loyalty_effect:false})});
+  });
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Enter the Maison." })).toBeVisible();
   await expect(page.locator(".door")).toHaveCount(4);
@@ -13,6 +19,10 @@ test("Maison house opens four rooms with all 22 existing product links", async (
   await expect(page.locator("#orbit .product")).toHaveCount(6);
   await expect(page.locator("#phoenix-room .product")).toHaveCount(5);
   await expect(page.getByRole("link", { name: /Open your Passport/ })).toHaveAttribute("href", "account.html");
+  const discoveryRequest = page.waitForRequest(request => request.url() === API + "/customer/discovery-passport/events" && request.method() === "POST");
+  await page.locator('.door[href="#winter-silk"]').click();
+  await discoveryRequest;
+  expect(recordedDiscovery).toEqual({event_type:"collection_explored",reference_key:"winter-silk"});
 });
 
 test("Maison Passport renders achievements and saves optional leaderboard privacy settings", async ({ page }) => {

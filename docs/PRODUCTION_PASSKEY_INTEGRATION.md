@@ -30,7 +30,7 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - `customer_auth_codes` has the existing one-time email-link fields, including `consumed_at`, `failed_attempts`, and `expires_at`.
 
 ## Additive D1 migration
-`migrations/production-passkeys/0001_passkeys.sql` creates only passkey-specific tables and indexes. It is deliberately not applied. Align the passkey credential `customer_id` with the verified `TEXT` customer ID and add an FK to `customers(id)` with `ON DELETE CASCADE`. Before applying, take and verify a D1 backup/restore. Do not modify or backfill existing customer/session rows.
+`migrations/production-passkeys/0001_passkeys.sql` creates only passkey-specific tables and indexes. It is deliberately not applied. Align the passkey credential `customer_id` with the verified `TEXT` customer ID and add an FK to `customers(id)` with `ON DELETE CASCADE`. Before applying to production, take and verify a D1 backup/restore. The migration has now also been rehearsed against the restored production snapshot in `tenacious-commerce-restore-test`: it added exactly five passkey tables and their indexes, preserved all 54 existing table row counts and existing schema objects, left all five passkey tables empty, and produced zero foreign-key violations. Do not modify or backfill existing customer/session rows.
 
 ## Mandatory acceptance tests before production deployment
 - Existing email-link request, confirmation, session creation, account dashboard, orders and logout still pass.
@@ -57,13 +57,13 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Preserve the verified production D1 backup object and current Worker version/configuration. The isolated restore rehearsal has passed; production remains unchanged.
 - Deploy to a separate production-like environment first, using a test customer and separate D1.
 - Run all automated and manual acceptance tests.
-- Apply additive migration only after schema/backup review.
+- Apply the already rehearsed additive migration only after final production schema/backup review and explicit release approval.
 - Deploy Worker and storefront as a coordinated, reversible release; verify health and existing email-link login immediately.
 - Keep passkey UI feature-flagged until live smoke tests pass. Rollback must disable passkey routes/UI without deleting passkey rows or touching customer sessions/orders.
 
 ## Remaining release gates
 - A maintained commerce Worker source now exists at `workers/production/worker.js`, with Wrangler resource configuration, syntax/route tests, a dry-run build, and a manual-only production deploy workflow. The live production Worker has **not** been changed; the manual deploy gate is not being used.
-- Production D1 backup and isolated restore rehearsal completed on 2026-12-24. The SQL backup was stored in the dedicated R2 backup bucket and restored into `tenacious-commerce-restore-test`, never into production. The restored database matched production schema objects exactly (105 objects), all 54 user-table row counts matched (626 total rows), and both databases reported zero foreign-key violations. Production D1 was read-only throughout the rehearsal.
+- Production D1 backup and isolated restore rehearsal completed on 2026-12-24. The SQL backup was stored in the dedicated R2 backup bucket and restored into `tenacious-commerce-restore-test`, never into production. The restored database matched production schema objects exactly (105 objects), all 54 user-table row counts matched (626 total rows), and both databases reported zero foreign-key violations. The additive passkey migration was then applied only to the restored test database: it added five passkey tables and their indexes, preserved all original schema objects and row counts, and left the five new tables empty. Production D1 remained read-only throughout.
 - Verify the staged `api.maisontenacious.com/*` Worker route configuration, then create the required proxied DNS record and deploy only after the production backup/restore rehearsal and release approval. The existing storefront API base must remain unchanged until the new hostname is verified.
 - Record the founder-confirmed physical-device registration, authentication, email-link recovery, and logout/replay tests as completed. Do not repeat them unless the final RP ID/origin configuration changes or a specific failure is found.
 - The maintained commerce Worker source retires legacy six-digit verification endpoints, but that change is staged only; the currently deployed production Worker continues unchanged until a separately approved release.

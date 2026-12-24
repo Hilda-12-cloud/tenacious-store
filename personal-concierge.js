@@ -54,6 +54,30 @@
     if(!products||!products.length){const p=document.createElement("p");p.className="sub";p.textContent="No clear catalogue matches yet. Try another category or tell the Concierge a little more.";target.appendChild(p);}
   }
   function selectedCategories(){return Array.from($("categories").querySelectorAll("input[name=categories]:checked")).map(o=>o.value);}
+  function currentPreferences(){
+    const sizes={};$("sizes").value.split(",").forEach(part=>{const pair=part.split(":");if(pair.length>1&&pair[0].trim())sizes[pair[0].trim().toLowerCase()]=pair.slice(1).join(":").trim();});
+    return {
+      preferred_categories:selectedCategories(),
+      preferred_colours:$("colours").value.split(",").map(x=>x.trim()).filter(Boolean),
+      usual_sizes:sizes,
+      style_notes:$("notes").value,
+      budget_min_minor:$("budget-min").value===""?null:Math.round(Number($("budget-min").value)*100),
+      budget_max_minor:$("budget-max").value===""?null:Math.round(Number($("budget-max").value)*100),
+      currency:$("currency").value
+    };
+  }
+  async function askConcierge(message, requestType){
+    if(window.MAISON_PREVIEW_DEMO){
+      const response=await fetch("https://tenacious-concierge-preview.hildaocran3.workers.dev/recommend",{
+        method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",
+        body:JSON.stringify({message,request_type:requestType,preferences:currentPreferences()})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.message||data.error||("Concierge request failed ("+response.status+")"));
+      return data;
+    }
+    return api("/customer/concierge/ask",{method:"POST",body:JSON.stringify({message,request_type:requestType})});
+  }
   async function loadProfile(){
     const data=await api("/customer/style-mirror");
     const p=data.profile||{};
@@ -90,7 +114,7 @@
   $("concierge-form").addEventListener("submit",async event=>{
     event.preventDefault();const message=$("message").value.trim();if(message.length<3)return;
     addBubble("user",message);$("message").value="";$("ask-concierge").disabled=true;status("chat-status","Your Concierge is considering the request…");$("recommendations").replaceChildren();
-    try{const data=await api("/customer/concierge/ask",{method:"POST",body:JSON.stringify({message,request_type:$("request-type").value})});addBubble("assistant",data.answer||"I’m here to help you explore the Maison.");renderProducts($("recommendations"),data.recommendations||[]);if(data.follow_up_question)addBubble("assistant",data.follow_up_question);status("chat-status",data.basis==="preview_demo_catalogue"?"Preview demonstration using sample catalogue pieces. Live availability is not confirmed.":"Recommendations are based on the active Maison catalogue.");}
+    try{const data=await api("/customer/concierge/ask",{method:"POST",body:JSON.stringify({message,request_type:$("request-type").value})});addBubble("assistant",data.answer||"I’m here to help you explore the Maison.");renderProducts($("recommendations"),data.recommendations||[]);if(data.follow_up_question)addBubble("assistant",data.follow_up_question);status("chat-status",data.note|| (String(data.basis||"").startsWith("preview_")?"AI-assisted preview using a sample catalogue. Live availability is not confirmed.":"Recommendations are based on the active Maison catalogue."));}
     catch(error){status("chat-status",error.message);addBubble("assistant","I couldn’t complete that request just now. Please try again shortly.");}
     finally{$("ask-concierge").disabled=false;}
   });

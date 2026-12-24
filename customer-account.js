@@ -396,6 +396,18 @@
       return;
     }
 
+    if (view === "passport") {
+      const panel = makeElement("section", "panel");
+      panel.setAttribute("aria-label", "Maison Passport");
+      content.appendChild(panel);
+      if (window.MaisonPassport && typeof window.MaisonPassport.render === "function") {
+        window.MaisonPassport.render(panel, sessionStorage.getItem(SESSION_KEY) || "");
+      } else {
+        panel.appendChild(makeElement("p", "empty", "The Maison Passport is temporarily unavailable."));
+      }
+      return;
+    }
+
     if (view === "orders" || view === "tracking") {
       const panel = makeElement("section", "panel");
       panel.appendChild(makeElement("h2", "", view === "orders" ? "My orders" : "Shipment tracking"));

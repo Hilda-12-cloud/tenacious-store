@@ -26,7 +26,7 @@ const CATALOGUE = [
 ];
 const RATE = new Map();
 function reply(body, status, origin) {
-  return new Response(JSON.stringify(body), { status, headers: {
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "access-control-allow-origin": origin,

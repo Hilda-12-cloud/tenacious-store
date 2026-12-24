@@ -22,27 +22,27 @@
   // Customer-facing Maison names are presentation-only; technical cart identity stays intact.
   const maisonProductNameEntries = [
     [["All-Over Print Large Tote Bag w/ Pocket", "All-Over Print Large Tote Bag"], "The Vesper — Signature Carryall"],
-    [["All-Over Print Recycled Long Sleeve Crop Top"], "The Forme — Sculpted Crop"],
-    [["All-Over Print Women's Pajama Shorts", "All-Over Print Women’s Pajama Shorts"], "The Nocturne — Lounge Short"],
-    [["All-Over Print Youth Cotton Crew Neck T-Shirt"], "The Petite Form — Cotton Tee"],
+    [["All-Over Print Recycled Long Sleeve Crop Top", "Recycled Long Sleeve Crop Top"], "The Forme — Sculpted Crop"],
+    [["All-Over Print Women's Pajama Shorts", "All-Over Print Women’s Pajama Shorts", "Women's Pajama Shorts"], "The Nocturne — Lounge Short"],
+    [["All-Over Print Youth Cotton Crew Neck T-Shirt", "Youth Cotton Crew Neck T-Shirt"], "The Petite Form — Cotton Tee"],
     [["Embroidered Premium Sherpa Blanket"], "The Serein — Embroidered Throw"],
     [["Classic Dad Hat"], "The Insignia — Cotton Cap"],
-    [["All-Over Print Recycled High-Waisted Bikini"], "The Néréide — High-Waist Bikini"],
+    [["All-Over Print Recycled High-Waisted Bikini", "Recycled High-Waisted Bikini"], "The Néréide — High-Waist Bikini"],
     [["All-Over Print Recycled Unisex Hoodie"], "The Aurelian — Recycled Hoodie"],
-    [["Snap Case for iPhone"], "The Étoile — Signature Case"],
+    [["Snap Case for iPhone", "Snap Case"], "The Étoile — Signature Case"],
     [["Laptop Sleeve"], "The Folio — Protective Sleeve"],
-    [["All-Over Print Men's Rash Guard", "All-Over Print Men’s Rash Guard"], "The Tidal — Men's Swim Layer"],
+    [["All-Over Print Men's Rash Guard", "All-Over Print Men’s Rash Guard", "Men's Rash Guard"], "The Tidal — Men's Swim Layer"],
     [["All-Over Print Neck Gaiter"], "The Veil — Convertible Gaiter"],
     [["Organic Ribbed Beanie"], "The Ruelle — Ribbed Beanie"],
     [["Round Mouse Pad"], "The Meridian — Circular Desk Mat"],
     [["Unisex Oversized Tie-Dye T-Shirt"], "The Chromatique — Oversized Tee"],
     [["Toddler Pullover Fleece Hoodie"], "The Petit Atelier — Fleece Hoodie"],
-    [["Travel Mug with a Handle"], "The Passage — Travel Vessel"],
+    [["Travel Mug with a Handle", "Travel Mug with Handle"], "The Passage — Travel Vessel"],
     [["Unisex Organic Raglan Sweatshirt"], "The Héritage — Organic Sweatshirt"],
     [["Unisex Urban Sweatpants"], "The Continuance — Fleece Trouser"],
     [["White Glossy Mug"], "The Stillpoint — Ceramic Cup"],
     [["Women's Columbia Fleece Vest", "Women’s Columbia Fleece Vest"], "The Altitude — Fleece Gilet"],
-    [["All-Over Print Women's Rash Guard", "All-Over Print Women’s Rash Guard"], "The Selene — Women's Swim Layer"]
+    [["All-Over Print Women's Rash Guard", "All-Over Print Women’s Rash Guard", "Women's Rash Guard"], "The Selene — Women's Swim Layer"]
   ];
   function normalizeMaisonProductName(value) {
     return String(value || "").normalize("NFKC").toLocaleLowerCase("en")

@@ -26,7 +26,7 @@ The Passport also displays read-only discovery stamps from `GET /customer/discov
 The Playwright House test verifies the four open rooms and all 22 existing product links, then simulates a signed-in customer entering Winter Silk and confirms the private discovery event is sent with zero growth points and no loyalty effect. The Passport test covers the passport number, achievement gallery, discovery stamps, all three Spirit badge states, alias privacy settings, and explicit leaderboard opt-in.
 
 ## Localization gate
-The new House page's editorial copy has not yet received reviewed translations. It is temporarily excluded from the Twi static-copy audit rather than falsely reported as translated. The Maison Passport label is treated as a brand feature name. Do not describe the new House editorial copy as localized or release it to all language audiences until the seven published locale catalogs and a fluent Ghanaian Akan review have been completed.
+House editorial copy is now present in all seven published locale catalogs (English, French, Spanish, German, Portuguese, Arabic, and Twi), with matching key structures and automated coverage. These translations are machine-drafted, not certified human translations. In particular, the Twi copy still requires review by a fluent Ghanaian Akan speaker before it is represented as fully reviewed or final. The Maison Passport label is treated as a brand feature name.
 
 ## Release safety
 This branch is a draft preview. It requires the coordinated backend/storefront release: the Passport UI depends on PR #5's API routes and additive schema. No production Worker, D1 migration, DNS route, or live storefront deployment is performed by this branch.

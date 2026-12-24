@@ -88,6 +88,7 @@ IGNORED_NAMES = {
     "@TENACIOUS — MAISON D'ARTISANAT & ECOSYSTEM",
     "MAISON TENACIOUS · RESILIENT BY CHOICE",
     "Enter the House",
+    "Enter the House →",
     "Maison Passport",
     "MAISON TENACIOUS",
     "Maison Tenacious — enter the house",

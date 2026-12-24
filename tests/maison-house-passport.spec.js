@@ -69,3 +69,19 @@ test("Maison Passport renders achievements and saves optional leaderboard privac
   expect(savedProfile).toEqual({display_alias:"HouseGuest",leaderboard_opt_in:true});
   await expect(page.locator(".passport-leaderboard")).toContainText("HouseGuest");
 });
+
+test("Maison House loads the shared language selector and supports French and Arabic RTL", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("tenaciousLanguage", "en");
+    sessionStorage.setItem("tenaciousLanguage", "en");
+  });
+  await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+  await selector.selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Entrez dans la Maison." })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await selector.selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "ادخل إلى ميزون." })).toBeVisible();
+});

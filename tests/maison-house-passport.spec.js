@@ -18,7 +18,7 @@ test("Maison house opens four rooms with all 22 existing product links", async (
   await expect(page.locator("#two-moon-night .product")).toHaveCount(5);
   await expect(page.locator("#orbit .product")).toHaveCount(6);
   await expect(page.locator("#phoenix-room .product")).toHaveCount(5);
-  await expect(page.getByRole("link", { name: /Open your Passport/ })).toHaveAttribute("href", "account.html");
+  await expect(page.getByRole("link", { name: /Open your Passport/ })).toHaveAttribute("href", "account.html#passport");
   const discoveryRequest = page.waitForRequest(request => request.url() === API + "/customer/discovery-passport/events" && request.method() === "POST");
   await page.locator('.door[href="#winter-silk"]').click();
   await discoveryRequest;
@@ -94,10 +94,10 @@ test("private preview Passport uses demo data and never calls the live Worker", 
     liveWorkerRequests += 1;
     return route.abort();
   });
-  await page.goto("/account.html", { waitUntil: "domcontentloaded" });
+  await page.goto("/account.html#passport", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#dashboard")).toBeVisible();
   await expect(page.locator(".maison-preview-ribbon")).toContainText("Demo data only");
-  await page.getByRole("tab", { name: "Maison Passport" }).click();
+  await expect(page.getByRole("tab", { name: "Maison Passport" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#account-content")).toContainText("MT-PREVIEW-0001");
   await expect(page.locator("#account-content")).toContainText("Achievement Gallery");
   await expect(page.locator("#account-content")).toContainText("Discovery record");

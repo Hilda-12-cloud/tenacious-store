@@ -93,9 +93,9 @@
 
   const suggestions = element("div", "hilda-suggestions");
   const suggestionKeys = [
+    "Show me around the Maison.",
     "What makes Maison Tenacious different?",
-    "Can you recommend a product?",
-    "Tell me about shipping and returns."
+    "How can I get personal style recommendations?"
   ];
   const suggestionButtons = suggestionKeys.map(function (key) {
     const button = element("button", "hilda-suggestion");
@@ -134,8 +134,8 @@
     launcher.title = translate("Open Hilda concierge");
     launcher.setAttribute("aria-label", translate("Open Hilda concierge"));
     launcherInvitation.textContent = translate("Speak with Hilda");
-    panel.setAttribute("aria-label", translate("HILDA — The @TENACIOUS AI Concierge"));
-    subtitle.textContent = translate("The @TENACIOUS AI Concierge");
+    panel.setAttribute("aria-label", translate("Hilda — Your Maison Guide"));
+    subtitle.textContent = translate("Your guide to Maison Tenacious");
     clearButton.textContent = translate("Clear chat");
     clearButton.setAttribute("aria-label", translate("Clear chat"));
     closeButton.textContent = "×";
@@ -215,7 +215,9 @@
     }, 35000);
 
     try {
-      const response = await fetch(API_BASE_URL + "/chat", {
+      const response = window.MAISON_PREVIEW_DEMO
+        ? new Response(JSON.stringify({ reply: /room|show me around|discover/i.test(content) ? "Welcome in. Maison Tenacious is arranged as four rooms: Winter Silk, Two-Moon Night, Orbit and Phoenix Room. Each has its own character, so you can explore at your own pace." : /personal|style|wardrobe|recommend/i.test(content) ? "For recommendations shaped around your preferences, open the Personal Concierge. It can use the preferences you choose to share and the current Maison catalogue. Your choices remain under your control." : /different|maison|brand/i.test(content) ? "Maison Tenacious brings considered design and distinctive expression together under the line Resilient by Choice. We believe the smallest detail deserves consideration." : "I can help you explore Maison Tenacious, understand how the store works, and find the right place to continue. For personal product recommendations, the Personal Concierge is available separately." }), { status: 200, headers: { "Content-Type": "application/json" } })
+        : await fetch(API_BASE_URL + "/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: requestController.signal,

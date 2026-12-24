@@ -22,7 +22,8 @@ test("approved passkey service reveals the passkey sign-in control", async ({ pa
   }));
   await page.goto("/account.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#passkey-signin")).toBeVisible();
-  await expect(page.locator("#passkey-register")).toHaveAttribute("hidden", "");
+  await expect(page.locator("#dashboard")).toBeHidden();
+  await expect(page.locator("#passkey-register")).not.toHaveAttribute("hidden");
 });
 
 test("stale customer sessions are told to reauthenticate before passkey registration", async ({ page }) => {
@@ -44,11 +45,23 @@ test("stale customer sessions are told to reauthenticate before passkey registra
     headers: { "access-control-allow-origin": "*", "content-type": "application/json" },
     body: JSON.stringify({ status: "ok", service: "passkeys" })
   }));
-  await page.route(PASSKEY_API + "/customer/passkeys/register/options", route => route.fulfill({
-    status: 403,
-    headers: { "access-control-allow-origin": "*", "content-type": "application/json" },
-    body: JSON.stringify({ error: "recent_authentication_required" })
-  }));
+  await page.route(PASSKEY_API + "/customer/passkeys/register/options", route => {
+    if (route.request().method() === "OPTIONS") {
+      return route.fulfill({
+        status: 204,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "POST,OPTIONS",
+          "access-control-allow-headers": "Authorization,Content-Type"
+        }
+      });
+    }
+    return route.fulfill({
+      status: 403,
+      headers: { "access-control-allow-origin": "*", "content-type": "application/json" },
+      body: JSON.stringify({ error: "recent_authentication_required" })
+    });
+  });
   await page.goto("/account.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#dashboard")).toBeVisible();
   await page.locator("#passkey-register").click();

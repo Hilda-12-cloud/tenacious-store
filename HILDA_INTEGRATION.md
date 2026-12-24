@@ -101,3 +101,11 @@ deployed `/health` response reports `aiConfigured: true`; no credentials are
 needed in this repository. Confirm Worker data-retention policy and any
 knowledge-base changes with its operator; this frontend does not independently
 verify that knowledge base or the accuracy of generated answers.
+
+## Personal Concierge preview service
+
+- Isolated AI Worker: `https://tenacious-concierge-preview.hildaocran3.workers.dev`
+- Source: `workers/preview/personal-concierge.js`
+- Endpoint: `POST /recommend` (AI binding; exact private-preview origin only)
+- The preview service receives only the visitor's chosen Style Mirror fields and request text. It uses a curated sample catalogue, validates every recommended product key against that catalogue, and does not read production customer records, order data, D1, or payments.
+- Preview recommendations are AI-assisted but are not live-stock, live-price, fit, or delivery confirmations. The production Personal Concierge uses the existing authenticated customer API, saved customer preferences, and active catalogue.

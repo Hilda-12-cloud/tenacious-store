@@ -2761,5 +2761,7 @@
   "Sending your secure sign-in link…": "جارٍ إرسال رابط تسجيل الدخول الآمن…",
   "This verification link could not be confirmed. Request a new link.": "تعذّر تأكيد رابط التحقق هذا. اطلب رابطًا جديدًا.",
   "This verification link is missing or has expired. Request a new link.": "رابط التحقق هذا غير موجود أو انتهت صلاحيته. اطلب رابطًا جديدًا.",
-  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "رابط تسجيل الدخول الآمن جاهز. اختر «تأكيد وتسجيل الدخول» للمتابعة."
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "رابط تسجيل الدخول الآمن جاهز. اختر «تأكيد وتسجيل الدخول» للمتابعة.",
+  "Add a passkey": "إضافة مفتاح مرور",
+  "Sign in with a passkey": "تسجيل الدخول باستخدام مفتاح مرور"
 }

@@ -146,7 +146,18 @@ test("Winter Silk presents the Maison name for the recycled hoodie", async ({ pa
 
 
 test("Personal Concierge and Wardrobe Architect work safely with preview fixtures", async ({ page }) => {
+  let conciergePayload;
   await page.addInitScript(() => { window.__MAISON_PREVIEW_TEST_MODE__ = true; });
+  await page.route("https://tenacious-concierge-preview.hildaocran3.workers.dev/recommend", async route => {
+    conciergePayload = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      answer: "I used your saved preferences to shape this accessory edit.",
+      recommendations: [{ product_key: "demo-vesper", product_name: "The Vesper — Signature Carryall", category: "accessories", facts: "A spacious tote for daily essentials." }],
+      follow_up_question: "Would you prefer a more structured or relaxed carryall?",
+      basis: "preview_ai_sample_catalogue",
+      note: "AI-assisted preview using a sample catalogue. Live availability is not confirmed."
+    }) });
+  });
   await page.goto("/personal-concierge.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "The Personal Concierge" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your Style Mirror" })).toBeVisible();
@@ -164,7 +175,8 @@ test("Personal Concierge and Wardrobe Architect work safely with preview fixture
   await expect(page.locator("#wardrobe-results")).toContainText("The Vesper");
   await page.locator("#message").fill("I would like an understated everyday bag.");
   await page.getByRole("button", { name: "Ask the Concierge" }).click();
-  await expect(page.locator("#chat-log")).toContainText("Minimal pieces for everyday use");
+  await expect(page.locator("#chat-log")).toContainText("I used your saved preferences to shape this accessory edit.");
   await expect(page.locator("#recommendations")).toContainText("The Vesper");
   await expect(page.locator("#chat-status")).toContainText("sample catalogue");
+  expect(conciergePayload).toMatchObject({ request_type: "product_advice", preferences: { preferred_categories: ["apparel", "accessories"], preferred_colours: ["black", "ivory"], style_notes: "Minimal pieces for everyday use" } });
 });

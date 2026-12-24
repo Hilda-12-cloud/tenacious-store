@@ -12,7 +12,7 @@
 @media(max-width:850px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.door{min-height:290px}}
 @media(max-width:520px){.shell{width:min(100% - 28px,1200px)}.top{align-items:flex-start}.top nav{gap:12px;font-size:8px}.intro{padding:54px 0 36px}.doors{gap:9px}.door{min-height:245px;padding:16px 12px}.door:before{left:12%;right:12%}.door h2{font-size:22px}.room-head,.passport{align-items:flex-start;flex-direction:column}.products{grid-template-columns:1fr}.passport{padding:24px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
+.threshold{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(5,5,12,.88);backdrop-filter:blur(12px);opacity:1;visibility:visible;transition:opacity .35s,visibility .35s}.threshold[hidden]{display:none}.threshold-panel{width:min(520px,100%);padding:clamp(28px,6vw,54px);text-align:center;border:1px solid rgba(201,162,75,.48);background:radial-gradient(ellipse at 50% 0,rgba(201,162,75,.12),transparent 62%),#0d0c17;box-shadow:0 24px 90px #0009}.threshold-kicker{font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}.threshold h2{font:clamp(32px,6vw,48px) Georgia,serif;font-weight:400;margin:18px 0 12px}.threshold p{font-size:12px;line-height:1.9;color:var(--muted);margin:0 auto 24px;max-width:390px}.threshold-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.threshold-actions button{border:1px solid var(--gold);background:var(--gold);color:var(--void);padding:13px 18px;font:10px Montserrat,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}.threshold-actions button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}.threshold[aria-hidden="true"]{display:none}@media(prefers-reduced-motion:reduce){.threshold{transition:none}}</style>
 </head>
 <body>
 <header class="shell top">
@@ -85,7 +85,49 @@
 </section>
 <section class="passport" style="margin-top:24px"><div><div class="eyebrow">A more personal discovery</div><h2>The Personal Concierge</h2><p>Explore product advice, personal styling and a Wardrobe Architect shaped around the preferences you choose to share.</p></div><a class="button" href="personal-concierge.html">Meet your Concierge ↗</a></section>
 </main>
+<div class="threshold" id="maisonWelcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="threshold-panel"><div class="threshold-kicker">Maison Tenacious · Resilient by Choice</div><h2 id="welcomeTitle">You found your way here.</h2><p>Welcome to the Maison. Take your time, follow your curiosity, and discover what each room has been made to hold.</p><div class="threshold-actions"><button type="button" id="welcomeEnter">Enter the House</button></div></div>
+</div>
+<div class="threshold" id="maisonDeparture" role="dialog" aria-modal="true" aria-labelledby="departureTitle" hidden>
+  <div class="threshold-panel"><div class="threshold-kicker">Until our paths cross again</div><h2 id="departureTitle">Every door leaves a story.</h2><p>Thank you for spending a moment with Maison Tenacious. Wherever you go next, carry your own sense of distinction with you. The house will be here when you return.</p><div class="threshold-actions"><button type="button" id="departureContinue">Continue</button><button type="button" class="secondary" id="departureStay">Stay a little longer</button></div></div>
+</div>
 <footer class="shell">MAISON TENACIOUS · RESILIENT BY CHOICE · THE HOUSE IS ALWAYS EVOLVING</footer>
+<script>
+(() => {
+  const welcome = document.getElementById("maisonWelcome");
+  const departure = document.getElementById("maisonDeparture");
+  const enter = document.getElementById("welcomeEnter");
+  const proceed = document.getElementById("departureContinue");
+  const stay = document.getElementById("departureStay");
+  let pendingHref = "";
+  if (welcome && !sessionStorage.getItem("maisonHouseWelcomed")) {
+    document.body.style.overflow = "hidden";
+    enter?.addEventListener("click", () => {
+      sessionStorage.setItem("maisonHouseWelcomed", "1");
+      welcome.hidden = true;
+      document.body.style.overflow = "";
+      document.getElementById("rooms")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    });
+  } else if (welcome) welcome.hidden = true;
+  document.querySelectorAll('a[href]').forEach(link => {
+    link.addEventListener("click", event => {
+      const href = link.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || link.target === "_blank" || link.hasAttribute("download") || link.closest("#maisonWelcome,#maisonDeparture")) return;
+      if (link.dataset.noFarewell !== undefined) return;
+      event.preventDefault();
+      pendingHref = link.href;
+      departure.hidden = false;
+      document.body.style.overflow = "hidden";
+      proceed?.focus();
+    });
+  });
+  proceed?.addEventListener("click", () => { if (pendingHref) location.assign(pendingHref); });
+  stay?.addEventListener("click", () => { pendingHref = ""; departure.hidden = true; document.body.style.overflow = ""; });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && departure && !departure.hidden) { pendingHref = ""; departure.hidden = true; document.body.style.overflow = ""; }
+  });
+})();
+</script>
 <script src="language.js"></script>
 <script src="maison-preview-demo.js"></script>
 <script>

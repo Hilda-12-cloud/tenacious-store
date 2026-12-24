@@ -152,7 +152,7 @@ test("Personal Concierge and Wardrobe Architect work safely with preview fixture
     conciergePayload = route.request().postDataJSON();
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
       answer: "I used your saved preferences to shape this accessory edit.",
-      recommendations: [{ product_key: "demo-vesper", product_name: "The Vesper — Signature Carryall", category: "accessories", facts: "A spacious tote for daily essentials." }],
+      recommendations: [{ product_key: "demo-vesper", product_name: "The Vesper — Signature Carryall", category: "accessories", facts: "A spacious tote for daily essentials.", href: "all-over-print-large-tote-bag.html" }],
       follow_up_question: "Would you prefer a more structured or relaxed carryall?",
       basis: "preview_ai_sample_catalogue",
       note: "AI-assisted preview using a sample catalogue. Live availability is not confirmed."
@@ -177,6 +177,7 @@ test("Personal Concierge and Wardrobe Architect work safely with preview fixture
   await page.getByRole("button", { name: "Ask the Concierge" }).click();
   await expect(page.locator("#chat-log")).toContainText("I used your saved preferences to shape this accessory edit.");
   await expect(page.locator("#recommendations")).toContainText("The Vesper");
+  await expect(page.locator("#recommendations a.product-result-link")).toHaveAttribute("href", "all-over-print-large-tote-bag.html");
   await expect(page.locator("#chat-status")).toContainText("sample catalogue");
   expect(conciergePayload).toMatchObject({ request_type: "product_advice", preferences: { preferred_categories: ["apparel", "accessories"], preferred_colours: ["black", "ivory"], style_notes: "Minimal pieces for everyday use" } });
 });

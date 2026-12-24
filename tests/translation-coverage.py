@@ -89,6 +89,8 @@ IGNORED_NAMES = {
     "MAISON TENACIOUS · RESILIENT BY CHOICE",
     "Enter the House",
     "Maison Passport",
+    "MAISON TENACIOUS",
+    "Maison Tenacious — enter the house",
 }
 VOID_ELEMENTS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",

@@ -35,6 +35,7 @@ test("Maison Passport renders achievements and saves optional leaderboard privac
     if (url.pathname === "/customer/passport") return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({passport:{number:"MT-TEST01",issued_at:"2026-01-01T00:00:00Z",member_since:"2026-01-01T00:00:00Z",display_name:"Maison Member",account_tier:"Standard",paid_purchases:2,gifts_sent:1,gifts_received:0,growth_points:12,badges:[{badge_key:"growth_10",status:"active"}],milestones:[{key:"first_purchase",label:"First Maison purchase",achieved:true,achieved_at:"2026-01-02T00:00:00Z"}]}})});
     if (url.pathname === "/customer/achievements") return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({summary:{earned:2,available:8},achievements:[{key:"growth_10",title:"Rising Spirit",description:"Reach 10 growth points.",category:"growth",status:"earned",earned_at:"2026-01-03T00:00:00Z"},{key:"five_purchases",title:"A Familiar Name",description:"Complete five paid Maison purchases.",category:"purchases",status:"locked"}]})});
     if (url.pathname === "/customer/growth") return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({points:12,badges:[{badge_key:"growth_10",status:"active"}]})});
+    if (url.pathname === "/customer/discovery-passport") return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({passport:{total_discoveries:3,stamps:[{event_type:"collection_explored",count:2,last_at:"2026-01-04T00:00:00Z"},{event_type:"journal_read",count:1,last_at:"2026-01-05T00:00:00Z"}],recent:[{event_type:"journal_read",reference_key:"atelier-journal-1",created_at:"2026-01-05T00:00:00Z"}],points_awarded:0,loyalty_effect:false}})});
     if (url.pathname === "/customer/growth-profile" && request.method() === "GET") return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(savedProfile)});
     if (url.pathname === "/customer/growth-profile" && request.method() === "PATCH") { savedProfile = request.postDataJSON(); return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,...savedProfile})}); }
     if (url.pathname === "/customer/leaderboard") return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({leaderboard:[{rank:1,alias:"HouseGuest",points:30}]})});
@@ -45,6 +46,9 @@ test("Maison Passport renders achievements and saves optional leaderboard privac
   await page.getByRole("tab", { name: "Maison Passport" }).click();
   await expect(page.locator("#account-content")).toContainText("MT-TEST01");
   await expect(page.locator("#account-content")).toContainText("Achievement Gallery");
+  await expect(page.locator("#account-content")).toContainText("Discovery record");
+  await expect(page.locator("#account-content")).toContainText("Atelier Journal");
+  await expect(page.locator("#account-content")).toContainText("Recorded discoveries");
   await expect(page.locator("#account-content")).toContainText("Rising Spirit");
   await expect(page.locator("#account-content")).toContainText("Steadfast Spirit");
   await expect(page.locator("#account-content")).toContainText("Tenacious Spirit");

@@ -2,6 +2,8 @@
   "use strict";
 
   const API_BASE_URL = "https://tenacious-hilda-ai.hildaocran3.workers.dev";
+  const PREVIEW_API_BASE_URL = "https://tenacious-hilda-preview.hildaocran3.workers.dev";
+  const PREVIEW_SITE = "feature-maison-house-passpor.tenacious-store.pages.dev";
   const SUPPORT_EMAIL = "support@maisontenacious.com";
   const ESCALATION_COPY =
     "For further assistance, please contact our dedicated support team at {email}. Our team handles customer enquiries through email.";
@@ -215,9 +217,11 @@
     }, 35000);
 
     try {
-      const response = window.MAISON_PREVIEW_DEMO
+      const previewSimulation = window.MAISON_PREVIEW_DEMO && window.location.hostname !== PREVIEW_SITE;
+      const serviceUrl = window.MAISON_PREVIEW_DEMO ? PREVIEW_API_BASE_URL : API_BASE_URL;
+      const response = previewSimulation
         ? new Response(JSON.stringify({ reply: /room|show me around|discover/i.test(content) ? "Welcome in. Maison Tenacious is arranged as four rooms: Winter Silk, Two-Moon Night, Orbit and Phoenix Room. Each has its own character, so you can explore at your own pace." : /personal|style|wardrobe|recommend/i.test(content) ? "For recommendations shaped around your preferences, open the Personal Concierge. It can use the preferences you choose to share and the current Maison catalogue. Your choices remain under your control." : /different|maison|brand/i.test(content) ? "Maison Tenacious brings considered design and distinctive expression together under the line Resilient by Choice. We believe the smallest detail deserves consideration." : "I can help you explore Maison Tenacious, understand how the store works, and find the right place to continue. For personal product recommendations, the Personal Concierge is available separately." }), { status: 200, headers: { "Content-Type": "application/json" } })
-        : await fetch(API_BASE_URL + "/chat", {
+        : await fetch(serviceUrl + "/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: requestController.signal,

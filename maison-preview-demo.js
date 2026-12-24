@@ -53,5 +53,11 @@
     ribbon.className = "maison-preview-ribbon";
     ribbon.textContent = "Private preview · Demo data only · Live account, orders and payments are disabled";
     document.body.prepend(ribbon);
+    if (location.pathname.endsWith("/checkout.html")) {
+      var pay = document.getElementById("pay-button");
+      if (pay) { pay.disabled = true; pay.textContent = "Payment disabled in preview"; }
+      var form = document.getElementById("checkout-form");
+      if (form) form.addEventListener("submit", function (event) { event.preventDefault(); window.alert("Checkout is disabled in this private preview. No order or payment can be placed."); });
+    }
   });
 })();

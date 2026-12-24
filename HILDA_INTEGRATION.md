@@ -1,12 +1,20 @@
-# HILDA — The @TENACIOUS AI Concierge
+# HILDA — The Maison Guide
 
-The storefront concierge is a static-site client for the existing Cloudflare
-Worker. It does not create, deploy, or modify a Worker and does not connect to
-the payments Worker.
+Hilda is the public Maison Guide. She welcomes visitors, explains the Maison,
+helps customers navigate the four rooms and Atelier Journal, and answers
+verified general brand and policy questions. She is deliberately distinct
+from the authenticated Personal Concierge, which uses customer-selected
+preferences and the active catalogue for individual shopping guidance.
 
 ## Connection
 
-- API base: `https://tenacious-hilda-ai.hildaocran3.workers.dev`
+- Production API base (unchanged): `https://tenacious-hilda-ai.hildaocran3.workers.dev`
+- Private preview API base: `https://tenacious-hilda-preview.hildaocran3.workers.dev`
+- The preview Worker is an isolated copy with the AI binding and preview-only
+  origin allowlist. It contains the updated Maison House knowledge and does not
+  change the production Hilda Worker.
+- Chat: `POST /chat`
+- Health: `GET /health`
 - Chat: `POST /chat`
 - Health: `GET /health`
 - The client sends the selected locale (`en`, `fr`, `es`, `de`, `pt`, `tw`, or
@@ -18,8 +26,11 @@ the payments Worker.
   endpoint accepts the official `https://maisontenacious.com` origin.
 
 The browser bundle contains the public API URL only; it has no API key or
-credential. Hilda is loaded by `language.js`, which is present on the
-customer-facing pages, including Journal pages. The UI follows the saved
+credential. Hilda is loaded by `language.js`, which is present on customer-facing pages,
+including the Maison House and the Personal Concierge page. On the private
+preview hostname, the client calls the isolated preview Worker; local browser
+tests use a deterministic preview fixture. The production site continues to
+use the existing production Hilda Worker. The UI follows the saved
 website language, changes direction for Arabic, and keeps chat history only in
 page memory. Reloading or leaving the page clears that client-side history.
 Messages are sent to the AI service to generate replies; visitors are told not
@@ -45,10 +56,10 @@ visible mail link to the approved support address. Its client also replaces
 recognized non-approved contact details in generated replies with the
 localized email escalation.
 
-The Hilda Worker is managed outside this repository. These response rules
-must also be configured in its system instructions and knowledge base by the
-Worker operator; a static-site deployment cannot change or guarantee the
-Worker's underlying knowledge.
+The production Hilda Worker remains managed separately and is not modified by
+this preview work. The isolated preview Worker carries the updated House and
+assistant-role knowledge. Its preview deployment is separate from the existing
+production Worker.
 
 ## Request and response
 

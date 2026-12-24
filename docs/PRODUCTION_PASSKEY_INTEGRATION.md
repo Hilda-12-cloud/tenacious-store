@@ -29,8 +29,10 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - `customer_sessions` has `id`, `customer_id` (FK to `customers(id)` with `ON DELETE CASCADE`), `token_hash` (unique), `expires_at`, `revoked_at`, and `created_at`.
 - `customer_auth_codes` has the existing one-time email-link fields, including `consumed_at`, `failed_attempts`, and `expires_at`.
 
-## Additive D1 migration
+## Additive D1 migrations
 `migrations/production-passkeys/0001_passkeys.sql` creates only passkey-specific tables and indexes. It is deliberately not applied. Align the passkey credential `customer_id` with the verified `TEXT` customer ID and add an FK to `customers(id)` with `ON DELETE CASCADE`. Before applying to production, take and verify a D1 backup/restore. The migration has now also been rehearsed against the restored production snapshot in `tenacious-commerce-restore-test`: it added exactly five passkey tables and their indexes, preserved all 54 existing table row counts and existing schema objects, left all five passkey tables empty, and produced zero foreign-key violations. Do not modify or backfill existing customer/session rows.
+
+`workers/production/migrations/0004_maison_discovery_passport.sql` adds the private `maison_discovery_events` table and customer-scoped indexes used by the Maison Passport Discovery Record. It constrains event types and reference length, cascades deletion with the customer record, and does not award growth points or affect VIP/loyalty status. It is staged only; it has not been applied to production. Its SQLite migration smoke coverage is included in `workers/production/test/migration_smoke.py`.
 
 ## Mandatory acceptance tests before production deployment
 - Existing email-link request, confirmation, session creation, account dashboard, orders and logout still pass.

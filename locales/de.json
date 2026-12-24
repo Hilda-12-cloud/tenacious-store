@@ -2761,5 +2761,7 @@
   "Sending your secure sign-in link…": "Ihr sicherer Anmeldelink wird gesendet…",
   "This verification link could not be confirmed. Request a new link.": "Dieser Bestätigungslink konnte nicht bestätigt werden. Fordern Sie einen neuen Link an.",
   "This verification link is missing or has expired. Request a new link.": "Dieser Bestätigungslink fehlt oder ist abgelaufen. Fordern Sie einen neuen Link an.",
-  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Ihr sicherer Anmeldelink ist bereit. Wählen Sie „Bestätigen und anmelden“, um fortzufahren."
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Ihr sicherer Anmeldelink ist bereit. Wählen Sie „Bestätigen und anmelden“, um fortzufahren.",
+  "Add a passkey": "Passkey hinzufügen",
+  "Sign in with a passkey": "Mit Passkey anmelden"
 }

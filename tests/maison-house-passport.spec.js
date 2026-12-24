@@ -1,9 +1,23 @@
+test("Maison House presents a welcome on arrival and a farewell before leaving", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem("maisonHouseWelcomed"));
+  await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "You found your way here." })).toBeVisible();
+  await page.getByRole("button", { name: "Enter the House" }).click();
+  await page.getByRole("link", { name: /Open your Passport/ }).click();
+  await expect(page.getByRole("heading", { name: "Every door leaves a story." })).toBeVisible();
+  await page.getByRole("button", { name: "Stay a little longer" }).click();
+  await expect(page.locator("#maisonDeparture")).toBeHidden();
+  await page.getByRole("link", { name: /Open your Passport/ }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/account\.html#passport$/);
+});
+
 const { test, expect } = require("@playwright/test");
 
 const API = "https://tenacious-payments.hildaocran3.workers.dev";
 
 test("Maison house opens four rooms with all 22 existing product links", async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem("tenaciousCustomerSession", "passport-test-session"));
+  await page.addInitScript(() => { sessionStorage.setItem("tenaciousCustomerSession", "passport-test-session"); sessionStorage.removeItem("maisonHouseWelcomed"); });
   let recordedDiscovery = null;
   await page.route(API + "/customer/discovery-passport/events", async route => {
     recordedDiscovery = route.request().postDataJSON();
@@ -11,6 +25,9 @@ test("Maison house opens four rooms with all 22 existing product links", async (
   });
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Enter the Maison." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You found your way here." })).toBeVisible();
+  await page.getByRole("button", { name: "Enter the House" }).click();
+  await expect(page.locator("#maisonWelcome")).toBeHidden();
   await expect(page.locator(".door")).toHaveCount(4);
   await expect(page.locator(".room")).toHaveCount(4);
   await expect(page.locator(".room .product")).toHaveCount(22);
@@ -73,6 +90,7 @@ test("Maison Passport renders achievements and saves optional leaderboard privac
 test("Maison House loads the shared language selector and supports French and Arabic RTL", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("tenaciousLanguage", "en");
+    sessionStorage.setItem("maisonHouseWelcomed", "1");
     sessionStorage.setItem("tenaciousLanguage", "en");
   });
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });

@@ -55,6 +55,24 @@ describe("passkey registration step-up authentication", () => {
   it("exposes a simple health check without requiring a storefront origin", async () => {
     const response = await worker.fetch(new Request("https://api.maisontenacious.com/health"), {} as never);
     expect(response.status).toBe(200);
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
     await expect(response.json()).resolves.toMatchObject({ status: "ok", service: "passkeys" });
+  });
+
+  it("allows the approved storefront to feature-detect the passkey service", async () => {
+    const response = await worker.fetch(new Request("https://api.maisontenacious.com/health", {
+      headers: { Origin: "https://maisontenacious.com" },
+    }), {} as never);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("access-control-allow-origin")).toBe("https://maisontenacious.com");
+    expect(response.headers.get("vary")).toBe("Origin");
+  });
+
+  it("does not grant health-check CORS to an unapproved origin", async () => {
+    const response = await worker.fetch(new Request("https://api.maisontenacious.com/health", {
+      headers: { Origin: "https://evil.example" },
+    }), {} as never);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
   });
 });

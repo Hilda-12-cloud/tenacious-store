@@ -56,10 +56,10 @@ test("Hilda is available on customer pages and keeps recent conversation context
   await expect(launcher).toContainText("Speak with Hilda");
   await launcher.click();
 
-  const panel = page.getByRole("dialog", { name: "HILDA — The @TENACIOUS AI Concierge" });
+  const panel = page.getByRole("dialog", { name: "Hilda — Your Maison Guide" });
   await expect(panel).toBeVisible();
   await expect(panel).toContainText(
-    "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge."
+    "Welcome to Maison Tenacious. I’m Hilda, your Maison Guide."
   );
   await expect(panel.locator(".hilda-support")).toContainText(
     "For further assistance, please contact our dedicated support team at support@maisontenacious.com. Our team handles customer enquiries through email."

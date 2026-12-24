@@ -51,3 +51,16 @@ test("product detail heading uses the Maison name", async ({ page }) => {
   await expect(page.locator(".product-info h1")).toHaveText("The Aurelian — Recycled Hoodie");
   await expect(page).toHaveTitle(/The Aurelian — Recycled Hoodie/);
 });
+
+test("checkout summary uses Maison display name without changing the stored order identity", async ({ page }) => {
+  const originalName = "All-Over Print Large Tote Bag";
+  await page.addInitScript(name => {
+    localStorage.setItem("tenaciousCart", JSON.stringify([{
+      name, price: 42, image: "test-product.png", quantity: 1, color: "Black", size: "One Size"
+    }]));
+  }, originalName);
+  await page.goto("/checkout.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".summary-item span").first()).toHaveText("The Vesper — Signature Carryall × 1");
+  const storedName = await page.evaluate(() => JSON.parse(localStorage.getItem("tenaciousCart"))[0].name);
+  expect(storedName).toBe(originalName);
+});

@@ -5505,18 +5505,38 @@ transform: translate3d(-100%, 0, 0);
 
 <div class="maison-entry" id="maison-entry" role="dialog" aria-modal="true" aria-label="Enter Maison Tenacious">
   <div class="maison-entry__inner">
-    <div class="maison-entry__eyebrow">A private world of considered details</div>
-    <a class="maison-entry__door-link" href="maison-house.html" aria-label="Open the Maison Tenacious entrance">
-      <span class="maison-entry__panel">
-        <span class="maison-entry__name">MAISON<br>TENACIOUS</span>
-        <span class="maison-entry__motto">Resilient by Choice</span>
-        <span class="maison-entry__handle" aria-hidden="true"></span>
-      </span>
-    </a>
-    <a class="maison-entry__cta" href="maison-house.html">Open the Maison&nbsp; ↗</a>
-    <div class="maison-entry__note">Beyond this door, four rooms await.</div>
+    <div class="maison-entry__eyebrow">A considered world of distinctive design</div>
+    <div class="maison-entry__stage" aria-label="Three-dimensional Maison entrance">
+      <span class="maison-entry__halo" aria-hidden="true"></span>
+      <a class="maison-entry__door-link" href="#home" aria-label="Enter the Maison Tenacious storefront">
+        <span class="maison-entry__panel">
+          <span class="maison-entry__name">MAISON<br>TENACIOUS</span>
+          <span class="maison-entry__motto">Resilient by Choice</span>
+          <span class="maison-entry__handle" aria-hidden="true"></span>
+        </span>
+        <span class="maison-entry__step" aria-hidden="true"></span>
+      </a>
+    </div>
+    <a class="maison-entry__cta" href="#home">Enter the Maison ↗</a>
+    <div class="maison-entry__note">One house. One complete collection. Smallest detail deserves consideration.</div>
   </div>
 </div>
+
+<script>
+(() => {
+  const threshold = document.getElementById("maison-entry");
+  if (!threshold) return;
+  threshold.querySelectorAll('a[href="#home"]').forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      threshold.classList.add("is-dismissed");
+      threshold.setAttribute("aria-hidden", "true");
+      threshold.setAttribute("inert", "");
+      document.getElementById("home")?.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+})();
+</script>
 
 
 
@@ -8589,7 +8609,28 @@ transform: translate3d(-100%, 0, 0);
 #otherCountryGroup[hidden] {
   display: none !important;
 }
-  </style>
+  
+/* Integrated 3D Maison threshold — keeps the existing storefront intact. */
+.maison-entry{background:radial-gradient(ellipse at 50% 38%,rgba(197,160,89,.17),transparent 48%),linear-gradient(180deg,#090909 0%,#030303 100%);perspective:1500px}
+.maison-entry.is-dismissed{display:none}
+.maison-entry__inner{gap:15px;max-width:720px}
+.maison-entry__eyebrow{line-height:1.8}
+.maison-entry__stage{width:min(88vw,510px);height:min(62vh,480px);min-height:340px;position:relative;display:grid;place-items:center;perspective:1400px;perspective-origin:50% 42%;isolation:isolate}
+.maison-entry__halo{position:absolute;inset:5% 8% 0;border-radius:50% 50% 4px 4px;background:radial-gradient(ellipse at 50% 48%,rgba(197,160,89,.23),rgba(197,160,89,.035) 48%,transparent 72%);filter:blur(20px);transform:translateZ(-55px) scale(1.08)}
+.maison-entry__door-link{width:min(68vw,350px);height:100%;min-height:0;padding:15px;position:relative;display:block;border:2px solid rgba(197,160,89,.82);border-bottom:0;border-radius:49% 49% 0 0;background:linear-gradient(145deg,#292116,#100e0b 48%,#211a10);transform:translateZ(18px);transform-style:preserve-3d;transform-origin:left center;box-shadow:0 0 0 8px rgba(197,160,89,.06),0 0 58px rgba(197,160,89,.16),inset 0 0 38px rgba(0,0,0,.85);transition:transform .85s cubic-bezier(.2,.75,.2,1),filter .85s,box-shadow .85s}
+.maison-entry__door-link:hover,.maison-entry__door-link:focus-visible{transform:translateZ(18px) rotateY(-19deg);filter:brightness(1.2);box-shadow:0 0 0 9px rgba(197,160,89,.1),0 0 80px rgba(197,160,89,.25),inset 0 0 38px rgba(0,0,0,.85)}
+.maison-entry__panel{height:100%;border:1px solid rgba(197,160,89,.4);border-radius:48% 48% 0 0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,transparent 0 31%,rgba(197,160,89,.055) 31.2% 31.6%,transparent 31.8% 63%),linear-gradient(90deg,rgba(0,0,0,.25),transparent 48%,rgba(0,0,0,.3));transform:translateZ(10px)}
+.maison-entry__panel:before{content:"";position:absolute;inset:7% 8% 8%;border:1px solid rgba(197,160,89,.3);border-radius:48% 48% 0 0;pointer-events:none}
+.maison-entry__name{font:clamp(24px,4vw,38px) Georgia,serif;letter-spacing:.2em;color:#f0e5d0;text-shadow:0 2px 18px #000;position:relative;z-index:1}
+.maison-entry__motto{font:9px Montserrat,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#c5a059;margin-top:14px;position:relative;z-index:1}
+.maison-entry__handle{right:10%;top:56%;width:10px;height:10px;box-shadow:0 0 16px rgba(197,160,89,.7)}
+.maison-entry__step{position:absolute;bottom:-8px;left:2%;right:2%;height:20px;background:linear-gradient(#5b4a2d,#17130d);transform:rotateX(72deg) translateZ(8px);transform-origin:top;box-shadow:0 15px 30px #0009}
+.maison-entry__cta{font:10px Montserrat,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#f5f3ef;padding:12px 18px;border:1px solid rgba(197,160,89,.55);transition:background .25s,color .25s}
+.maison-entry__cta:hover{background:#c5a059;color:#080808}
+.maison-entry__note{font:10px Montserrat,sans-serif;color:#aaa49a;letter-spacing:.12em}
+@media(max-width:520px){.maison-entry{padding:16px}.maison-entry__stage{width:92vw;height:min(56vh,410px);min-height:320px}.maison-entry__door-link{width:min(72vw,310px)}.maison-entry__inner{gap:12px}.maison-entry__name{font-size:25px}.maison-entry__note{max-width:290px;line-height:1.8}}
+@media(prefers-reduced-motion:reduce){.maison-entry__door-link{transition:none}}
+</style>
     <!-- CHECKOUT HEADER -->
 
     <div class="checkout-header">

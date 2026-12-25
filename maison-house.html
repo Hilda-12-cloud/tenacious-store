@@ -3,90 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080812">
+<meta name="theme-color" content="#080808">
 <title>Maison Tenacious — Enter the House</title>
-<meta name="description" content="Maison Tenacious. Resilient by Choice. Enter the house and discover the four rooms.">
+<meta name="description" content="Maison Tenacious. Resilient by Choice. Enter the Maison.">
 <style>
-:root{color-scheme:dark;--void:#080812;--ink:#f5ead6;--gold:#c9a24b;--muted:#b9b1a3;--line:rgba(201,162,75,.28);--plum:#302038;--ice:#a9c7d9}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 10%,#222039 0,#080812 48%);color:var(--ink);font-family:Montserrat,Arial,sans-serif}a{color:inherit;text-decoration:none}.shell{width:min(1200px,calc(100% - 40px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}.wordmark{font-family:Georgia,serif;letter-spacing:.16em;font-size:clamp(15px,2vw,22px)}.wordmark small{display:block;font:9px Montserrat,Arial,sans-serif;letter-spacing:.32em;color:var(--gold);margin-top:7px}.top nav{display:flex;gap:22px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.top nav a:hover{color:var(--gold)}.intro{text-align:center;padding:76px 0 50px}.eyebrow{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}h1{font:clamp(42px,8vw,92px)/.98 Georgia,serif;font-weight:400;letter-spacing:.04em;margin:18px 0}.intro p{max-width:560px;margin:18px auto;color:var(--muted);line-height:1.8;font-size:14px}.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:70px}.door{min-height:330px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.7)),radial-gradient(ellipse at 50% 28%,var(--glow),transparent 60%),#10101d;overflow:hidden;transition:transform .25s,border-color .25s}.door:hover{transform:translateY(-6px);border-color:var(--gold)}.door:before{content:"";position:absolute;left:17%;right:17%;top:24px;height:68%;border:1px solid color-mix(in srgb,var(--glow),transparent 22%);border-bottom:0;border-radius:100px 100px 0 0;box-shadow:0 0 45px color-mix(in srgb,var(--glow),transparent 80%),inset 0 0 25px color-mix(in srgb,var(--glow),transparent 88%)}.door:after{content:"";position:absolute;left:50%;top:34px;height:62%;width:1px;background:linear-gradient(transparent,var(--glow),transparent);opacity:.55}.door>*{position:relative;z-index:1}.door .roman{font:12px Georgia,serif;letter-spacing:.3em;color:var(--gold)}.door h2{font:clamp(22px,2.3vw,30px) Georgia,serif;font-weight:400;margin:9px 0}.door p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 16px}.door .count{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}.room{padding:48px 0;border-top:1px solid var(--line);scroll-margin-top:20px}.room-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.room-head h2{font:clamp(28px,4vw,44px) Georgia,serif;font-weight:400;margin:8px 0}.room-head p{max-width:460px;color:var(--muted);font-size:12px;line-height:1.7}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.product{border:1px solid rgba(245,234,214,.12);padding:17px;background:rgba(255,255,255,.025);display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:76px;transition:border-color .2s,background .2s}.product:hover{border-color:var(--gold);background:rgba(201,162,75,.07)}.product span{font:16px Georgia,serif}.product small{display:block;color:var(--muted);font:9px Montserrat,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}.product b{color:var(--gold);font-size:18px;font-weight:400}.passport{margin:65px 0 80px;padding:36px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(201,162,75,.09),rgba(255,255,255,.02));display:flex;justify-content:space-between;align-items:center;gap:24px}.passport h2{font:clamp(26px,4vw,42px) Georgia,serif;font-weight:400;margin:8px 0}.passport p{color:var(--muted);font-size:12px;line-height:1.7;max-width:560px}.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold);padding:14px 20px;color:var(--ink);font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}.button:hover{background:var(--gold);color:var(--void)}footer{border-top:1px solid var(--line);padding:24px 0 35px;text-align:center;color:var(--muted);font-size:9px;letter-spacing:.22em}
-@media(max-width:850px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.door{min-height:290px}}
-@media(max-width:520px){.shell{width:min(100% - 28px,1200px)}.top{align-items:flex-start}.top nav{gap:12px;font-size:8px}.intro{padding:54px 0 36px}.doors{gap:9px}.door{min-height:245px;padding:16px 12px}.door:before{left:12%;right:12%}.door h2{font-size:22px}.room-head,.passport{align-items:flex-start;flex-direction:column}.products{grid-template-columns:1fr}.passport{padding:24px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.threshold{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(5,5,12,.88);backdrop-filter:blur(12px);opacity:1;visibility:visible;transition:opacity .35s,visibility .35s}.threshold[hidden]{display:none}.threshold-panel{width:min(520px,100%);padding:clamp(28px,6vw,54px);text-align:center;border:1px solid rgba(201,162,75,.48);background:radial-gradient(ellipse at 50% 0,rgba(201,162,75,.12),transparent 62%),#0d0c17;box-shadow:0 24px 90px #0009}.threshold-kicker{font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}.threshold h2{font:clamp(32px,6vw,48px) Georgia,serif;font-weight:400;margin:18px 0 12px}.threshold p{font-size:12px;line-height:1.9;color:var(--muted);margin:0 auto 24px;max-width:390px}.threshold-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.threshold-actions button{border:1px solid var(--gold);background:var(--gold);color:var(--void);padding:13px 18px;font:10px Montserrat,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}.threshold-actions button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}.threshold[aria-hidden="true"]{display:none}@media(prefers-reduced-motion:reduce){.threshold{transition:none}}</style>
+:root{color-scheme:dark;--void:#080808;--ink:#f5f3ef;--gold:#c5a059;--muted:#aaa49a;--line:rgba(197,160,89,.34)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 18%,#29251d 0,#111 38%,#080808 76%);color:var(--ink);font-family:Montserrat,Arial,sans-serif}a{color:inherit;text-decoration:none}.shell{width:min(1200px,calc(100% - 40px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}.wordmark{font-family:Georgia,serif;letter-spacing:.16em;font-size:clamp(15px,2vw,22px)}.wordmark small{display:block;font:9px Montserrat,Arial,sans-serif;letter-spacing:.32em;color:var(--gold);margin-top:7px}.top nav{display:flex;gap:22px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.top nav a:hover{color:var(--gold)}.intro{text-align:center;padding:clamp(48px,8vw,88px) 0 26px}.eyebrow{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}h1{font:clamp(42px,8vw,92px)/.98 Georgia,serif;font-weight:400;letter-spacing:.04em;margin:18px 0}.intro p{max-width:570px;margin:18px auto;color:var(--muted);line-height:1.9;font-size:14px}
+.entrance-stage{min-height:590px;display:grid;place-items:center;padding:28px 0 76px;perspective:1500px;perspective-origin:50% 42%}.entrance-link{width:min(560px,92vw);height:490px;position:relative;display:grid;place-items:center;isolation:isolate;transform-style:preserve-3d;outline-offset:10px}.portal-halo{position:absolute;inset:4% 9% 0;border-radius:50% 50% 3% 3%;background:radial-gradient(ellipse at 50% 48%,rgba(197,160,89,.2),rgba(197,160,89,.035) 47%,transparent 72%);filter:blur(18px);transform:translateZ(-50px) scale(1.1)}.door-frame{position:absolute;inset:0 12% 0;border:2px solid rgba(197,160,89,.8);border-bottom:0;border-radius:48% 48% 0 0;transform:translateZ(18px);box-shadow:0 0 0 8px rgba(197,160,89,.06),0 0 55px rgba(197,160,89,.18),inset 0 0 35px rgba(197,160,89,.08)}.door-inner{position:absolute;inset:16px 16px 0;border:1px solid rgba(245,243,239,.28);border-bottom:0;border-radius:48% 48% 0 0;background:linear-gradient(145deg,rgba(255,255,255,.08),transparent 26%),linear-gradient(90deg,#171512,#30291d 48%,#12110e);transform:translateZ(32px);transform-origin:left center;box-shadow:inset 12px 0 22px rgba(0,0,0,.5),inset -8px 0 18px rgba(255,255,255,.035);transition:transform .9s cubic-bezier(.2,.75,.2,1),filter .9s}.door-inner:before{content:"";position:absolute;inset:22px;border:1px solid rgba(197,160,89,.55);border-bottom:0;border-radius:48% 48% 0 0;box-shadow:inset 0 0 30px rgba(197,160,89,.08)}.door-inner:after{content:"";position:absolute;left:50%;top:13%;bottom:0;width:1px;background:linear-gradient(transparent,rgba(197,160,89,.38),transparent)}.door-handle{position:absolute;right:12%;top:57%;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px rgba(197,160,89,.9);z-index:2}.door-mark{position:absolute;z-index:3;top:35%;left:50%;transform:translate(-50%,-50%) translateZ(48px);text-align:center;width:80%;pointer-events:none}.door-mark strong{display:block;font:clamp(22px,4vw,38px) Georgia,serif;letter-spacing:.2em;font-weight:400}.door-mark span{display:block;margin-top:12px;color:var(--gold);font-size:9px;letter-spacing:.36em}.door-step{position:absolute;bottom:-8px;left:4%;right:4%;height:22px;background:linear-gradient(#5b4a2d,#17130d);transform:rotateX(72deg) translateZ(8px);transform-origin:top;box-shadow:0 15px 30px #0009}.entrance-link:hover .door-inner,.entrance-link:focus-visible .door-inner{transform:translateZ(32px) rotateY(-24deg);filter:brightness(1.25)}.entrance-link:hover .portal-halo,.entrance-link:focus-visible .portal-halo{filter:blur(24px);opacity:1}.entrance-caption{position:absolute;bottom:26px;left:0;right:0;text-align:center;z-index:4;color:var(--gold);font-size:10px;letter-spacing:.3em;text-transform:uppercase}.entrance-caption:after{content:"  ↗"}.entrance-note{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.08em;margin:-38px auto 72px;max-width:500px;line-height:1.8}
+.passport{margin:0 0 24px;padding:36px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(197,160,89,.09),rgba(255,255,255,.02));display:flex;justify-content:space-between;align-items:center;gap:24px}.passport h2{font:clamp(26px,4vw,42px) Georgia,serif;font-weight:400;margin:8px 0}.passport p{color:var(--muted);font-size:12px;line-height:1.8;max-width:560px}.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold);padding:14px 20px;color:var(--ink);font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:background .25s,color .25s}.button:hover{background:var(--gold);color:var(--void)}footer{border-top:1px solid var(--line);padding:24px 0 35px;text-align:center;color:var(--muted);font-size:9px;letter-spacing:.22em}
+.threshold{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(5,5,5,.88);backdrop-filter:blur(12px);opacity:1;visibility:visible;transition:opacity .35s,visibility .35s}.threshold[hidden]{display:none}.threshold-panel{width:min(520px,100%);padding:clamp(28px,6vw,54px);text-align:center;border:1px solid rgba(197,160,89,.48);background:radial-gradient(ellipse at 50% 0,rgba(197,160,89,.12),transparent 62%),#0d0c0a;box-shadow:0 24px 90px #0009}.threshold-kicker{font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}.threshold h2{font:clamp(32px,6vw,48px) Georgia,serif;font-weight:400;margin:18px 0 12px}.threshold p{font-size:12px;line-height:1.9;color:var(--muted);margin:0 auto 24px;max-width:390px}.threshold-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.threshold-actions button{border:1px solid var(--gold);background:var(--gold);color:var(--void);padding:13px 18px;font:10px Montserrat,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}.threshold-actions button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+@media(max-width:700px){.top{align-items:flex-start;gap:16px}.top nav{gap:10px;flex-wrap:wrap;justify-content:flex-end;font-size:8px}.entrance-stage{min-height:490px;padding-bottom:65px}.entrance-link{height:410px}.passport{align-items:flex-start;flex-direction:column;padding:24px}.entrance-note{margin-top:-30px}}@media(max-width:420px){.shell{width:calc(100% - 28px)}.top nav{max-width:190px}.entrance-stage{min-height:430px}.entrance-link{height:360px}.door-frame{inset-inline:8%}.door-inner{inset-inline:12px}.door-mark strong{font-size:22px}.entrance-caption{font-size:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header class="shell top">
 <a class="wordmark" href="maison-house.html">MAISON TENACIOUS<small>RESILIENT BY CHOICE</small></a>
-<nav aria-label="Main navigation"><a href="#rooms">The rooms</a><a href="maison-before-care.html">Before Care</a><a href="maison-after-care.html">After Care</a><a href="account.html">Maison Passport</a><a href="pairing-atelier.html">Pairing Atelier</a></nav>
+<nav aria-label="Main navigation"><a href="index.html">The Store</a><a href="maison-before-care.html">Before Care</a><a href="maison-after-care.html">After Care</a><a href="account.html">Maison Passport</a><a href="pairing-atelier.html">Pairing Atelier</a></nav>
 </header>
 <main class="shell">
 <section class="intro">
 <div class="eyebrow">No address. It finds you.</div>
 <h1>Enter the Maison.</h1>
-<p>Maison Tenacious does not release collections. It opens doors. Each room holds a different expression of the house — considered, distinctive, and made to be discovered. All 22 current pieces are here; future additions can open new doors as the Maison grows.</p>
-<div class="eyebrow">Choose your room · all four are open</div>
+<p>A considered world of distinctive design, timeless confidence and meaningful detail. Step inside and explore the complete Maison Tenacious collection.</p>
 </section>
-<section class="doors" id="rooms" aria-label="The four Maison rooms">
-<a class="door" href="#winter-silk" style="--glow:#a9c7d9"><span class="roman">I</span><h2>Winter Silk</h2><p>Soft structure. Quiet warmth. Pieces made to stay.</p><span class="count">06 pieces · Enter room ↗</span></a>
-<a class="door" href="#two-moon-night" style="--glow:#9a719f"><span class="roman">II</span><h2>Two-Moon Night</h2><p>After-hours rituals, slow mornings, and thoughtful comforts.</p><span class="count">05 pieces · Enter room ↗</span></a>
-<a class="door" href="#orbit" style="--glow:#8c9bbd"><span class="roman">III</span><h2>Orbit</h2><p>Everyday companions for wherever life takes you.</p><span class="count">06 pieces · Enter room ↗</span></a>
-<a class="door" href="#phoenix-room" style="--glow:#c77c54"><span class="roman">IV</span><h2>Phoenix Room</h2><p>Movement, renewal, and expressive energy.</p><span class="count">05 pieces · Enter room ↗</span></a>
+<section class="entrance-stage" aria-label="Three-dimensional Maison entrance">
+<a class="entrance-link" href="index.html" aria-label="Open the Maison Tenacious store">
+<span class="portal-halo" aria-hidden="true"></span><span class="door-frame" aria-hidden="true"></span><span class="door-inner" aria-hidden="true"><span class="door-handle"></span></span><span class="door-mark" aria-hidden="true"><strong>MAISON</strong><span>TENACIOUS · EST. WITH INTENTION</span></span><span class="door-step" aria-hidden="true"></span><span class="entrance-caption">Open the doors</span>
+</a>
 </section>
-
-<section class="room" id="winter-silk">
-<div class="room-head"><div><div class="eyebrow">Room I · 06 pieces</div><h2>Winter Silk</h2></div><p>Texture and warmth, balanced with an easy sense of structure. The room for considered layers and softer moments.</p></div>
-<div class="products">
-<a class="product" href="blanket.html"><span>Embroidered Premium Sherpa Blanket<small>Maison Living</small></span><b>↗</b></a>
-<a class="product" href="hoodie.html"><span>The Aurelian — Recycled Hoodie<small>Maison Apparel</small></span><b>↗</b></a>
-<a class="product" href="urban-sweatpants.html"><span>Unisex Urban Sweatpants<small>Maison Apparel</small></span><b>↗</b></a>
-<a class="product" href="organic-ribbed-beanie.html"><span>Organic Ribbed Beanie<small>Maison Accessories</small></span><b>↗</b></a>
-<a class="product" href="womens-columbia-fleece-vest.html"><span>Women's Columbia Fleece Vest<small>Maison Apparel</small></span><b>↗</b></a>
-<a class="product" href="unisex-organic-raglan-sweatshirt.html"><span>Unisex Organic Raglan Sweatshirt<small>Maison Apparel</small></span><b>↗</b></a>
-</div>
-</section>
-
-<section class="room" id="two-moon-night">
-<div class="room-head"><div><div class="eyebrow">Room II · 05 pieces</div><h2>Two-Moon Night</h2></div><p>A private little universe of rituals: rest, warm drinks, familiar comforts, and small details that make the everyday feel intentional.</p></div>
-<div class="products">
-<a class="product" href="all-over-print-womens-pajama-shorts.html"><span>Women's Pajama Shorts<small>Maison Apparel</small></span><b>↗</b></a>
-<a class="product" href="travel-mug-with-a-handle.html"><span>Travel Mug with Handle<small>Maison Living</small></span><b>↗</b></a>
-<a class="product" href="white-glossy-mug.html"><span>White Glossy Mug<small>Maison Living</small></span><b>↗</b></a>
-<a class="product" href="neck-gaiter.html"><span>All-Over-Print Neck Gaiter<small>Maison Accessories</small></span><b>↗</b></a>
-<a class="product" href="round-mouse-pad.html"><span>Round Mouse Pad<small>Maison Living</small></span><b>↗</b></a>
-</div>
-</section>
-
-<section class="room" id="orbit">
-<div class="room-head"><div><div class="eyebrow">Room III · 06 pieces</div><h2>Orbit</h2></div><p>Carry your essentials, make room for ideas, and keep your own rhythm. A room for the objects and pieces that move with you.</p></div>
-<div class="products">
-<a class="product" href="laptop-sleeve.html"><span>Laptop Sleeve<small>Maison Accessories</small></span><b>↗</b></a>
-<a class="product" href="all-over-print-large-tote-bag.html"><span>All-Over Print Large Tote Bag<small>Maison Accessories</small></span><b>↗</b></a>
-<a class="product" href="classic-dad-hat.html"><span>Classic Dad Hat<small>Maison Accessories</small></span><b>↗</b></a>
-<a class="product" href="iphone-snap-case.html"><span>Snap Case<small>Maison Accessories</small></span><b>↗</b></a>
-<a class="product" href="toddler-pullover-fleece-hoodie.html"><span>Toddler Pullover Fleece Hoodie<small>Maison Kids</small></span><b>↗</b></a>
-<a class="product" href="all-over-print-youth-cotton-crew-neck-t-shirt.html"><span>Youth Cotton Crew Neck T-Shirt<small>Maison Kids</small></span><b>↗</b></a>
-</div>
-</section>
-
-<section class="room" id="phoenix-room">
-<div class="room-head"><div><div class="eyebrow">Room IV · 05 pieces</div><h2>Phoenix Room</h2></div><p>For movement and reinvention. Expressive silhouettes and swim pieces that carry a little more fire.</p></div>
-<div class="products">
-<a class="product" href="tie-dye-t-shirt.html"><span>Unisex Oversized Tie-Dye T-Shirt<small>Maison Apparel</small></span><b>↗</b></a>
-<a class="product" href="all-over-print-recycled-long-sleeve-crop-top.html"><span>Recycled Long Sleeve Crop Top<small>Maison Apparel</small></span><b>↗</b></a>
-<a class="product" href="high-waisted-bikini.html"><span>Recycled High-Waisted Bikini<small>Maison Swim</small></span><b>↗</b></a>
-<a class="product" href="mens-rash-guard.html"><span>Men's Rash Guard<small>Maison Swim</small></span><b>↗</b></a>
-<a class="product" href="womens-rash-guard.html"><span>Women's Rash Guard<small>Maison Swim</small></span><b>↗</b></a>
-</div>
-</section>
-
+<p class="entrance-note">One house. One complete collection. Discover the pieces, stories and services of Maison Tenacious.</p>
 <section class="passport">
 <div><div class="eyebrow">Your story within the house</div><h2>The Maison Passport</h2><p>Your private record of discoveries, milestones, growth, and achievements. Keep your progress personal, or choose to join the Growth Leaderboard under a display alias. Participation is optional.</p></div>
 <a class="button" href="account.html#passport">Open your Passport ↗</a>
 </section>
-<section class="passport" style="margin-top:24px"><div><div class="eyebrow">A more personal discovery</div><h2>The Personal Concierge</h2><p>Explore product advice, personal styling and a Wardrobe Architect shaped around the preferences you choose to share.</p></div><a class="button" href="personal-concierge.html">Meet your Concierge ↗</a></section>
+<section class="passport"><div><div class="eyebrow">A more personal discovery</div><h2>The Personal Concierge</h2><p>Explore product advice, personal styling and a Wardrobe Architect shaped around the preferences you choose to share.</p></div><a class="button" href="personal-concierge.html">Meet your Concierge ↗</a></section>
 </main>
 <div class="threshold" id="maisonWelcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-  <div class="threshold-panel"><div class="threshold-kicker">Maison Tenacious · Resilient by Choice</div><h2 id="welcomeTitle">You found your way here.</h2><p>Welcome to the Maison. Take your time, follow your curiosity, and discover what each room has been made to hold.</p><div class="threshold-actions"><button type="button" id="welcomeEnter">Enter the House</button></div></div>
+  <div class="threshold-panel"><div class="threshold-kicker">Maison Tenacious · Resilient by Choice</div><h2 id="welcomeTitle">You found your way here.</h2><p>Welcome to the Maison. Take your time, follow your curiosity, and discover what the house has been made to hold.</p><div class="threshold-actions"><button type="button" id="welcomeEnter">Enter the House</button></div></div>
 </div>
 <div class="threshold" id="maisonDeparture" role="dialog" aria-modal="true" aria-labelledby="departureTitle" hidden>
   <div class="threshold-panel"><div class="threshold-kicker">Until our paths cross again</div><h2 id="departureTitle">Every door leaves a story.</h2><p>Thank you for spending a moment with Maison Tenacious. Wherever you go next, carry your own sense of distinction with you. The house will be here when you return.</p><div class="threshold-actions"><button type="button" id="departureContinue">Continue</button><button type="button" class="secondary" id="departureStay">Stay a little longer</button></div></div>
@@ -106,7 +59,6 @@
       sessionStorage.setItem("maisonHouseWelcomed", "1");
       welcome.hidden = true;
       document.body.style.overflow = "";
-      document.getElementById("rooms")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     });
   } else if (welcome) welcome.hidden = true;
   document.querySelectorAll('a[href]').forEach(link => {
@@ -130,23 +82,5 @@
 </script>
 <script src="language.js"></script>
 <script src="maison-preview-demo.js"></script>
-<script>
-(() => {
-  const session = sessionStorage.getItem("tenaciousCustomerSession");
-  if (!session) return;
-  const api = "https://tenacious-payments.hildaocran3.workers.dev";
-  document.querySelectorAll(".door[href^='#']").forEach(door => {
-    door.addEventListener("click", () => {
-      const room = door.getAttribute("href").slice(1);
-      fetch(api + "/customer/discovery-passport/events", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + session, "Content-Type": "application/json" },
-        body: JSON.stringify({ event_type: "collection_explored", reference_key: room }),
-        keepalive: true
-      }).catch(() => {});
-    });
-  });
-})();
-</script>
 </body>
 </html>

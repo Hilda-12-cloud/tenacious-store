@@ -10244,7 +10244,7 @@ window.addEventListener("storage", event => {
 
             <img
               src="${product.image}"
-              alt="${product.name}"
+              alt="${MaisonProductNames.displayName(product.name)}"
               onerror="
                 this.style.display='none';
                 this.nextElementSibling.style.display='flex';
@@ -10276,7 +10276,7 @@ window.addEventListener("storage", event => {
 
               <div class="product-name">
 
-                ${product.name}
+                ${MaisonProductNames.displayName(product.name)}
 
               </div>
 
@@ -11427,7 +11427,7 @@ function renderCart() {
             <div>
 
               <strong>
-                ${product.name}
+                ${MaisonProductNames.displayName(product.name)}
               </strong>
 
               <span>
@@ -12153,6 +12153,7 @@ if (shippingCountry && otherCountryGroup && otherCountryInput) {
 }
   </script>
 
+  <script src="maison-product-names.js"></script>
 </body>
 
 </html>

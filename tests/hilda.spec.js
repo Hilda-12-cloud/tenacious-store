@@ -36,6 +36,28 @@ async function mockHilda(page, onMessage) {
   });
 }
 
+test("Hilda guides visitors directly to the Atelier Journal", async ({ page }) => {
+  let apiCalled = false;
+  await page.route(CHAT_URL, async route => {
+    apiCalled = true;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ reply: "This should not be needed." }) });
+  });
+
+  await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Open Hilda concierge" }).click();
+  await page.locator(".hilda-input").fill("Hilda, please take me to the Atelier Journal.");
+  await page.locator(".hilda-send").click();
+
+  const journalLink = page.getByRole("link", { name: "Open the Atelier Journal" });
+  await expect(journalLink).toBeVisible();
+  await expect(journalLink).toHaveAttribute("href", /\/index\.html#journal$/);
+  await expect(page.locator(".hilda-message-assistant").last()).toContainText("stories beyond the garment");
+  expect(apiCalled).toBe(false);
+
+  await journalLink.click();
+  await expect(page).toHaveURL(/\/index\.html#journal$/);
+});
+
 test("Hilda is available on customer pages and keeps recent conversation context", async ({ page }) => {
   const requests = [];
   await mockHilda(page, async body => {
@@ -56,10 +78,10 @@ test("Hilda is available on customer pages and keeps recent conversation context
   await expect(launcher).toContainText("Speak with Hilda");
   await launcher.click();
 
-  const panel = page.getByRole("dialog", { name: "HILDA — The @TENACIOUS AI Concierge" });
+  const panel = page.getByRole("dialog", { name: "Hilda — Your Maison Guide" });
   await expect(panel).toBeVisible();
   await expect(panel).toContainText(
-    "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge."
+    "Welcome to Maison Tenacious. I’m Hilda, your Maison Guide."
   );
   await expect(panel.locator(".hilda-support")).toContainText(
     "For further assistance, please contact our dedicated support team at support@maisontenacious.com. Our team handles customer enquiries through email."

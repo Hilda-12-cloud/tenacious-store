@@ -25,6 +25,15 @@ test("public admin entry validates, rejects, and clears administrator access", a
   const acceptedToken = randomUUID();
   const requests = [];
 
+  await page.route(`${ADMIN_API}/admin/reviews**`, async route => {
+    const authorized = (route.request().headers().authorization || "") === `Bearer ${acceptedToken}`;
+    await route.fulfill({
+      status: authorized ? 200 : 401,
+      contentType: "application/json",
+      body: JSON.stringify(authorized ? { reviews: [] } : { error: "Unauthorized" })
+    });
+  });
+
   await page.route(`${ADMIN_API}/admin/customers**`, async route => {
     const request = route.request();
     const authorization = request.headers().authorization || "";
@@ -81,6 +90,96 @@ test("public admin entry validates, rejects, and clears administrator access", a
     { authorized: true, hasAuthorization: true, urlHasCredential: false },
     { authorized: true, hasAuthorization: true, urlHasCredential: false }
   ]);
+});
+
+test("administrator can inspect and add a customer-only product recommendation", async ({ page }) => {
+  const token = randomUUID();
+  const recommendations = [];
+  await page.route(`${ADMIN_API}/admin/reviews**`, route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ reviews: [] })
+  }));
+  await page.route(`${ADMIN_API}/admin/customers**`, async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if ((request.headers().authorization || "") !== `Bearer ${token}`) {
+      return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "unauthorized" }) });
+    }
+    if (url.pathname === "/admin/customers/customer-1/recommendations" && request.method() === "POST") {
+      const body = request.postDataJSON();
+      recommendations.push({ product_key: body.product_key, product_name: "Classic Dad Hat", source: "admin", request_type: "manual", reason: body.reason, status: "active", created_at: "2026-12-22T00:00:00.000Z" });
+      return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    }
+    if (url.pathname === "/admin/customers/customer-1") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+        customer: { id: "customer-1", full_name: "Test Customer", email: "customer@example.com", total_orders: 1, total_spent_minor: 5000, loyalty_tier: "Standard" },
+        orders: [],
+        recommendations
+      }) });
+    }
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      customers: [{ id: "customer-1", full_name: "Test Customer", email: "customer@example.com", total_orders: 1, total_spent_minor: 5000, loyalty_tier: "Standard" }],
+      total: 1, total_pages: 1, page: 1
+    }) });
+  });
+
+  await page.goto("/admin-customers.html");
+  await page.locator("#admin-token").fill(token);
+  await page.locator("#signin-button").click();
+  await page.getByRole("button", { name: "Test Customer" }).click();
+  await expect(page.locator("#recommendation-form")).toBeVisible();
+  await page.locator("#recommendation-product-key").fill("16");
+  await page.locator("#recommendation-reason").fill("A considered accessory based on the customer's preferences.");
+  await page.locator("#recommendation-form button[type=submit]").click();
+  await expect(page.locator("#detail-recommendations")).toContainText("Classic Dad Hat");
+  await expect(page.locator("#detail-recommendations")).toContainText("A considered accessory");
+  expect(recommendations).toHaveLength(1);
+  expect(recommendations[0].product_key).toBe("16");
+});
+
+test("administrator can approve verified product reviews from the moderation workspace", async ({ page }) => {
+  const token = randomUUID();
+  let pending = [{
+    id: "review-1",
+    product_key: "1",
+    product_name: "Sherpa Blanket",
+    rating: 5,
+    title: "Beautiful quality",
+    body: "The finish and quality exceeded my expectations.",
+    status: "pending",
+    full_name: "Verified Buyer",
+    email: "buyer@example.invalid",
+    order_ref: "MT-REVIEW-1",
+    created_at: "2026-12-21T12:00:00.000Z"
+  }];
+  let decision = null;
+  await page.route(`${ADMIN_API}/admin/customers**`, route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ customers: [], total: 0, total_pages: 1, page: 1 })
+  }));
+  await page.route(`${ADMIN_API}/admin/reviews**`, async route => {
+    const request = route.request();
+    if ((request.headers().authorization || "") !== `Bearer ${token}`) {
+      return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "unauthorized" }) });
+    }
+    const url = new URL(request.url());
+    if (request.method() === "POST" && url.pathname.endsWith("/moderate")) {
+      decision = request.postDataJSON();
+      pending = [];
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, status: decision.status }) });
+    }
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reviews: pending }) });
+  });
+
+  await page.goto("/admin-customers.html");
+  await page.locator("#admin-token").fill(token);
+  await page.locator("#signin-button").click();
+  await expect(page.locator(".moderation-card")).toContainText("Beautiful quality");
+  await page.locator(".moderation-card button").filter({ hasText: "Approve" }).click();
+  await expect(page.locator("#pending-reviews")).toContainText("There are no product reviews awaiting moderation.");
+  expect(decision.status).toBe("approved");
 });
 
 test("storefront administrator footer link and product grid fit every configured viewport", async ({ page }) => {

@@ -2,6 +2,8 @@
   "use strict";
 
   const API_BASE_URL = "https://tenacious-hilda-ai.hildaocran3.workers.dev";
+  const PREVIEW_API_BASE_URL = "https://tenacious-hilda-preview.hildaocran3.workers.dev";
+  const PREVIEW_SITE = "feature-maison-house-passpor.tenacious-store.pages.dev";
   const SUPPORT_EMAIL = "support@maisontenacious.com";
   const ESCALATION_COPY =
     "For further assistance, please contact our dedicated support team at {email}. Our team handles customer enquiries through email.";
@@ -93,9 +95,9 @@
 
   const suggestions = element("div", "hilda-suggestions");
   const suggestionKeys = [
+    "Show me around the Maison.",
     "What makes Maison Tenacious different?",
-    "Can you recommend a product?",
-    "Tell me about shipping and returns."
+    "How can I get personal style recommendations?"
   ];
   const suggestionButtons = suggestionKeys.map(function (key) {
     const button = element("button", "hilda-suggestion");
@@ -134,14 +136,14 @@
     launcher.title = translate("Open Hilda concierge");
     launcher.setAttribute("aria-label", translate("Open Hilda concierge"));
     launcherInvitation.textContent = translate("Speak with Hilda");
-    panel.setAttribute("aria-label", translate("HILDA — The @TENACIOUS AI Concierge"));
-    subtitle.textContent = translate("The @TENACIOUS AI Concierge");
+    panel.setAttribute("aria-label", translate("Hilda — Your Maison Guide"));
+    subtitle.textContent = translate("Your guide to Maison Tenacious");
     clearButton.textContent = translate("Clear chat");
     clearButton.setAttribute("aria-label", translate("Clear chat"));
     closeButton.textContent = "×";
     closeButton.setAttribute("aria-label", translate("Close Hilda concierge"));
     welcome.textContent = translate(
-      "Welcome to Maison Tenacious. I am Hilda, your personal @Tenacious AI Concierge. How may I make your experience exceptional today?"
+      "Welcome to Maison Tenacious. I’m Hilda, your Maison Guide. I can help you discover the rooms, understand the Maison, and find your way around."
     );
     suggestionButtons.forEach(function (item) {
       item.button.textContent = translate(item.key);
@@ -189,6 +191,28 @@
       /(?:\+\s?\d{1,3}|00\s?\d{1,3})(?:[\s().-]*\d){7,}/.test(reply);
   }
 
+  function addNavigationMessage(message, label, destination) {
+    const bubble = element("div", "hilda-message hilda-message-assistant");
+    const copy = element("p", "hilda-message-copy", message);
+    copy.dataset.noTranslate = "";
+    const link = element("a", "hilda-suggestion hilda-navigation-link", label);
+    link.href = destination;
+    link.setAttribute("data-hilda-navigation", "atelier-journal");
+    bubble.append(copy, link);
+    conversation.insertBefore(bubble, typing);
+    conversation.scrollTop = conversation.scrollHeight;
+  }
+
+  function getMaisonNavigationRequest(message) {
+    const asksForJournal = /\\b(?:atelier\\s+)?journal\\b|\\bnotes?\\s+from\\s+the\\s+maison\\b|\\beditorial\\s+stories\\b/i.test(message);
+    if (!asksForJournal) return null;
+    return {
+      reply: "Of course. The Atelier Journal is where Maison Tenacious shares stories beyond the garment — reflections on resilience, creativity, culture and personal expression. Let me take you there.",
+      label: "Open the Atelier Journal",
+      href: new URL("/index.html#journal", window.location.origin).href
+    };
+  }
+
   async function sendMessage(rawMessage) {
     if (sending) return;
     const content = String(rawMessage || "").trim();
@@ -206,6 +230,15 @@
     input.value = "";
     setSending(true);
 
+    const navigation = getMaisonNavigationRequest(content);
+    if (navigation) {
+      history.push({ role: "assistant", content: navigation.reply });
+      addNavigationMessage(navigation.reply, navigation.label, navigation.href);
+      setSending(false);
+      input.focus();
+      return;
+    }
+
     const currentRequest = ++requestNumber;
     const language = window.TenaciousLanguage.getLanguage();
     const requestController = new AbortController();
@@ -215,7 +248,11 @@
     }, 35000);
 
     try {
-      const response = await fetch(API_BASE_URL + "/chat", {
+      const previewSimulation = window.MAISON_PREVIEW_DEMO && window.location.hostname !== PREVIEW_SITE;
+      const serviceUrl = window.MAISON_PREVIEW_DEMO ? PREVIEW_API_BASE_URL : API_BASE_URL;
+      const response = previewSimulation
+        ? new Response(JSON.stringify({ reply: /room|show me around|discover/i.test(content) ? "Welcome in. Maison Tenacious is arranged as four rooms: Winter Silk, Two-Moon Night, Orbit and Phoenix Room. Each has its own character, so you can explore at your own pace." : /personal|style|wardrobe|recommend/i.test(content) ? "For recommendations shaped around your preferences, open the Personal Concierge. It can use the preferences you choose to share and the current Maison catalogue. Your choices remain under your control." : /different|maison|brand/i.test(content) ? "Maison Tenacious brings considered design and distinctive expression together under the line Resilient by Choice. We believe the smallest detail deserves consideration." : "I can help you explore Maison Tenacious, understand how the store works, and find the right place to continue. For personal product recommendations, the Personal Concierge is available separately." }), { status: 200, headers: { "Content-Type": "application/json" } })
+        : await fetch(serviceUrl + "/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: requestController.signal,

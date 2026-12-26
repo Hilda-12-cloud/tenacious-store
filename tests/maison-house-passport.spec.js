@@ -14,7 +14,6 @@ test("Maison House presents a welcome on arrival and a farewell before leaving",
   await expect(page).toHaveURL(/account\.html#passport$/);
 });
 
-const { test, expect } = require("@playwright/test");
 
 const API = "https://tenacious-payments.hildaocran3.workers.dev";
 

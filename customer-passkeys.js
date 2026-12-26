@@ -10,6 +10,13 @@
 
   if (!signInButton || !registerButton) return;
 
+  // Private previews must never initiate a real production passkey ceremony.
+  if (window.MAISON_PREVIEW_DEMO === true || location.hostname.endsWith(".tenacious-store.pages.dev")) {
+    signInButton.hidden = true;
+    registerButton.hidden = true;
+    return;
+  }
+
   function status(message, kind) {
     const target = document.getElementById(sessionStorage.getItem(SESSION_KEY) ? "dashboard-status" : "auth-status");
     if (!target) return;

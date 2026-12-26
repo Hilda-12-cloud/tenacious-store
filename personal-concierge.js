@@ -144,7 +144,7 @@
   $("concierge-form").addEventListener("submit",async event=>{
     event.preventDefault();const message=$("message").value.trim();if(message.length<3)return;
     addBubble("user",message);$("message").value="";$("ask-concierge").disabled=true;status("chat-status","Your Concierge is considering the request…");$("recommendations").replaceChildren();
-    try{const data=await api("/customer/concierge/ask",{method:"POST",body:JSON.stringify({message,request_type:$("request-type").value})});addBubble("assistant",data.answer||"I’m here to help you explore the Maison.");renderProducts($("recommendations"),data.recommendations||[]);if(data.follow_up_question)addBubble("assistant",data.follow_up_question);status("chat-status",data.note|| (String(data.basis||"").startsWith("preview_")?"AI-assisted preview using a sample catalogue. Live availability is not confirmed.":"Recommendations are based on the active Maison catalogue."));}
+    try{const data=await askConcierge(message,$("request-type").value);addBubble("assistant",data.answer||"I’m here to help you explore the Maison.");renderProducts($("recommendations"),data.recommendations||[]);if(data.follow_up_question)addBubble("assistant",data.follow_up_question);status("chat-status",data.note|| (String(data.basis||"").startsWith("preview_")?"AI-assisted preview using a sample catalogue. Live availability is not confirmed.":"Recommendations are based on the active Maison catalogue."));}
     catch(error){status("chat-status",error.message);addBubble("assistant","I couldn’t complete that request just now. Please try again shortly.");}
     finally{$("ask-concierge").disabled=false;}
   });

@@ -1,3 +1,5 @@
+const { test, expect } = require("@playwright/test");
+
 test("Maison House presents a welcome on arrival and a farewell before leaving", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.removeItem("maisonHouseWelcomed"));
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });

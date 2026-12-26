@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Maison Tenacious — Enter the House</title>
+<meta name="description" content="Maison Tenacious. Resilient by Choice. Enter the Maison.">
+<style>
+:root{color-scheme:dark;--void:#080808;--ink:#f5f3ef;--gold:#c5a059;--muted:#aaa49a;--line:rgba(197,160,89,.34)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 18%,#29251d 0,#111 38%,#080808 76%);color:var(--ink);font-family:Montserrat,Arial,sans-serif}a{color:inherit;text-decoration:none}.shell{width:min(1200px,calc(100% - 40px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}.wordmark{font-family:Georgia,serif;letter-spacing:.16em;font-size:clamp(15px,2vw,22px)}.wordmark small{display:block;font:9px Montserrat,Arial,sans-serif;letter-spacing:.32em;color:var(--gold);margin-top:7px}.top nav{display:flex;gap:22px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.top nav a:hover{color:var(--gold)}.intro{text-align:center;padding:clamp(48px,8vw,88px) 0 26px}.eyebrow{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}h1{font:clamp(42px,8vw,92px)/.98 Georgia,serif;font-weight:400;letter-spacing:.04em;margin:18px 0}.intro p{max-width:570px;margin:18px auto;color:var(--muted);line-height:1.9;font-size:14px}
+.entrance-stage{min-height:590px;display:grid;place-items:center;padding:28px 0 76px;perspective:1500px;perspective-origin:50% 42%}.entrance-link{width:min(560px,92vw);height:490px;position:relative;display:grid;place-items:center;isolation:isolate;transform-style:preserve-3d;outline-offset:10px}.portal-halo{position:absolute;inset:4% 9% 0;border-radius:50% 50% 3% 3%;background:radial-gradient(ellipse at 50% 48%,rgba(197,160,89,.2),rgba(197,160,89,.035) 47%,transparent 72%);filter:blur(18px);transform:translateZ(-50px) scale(1.1)}.door-frame{position:absolute;inset:0 12% 0;border:2px solid rgba(197,160,89,.8);border-bottom:0;border-radius:48% 48% 0 0;transform:translateZ(18px);box-shadow:0 0 0 8px rgba(197,160,89,.06),0 0 55px rgba(197,160,89,.18),inset 0 0 35px rgba(197,160,89,.08)}.door-inner{position:absolute;inset:16px 16px 0;border:1px solid rgba(245,243,239,.28);border-bottom:0;border-radius:48% 48% 0 0;background:linear-gradient(145deg,rgba(255,255,255,.08),transparent 26%),linear-gradient(90deg,#171512,#30291d 48%,#12110e);transform:translateZ(32px);transform-origin:left center;box-shadow:inset 12px 0 22px rgba(0,0,0,.5),inset -8px 0 18px rgba(255,255,255,.035);transition:transform .9s cubic-bezier(.2,.75,.2,1),filter .9s}.door-inner:before{content:"";position:absolute;inset:22px;border:1px solid rgba(197,160,89,.55);border-bottom:0;border-radius:48% 48% 0 0;box-shadow:inset 0 0 30px rgba(197,160,89,.08)}.door-inner:after{content:"";position:absolute;left:50%;top:13%;bottom:0;width:1px;background:linear-gradient(transparent,rgba(197,160,89,.38),transparent)}.door-handle{position:absolute;right:12%;top:57%;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px rgba(197,160,89,.9);z-index:2}.door-mark{position:absolute;z-index:3;top:35%;left:50%;transform:translate(-50%,-50%) translateZ(48px);text-align:center;width:80%;pointer-events:none}.door-mark strong{display:block;font:clamp(22px,4vw,38px) Georgia,serif;letter-spacing:.2em;font-weight:400}.door-mark span{display:block;margin-top:12px;color:var(--gold);font-size:9px;letter-spacing:.36em}.door-step{position:absolute;bottom:-8px;left:4%;right:4%;height:22px;background:linear-gradient(#5b4a2d,#17130d);transform:rotateX(72deg) translateZ(8px);transform-origin:top;box-shadow:0 15px 30px #0009}.entrance-link:hover .door-inner,.entrance-link:focus-visible .door-inner{transform:translateZ(32px) rotateY(-24deg);filter:brightness(1.25)}.entrance-link:hover .portal-halo,.entrance-link:focus-visible .portal-halo{filter:blur(24px);opacity:1}.entrance-caption{position:absolute;bottom:26px;left:0;right:0;text-align:center;z-index:4;color:var(--gold);font-size:10px;letter-spacing:.3em;text-transform:uppercase}.entrance-caption:after{content:"  ↗"}.entrance-note{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.08em;margin:-38px auto 72px;max-width:500px;line-height:1.8}
+.passport{margin:0 0 24px;padding:36px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(197,160,89,.09),rgba(255,255,255,.02));display:flex;justify-content:space-between;align-items:center;gap:24px}.passport h2{font:clamp(26px,4vw,42px) Georgia,serif;font-weight:400;margin:8px 0}.passport p{color:var(--muted);font-size:12px;line-height:1.8;max-width:560px}.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold);padding:14px 20px;color:var(--ink);font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:background .25s,color .25s}.button:hover{background:var(--gold);color:var(--void)}footer{border-top:1px solid var(--line);padding:24px 0 35px;text-align:center;color:var(--muted);font-size:9px;letter-spacing:.22em}
+.threshold{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(5,5,5,.88);backdrop-filter:blur(12px);opacity:1;visibility:visible;transition:opacity .35s,visibility .35s}.threshold[hidden]{display:none}.threshold-panel{width:min(520px,100%);padding:clamp(28px,6vw,54px);text-align:center;border:1px solid rgba(197,160,89,.48);background:radial-gradient(ellipse at 50% 0,rgba(197,160,89,.12),transparent 62%),#0d0c0a;box-shadow:0 24px 90px #0009}.threshold-kicker{font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}.threshold h2{font:clamp(32px,6vw,48px) Georgia,serif;font-weight:400;margin:18px 0 12px}.threshold p{font-size:12px;line-height:1.9;color:var(--muted);margin:0 auto 24px;max-width:390px}.threshold-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.threshold-actions button{border:1px solid var(--gold);background:var(--gold);color:var(--void);padding:13px 18px;font:10px Montserrat,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}.threshold-actions button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+@media(max-width:700px){.top{align-items:flex-start;gap:16px}.top nav{gap:10px;flex-wrap:wrap;justify-content:flex-end;font-size:8px}.entrance-stage{min-height:490px;padding-bottom:65px}.entrance-link{height:410px}.passport{align-items:flex-start;flex-direction:column;padding:24px}.entrance-note{margin-top:-30px}}@media(max-width:420px){.shell{width:calc(100% - 28px)}.top nav{max-width:190px}.entrance-stage{min-height:430px}.entrance-link{height:360px}.door-frame{inset-inline:8%}.door-inner{inset-inline:12px}.door-mark strong{font-size:22px}.entrance-caption{font-size:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="shell top">
+<a class="wordmark" href="maison-house.html">MAISON TENACIOUS<small>RESILIENT BY CHOICE</small></a>
+<nav aria-label="Main navigation"><a href="index.html" aria-label="Return to the Maison Tenacious storefront">Return to the Store</a><a href="maison-before-care.html">Before Care</a><a href="maison-after-care.html">After Care</a><a href="account.html">Maison Passport</a><a href="pairing-atelier.html">Pairing Atelier</a></nav>
+</header>
+<main class="shell">
+<section class="intro">
+<div class="eyebrow">No address. It finds you.</div><p class="entrance-note">The house is always here. Only the doors change.</p>
+<h1>Enter the Maison.</h1>
+<p>A considered world of distinctive design, timeless confidence and meaningful detail. Step inside and explore the complete Maison Tenacious collection.</p>
+</section>
+<section class="entrance-stage" aria-label="Three-dimensional Maison entrance">
+<a class="entrance-link" href="index.html" aria-label="Open the Maison Tenacious store">
+<span class="portal-halo" aria-hidden="true"></span><span class="door-frame" aria-hidden="true"></span><span class="door-inner" aria-hidden="true"><span class="door-handle"></span></span><span class="door-mark" aria-hidden="true"><strong>MAISON</strong><span>TENACIOUS · EST. WITH INTENTION</span></span><span class="door-step" aria-hidden="true"></span><span class="entrance-caption">Open the doors</span>
+</a>
+</section>
+<p class="entrance-note">One house. One complete collection. Discover the pieces, stories and services of Maison Tenacious.</p>
+<section class="passport">
+<div><div class="eyebrow">Your story within the house</div><h2>The Maison Passport</h2><p>Your private record of discoveries, milestones, growth, and achievements. Keep your progress personal, or choose to join the Growth Leaderboard under a display alias. Participation is optional.</p></div>
+<a class="button" href="account.html#passport">Open your Passport ↗</a>
+</section>
+<section class="passport"><div><div class="eyebrow">A more personal discovery</div><h2>The Personal Concierge</h2><p>Explore product advice, personal styling and a Wardrobe Architect shaped around the preferences you choose to share.</p></div><a class="button" href="personal-concierge.html">Meet your Concierge ↗</a></section>
+</main>
+<div class="threshold" id="maisonWelcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="threshold-panel"><div class="threshold-kicker">Maison Tenacious · Resilient by Choice</div><h2 id="welcomeTitle">You found your way here.</h2><p>Welcome to the Maison. Take your time, follow your curiosity, and discover what each room has been made to hold.</p><div class="threshold-actions"><button type="button" id="welcomeEnter">ENTER THE HOUSE</button></div></div>
+</div>
+<div class="threshold" id="maisonDeparture" role="dialog" aria-modal="true" aria-labelledby="departureTitle" hidden>
+  <div class="threshold-panel"><div class="threshold-kicker">Until our paths cross again</div><h2 id="departureTitle">Every door leaves a story.</h2><p>Thank you for spending a moment with Maison Tenacious. Wherever you go next, carry your own sense of distinction with you. The house will be here when you return.</p><div class="threshold-actions"><button type="button" id="departureContinue">CONTINUE</button><button type="button" class="secondary" id="departureStay">STAY A LITTLE LONGER</button></div></div>
+</div>
+<footer class="shell">MAISON TENACIOUS · RESILIENT BY CHOICE · THE HOUSE IS ALWAYS EVOLVING</footer>
+<script>
+(() => {
+  const welcome = document.getElementById("maisonWelcome");
+  const departure = document.getElementById("maisonDeparture");
+  const enter = document.getElementById("welcomeEnter");
+  const proceed = document.getElementById("departureContinue");
+  const stay = document.getElementById("departureStay");
+  let pendingHref = "";
+  if (welcome && !sessionStorage.getItem("maisonHouseWelcomed")) {
+    document.body.style.overflow = "hidden";
+    enter?.addEventListener("click", () => {
+      sessionStorage.setItem("maisonHouseWelcomed", "1");
+      welcome.hidden = true;
+      document.body.style.overflow = "";
+    });
+  } else if (welcome) welcome.hidden = true;
+  document.querySelectorAll('a[href]').forEach(link => {
+    link.addEventListener("click", event => {
+      const href = link.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || link.target === "_blank" || link.hasAttribute("download") || link.closest("#maisonWelcome,#maisonDeparture")) return;
+      if (link.dataset.noFarewell !== undefined) return;
+      event.preventDefault();
+      pendingHref = link.href;
+      departure.hidden = false;
+      document.body.style.overflow = "hidden";
+      proceed?.focus();
+    });
+  });
+  proceed?.addEventListener("click", () => { if (pendingHref) location.assign(pendingHref); });
+  stay?.addEventListener("click", () => { pendingHref = ""; departure.hidden = true; document.body.style.overflow = ""; });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && departure && !departure.hidden) { pendingHref = ""; departure.hidden = true; document.body.style.overflow = ""; }
+  });
+})();
+</script>
+<script src="language.js"></script>
+<script src="maison-preview-demo.js"></script>
+</body>
+</html>

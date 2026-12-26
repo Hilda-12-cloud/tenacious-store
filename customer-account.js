@@ -396,6 +396,18 @@
       return;
     }
 
+    if (view === "passport") {
+      const panel = makeElement("section", "panel");
+      panel.setAttribute("aria-label", "Maison Passport");
+      content.appendChild(panel);
+      if (window.MaisonPassport && typeof window.MaisonPassport.render === "function") {
+        window.MaisonPassport.render(panel, sessionStorage.getItem(SESSION_KEY) || "");
+      } else {
+        panel.appendChild(makeElement("p", "empty", "The Maison Passport is temporarily unavailable."));
+      }
+      return;
+    }
+
     if (view === "orders" || view === "tracking") {
       const panel = makeElement("section", "panel");
       panel.appendChild(makeElement("h2", "", view === "orders" ? "My orders" : "Shipment tracking"));
@@ -469,7 +481,7 @@
       document.getElementById("welcome-name").textContent = customerName(customer);
       document.getElementById("welcome-email").textContent = displayValue(field(customer, ["email", "email_address"]));
       dashboard.hidden = false;
-      renderView("overview");
+      renderView(location.hash === "#passport" ? "passport" : "overview");
       setStatus(dashboardStatus, "");
 
       try {
@@ -546,6 +558,8 @@
       sessionStorage.setItem(SESSION_KEY, token);
       confirmLinkForm.hidden = true;
       await loadAccount(token);
+      const returnTarget = new URLSearchParams(window.location.search).get("return");
+      if (returnTarget === "personal-concierge.html") window.location.replace("personal-concierge.html");
     } catch (error) {
       pendingVerificationToken = "";
       confirmLinkForm.hidden = true;

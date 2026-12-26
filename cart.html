@@ -427,7 +427,7 @@ function displayCart() {
 
     image.src = item.image || "";
 
-    image.alt = item.name || "Product";
+    image.alt = window.MaisonProductNames ? window.MaisonProductNames.displayName(item.name || "Product") : (item.name || "Product");
 
     const info =
       document.createElement("div");
@@ -437,8 +437,7 @@ function displayCart() {
     const name =
       document.createElement("h2");
 
-    name.textContent =
-      item.name || "Product";
+    name.textContent = window.MaisonProductNames ? window.MaisonProductNames.displayName(item.name || "Product") : (item.name || "Product");
 
     const variant =
       document.createElement("p");

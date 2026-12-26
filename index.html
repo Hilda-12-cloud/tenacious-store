@@ -12,9 +12,9 @@
   <script src="admin-shortcut.js" defer></script>
 
   <meta name="description"
-        content="@TENACIOUS — Resilient by Choice. A modern luxury streetwear and lifestyle atelier.">
+        content="Maison Tenacious — Resilient by Choice. A considered world of distinctive fashion and lifestyle.">
 
-  <title>@TENACIOUS | Resilient by Choice</title>
+  <title>Maison Tenacious | Resilient by Choice</title>
 
 
   <!-- =========================
@@ -1475,7 +1475,7 @@
         );
 
     }
-/* @TENACIOUS — HERO MOCKUP BACKGROUND */
+/* Maison Tenacious — HERO MOCKUP BACKGROUND */
 
 .hero {
 isolation: isolate;
@@ -5476,7 +5476,25 @@ transform: translate3d(-100%, 0, 0);
   }
 
 
-  </style>
+  
+/* MAISON HOUSE FRONT DOOR — private preview entry */
+.maison-entry{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,rgba(91,68,43,.28),transparent 42%),linear-gradient(180deg,#090909 0%,#030303 100%);color:#f5f3ef;text-align:center;overflow:auto}
+.maison-entry__inner{width:min(100%,620px);display:flex;flex-direction:column;align-items:center;gap:20px}
+.maison-entry__eyebrow{font:10px Montserrat,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#c5a059}
+.maison-entry__door-link{display:block;width:min(72vw,340px);height:min(68vh,510px);min-height:390px;position:relative;padding:13px;border:1px solid rgba(197,160,89,.72);border-radius:170px 170px 4px 4px;background:linear-gradient(135deg,#4a3827,#17110d 42%,#302217 72%,#100d0a);box-shadow:0 0 0 7px rgba(197,160,89,.08),0 0 65px rgba(197,160,89,.15),inset 0 0 35px rgba(0,0,0,.85);text-decoration:none;transition:transform .35s ease,box-shadow .35s ease}
+.maison-entry__door-link:hover{transform:translateY(-4px);box-shadow:0 0 0 8px rgba(197,160,89,.12),0 0 85px rgba(197,160,89,.24),inset 0 0 35px rgba(0,0,0,.85)}
+.maison-entry__panel{height:100%;border:1px solid rgba(197,160,89,.34);border-radius:158px 158px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:repeating-linear-gradient(90deg,transparent 0 31%,rgba(197,160,89,.055) 31.2% 31.6%,transparent 31.8% 63%),linear-gradient(90deg,rgba(0,0,0,.18),transparent 45%,rgba(0,0,0,.24))}
+.maison-entry__panel:before,.maison-entry__panel:after{content:"";position:absolute;left:13%;right:13%;height:28%;border:1px solid rgba(197,160,89,.25);border-radius:120px 120px 0 0}
+.maison-entry__panel:before{top:12%}.maison-entry__panel:after{bottom:10%;border-radius:3px}
+.maison-entry__name{position:relative;z-index:1;font:clamp(20px,4vw,30px) Georgia,serif;letter-spacing:.18em;color:#e8d7b5;text-shadow:0 2px 14px #000}
+.maison-entry__motto{position:relative;z-index:1;margin-top:13px;font:9px Montserrat,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#c5a059}
+.maison-entry__handle{position:absolute;right:13%;top:54%;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bd,#c5a059 55%,#6d4d1e);box-shadow:0 0 14px rgba(197,160,89,.4)}
+.maison-entry__cta{font:10px Montserrat,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#f5f3ef}
+.maison-entry__note{font:11px Montserrat,sans-serif;color:#888;letter-spacing:.08em}
+@media(max-width:520px){.maison-entry__door-link{width:min(78vw,300px);min-height:380px;height:58vh}.maison-entry__inner{gap:15px}}
+@media(prefers-reduced-motion:reduce){.maison-entry__door-link{transition:none}}
+
+</style>
 
   <script src="language.js"></script>
 
@@ -5484,6 +5502,42 @@ transform: translate3d(-100%, 0, 0);
 
 
 <body>
+
+<div class="maison-entry" id="maison-entry" role="dialog" aria-modal="true" aria-label="Enter Maison Tenacious">
+  <div class="maison-entry__inner">
+    <div class="maison-entry__eyebrow">A considered world of distinctive design</div>
+    <div class="maison-entry__stage" aria-label="Three-dimensional Maison entrance">
+      <span class="maison-entry__halo" aria-hidden="true"></span>
+      <a class="maison-entry__door-link" href="#home" aria-label="Enter the Maison Tenacious storefront">
+        <span class="maison-entry__panel">
+          <span class="maison-entry__name">MAISON<br>TENACIOUS</span>
+          <span class="maison-entry__motto">Resilient by Choice</span>
+          <span class="maison-entry__handle" aria-hidden="true"></span>
+        </span>
+        <span class="maison-entry__step" aria-hidden="true"></span>
+      </a>
+    </div>
+    <a class="maison-entry__cta" href="#home">Enter the Maison ↗</a>
+    <div class="maison-entry__note">One house. One complete collection. Smallest detail deserves consideration.</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const threshold = document.getElementById("maison-entry");
+  if (!threshold) return;
+  threshold.querySelectorAll('a[href="#home"]').forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      threshold.classList.add("is-dismissed");
+      threshold.setAttribute("aria-hidden", "true");
+      threshold.setAttribute("inert", "");
+      document.getElementById("home")?.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+})();
+</script>
+
 
 
 <!-- =========================
@@ -5495,7 +5549,7 @@ transform: translate3d(-100%, 0, 0);
 
   <div class="loader-logo">
 
-    @TENACIOUS
+    Maison Tenacious
 
   </div>
 
@@ -5553,7 +5607,7 @@ transform: translate3d(-100%, 0, 0);
     <a href="#journal"
        class="mobile-link">
 
-      Journal
+      Atelier Journal
 
     </a>
 
@@ -5586,14 +5640,7 @@ transform: translate3d(-100%, 0, 0);
 
     </a>
 
-    <a href="admin-customers.html"
-       class="mobile-link"
-       data-admin-shortcut
-       hidden>
-
-      Admin Dashboard
-
-    </a>
+    
 
   </nav>
 
@@ -5638,13 +5685,21 @@ transform: translate3d(-100%, 0, 0);
 
         </a>
 
+        <a href="maison-house.html"
+           class="nav-link">
+
+          Enter the House
+
+        </a>
+
       </div>
 
 
-      <a href="#home"
-         class="logo">
+      <a href="maison-house.html"
+         class="logo"
+         aria-label="Maison Tenacious — enter the house">
 
-        <span>@</span>TENACIOUS
+        MAISON TENACIOUS
 
       </a>
 
@@ -5654,7 +5709,7 @@ transform: translate3d(-100%, 0, 0);
         <a href="#journal"
            class="nav-link">
 
-          Journal
+          Atelier Journal
 
         </a>
         <a href="tenacious-circle.html"
@@ -5675,14 +5730,7 @@ transform: translate3d(-100%, 0, 0);
           Messages
 
         </a>
-        <a href="admin-customers.html"
-           class="nav-link admin-nav-link"
-           data-admin-shortcut
-           hidden>
-
-          Admin
-
-        </a>
+        
         <div class="currency-selector">
 
   <select id="currencySelector"
@@ -5768,7 +5816,7 @@ transform: translate3d(-100%, 0, 0);
 
           <p class="hero-description">
 
-            @TENACIOUS is a modern expression of resilience,
+            Maison Tenacious is a modern expression of resilience,
             individuality and intentional living. Designed for
             those who refuse to be defined by limitation.
 
@@ -5777,19 +5825,19 @@ transform: translate3d(-100%, 0, 0);
 
           <div class="hero-buttons">
 
-            <a href="#shop"
+            <a href="maison-house.html"
                class="btn btn-primary">
 
-              Explore Collection
+              Enter the House
               →
 
             </a>
 
 
-            <a href="#about"
+            <a href="#shop"
                class="btn btn-outline">
 
-              Our Story
+              Explore Collection
 
             </a>
 
@@ -5869,7 +5917,7 @@ transform: translate3d(-100%, 0, 0);
 
       <span>✦</span>
 
-      @TENACIOUS
+      Maison Tenacious
 
       <span>✦</span>
 
@@ -5890,7 +5938,7 @@ transform: translate3d(-100%, 0, 0);
 
       <span>✦</span>
 
-      @TENACIOUS
+      Maison Tenacious
 
       <span>✦</span>
 
@@ -5951,7 +5999,7 @@ transform: translate3d(-100%, 0, 0);
 
             <p class="section-text">
 
-              @TENACIOUS was created for individuals who carry their
+              Maison Tenacious was created for individuals who carry their
               stories with them and still choose to move forward.
 
             </p>
@@ -6248,7 +6296,7 @@ transform: translate3d(-100%, 0, 0);
 
             <p class="section-text">
 
-              @TENACIOUS exists at the intersection of fashion,
+              Maison Tenacious exists at the intersection of fashion,
               culture and personal evolution. We believe what you
               wear can become part of the language you use to tell
               the world who you are.
@@ -6337,7 +6385,7 @@ transform: translate3d(-100%, 0, 0);
     <div class="fade-in">
 
       <div class="section-label">
-        The Journal
+        Atelier Journal
       </div>
 
       <h2 class="section-title">
@@ -6348,9 +6396,10 @@ transform: translate3d(-100%, 0, 0);
       </h2>
 
       <p class="section-text">
-        The @TENACIOUS Journal explores resilience,
-        creativity, culture and the people shaping
-        their own paths.
+        Stories beyond the garment: reflections on resilience,
+        creativity, culture, personal expression and the people
+        shaping their own paths. Some begin with a design;
+        others begin with an idea worth sitting with.
       </p>
 
     </div>
@@ -6374,8 +6423,7 @@ transform: translate3d(-100%, 0, 0);
 
           <p class="editorial-text">
             Every Moment Carries a Purpose.
-            Discover the inspiration behind our
-            Embroidered Premium Sherpa Blanket.
+            Discover the inspiration behind The Serein — Embroidered Throw.
           </p>
 
           <a class="btn btn-outline"
@@ -6406,8 +6454,7 @@ transform: translate3d(-100%, 0, 0);
 
           <p class="editorial-text">
             Every Vision Begins Within.
-            Discover the artwork behind our
-            Laptop Sleeve.
+            Discover the artwork behind The Folio — Protective Sleeve.
           </p>
 
           <a class="btn btn-outline"
@@ -6431,8 +6478,7 @@ transform: translate3d(-100%, 0, 0);
 
           <p class="editorial-text">
             Strength Is Not the Absence of Uncertainty.
-            Discover the inspiration behind our
-            All-Over Print Recycled Unisex Hoodie.
+            Discover the inspiration behind The Aurelian — Recycled Hoodie.
           </p>
 
           <a class="btn btn-outline"
@@ -6456,7 +6502,7 @@ transform: translate3d(-100%, 0, 0);
           <p class="editorial-text">
             The Freedom We Desire Is Built Through the
             Choices We Make Today. Discover the inspiration
-            behind our Unisex Oversized Tie-Dye T-Shirt.
+            behind The Chromatique — Oversized Tee.
           </p>
 
           <a class="btn btn-outline"
@@ -6479,8 +6525,7 @@ transform: translate3d(-100%, 0, 0);
 
           <p class="editorial-text">
             Every Second Is Part of Your Story.
-            Discover the inspiration behind our
-            Neck Gaiter.
+            Discover the inspiration behind The Veil — Convertible Gaiter.
           </p>
 
           <a class="btn btn-outline"
@@ -6503,7 +6548,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Your Journey Is Yours to Define.
-    Discover the inspiration behind our Sweatpants.
+    Discover the inspiration behind The Continuance — Fleece Trouser.
   </p>
 
   <a class="btn btn-outline"
@@ -6526,7 +6571,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Excellence Lives in the Details.
-    Discover the philosophy behind our Organic Ribbed Beanie.
+    Discover the philosophy behind The Ruelle — Ribbed Beanie.
   </p>
 
   <a class="btn btn-outline"
@@ -6549,8 +6594,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Every Journey Leaves a Story.
-    Discover the inspiration behind our
-    Large All-Over Print Tote Bag.
+    Discover the inspiration behind The Vesper — Signature Carryall.
   </p>
 
   <a class="btn btn-outline"
@@ -6597,8 +6641,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Not Every Move Is Meant to Be Understood.
-    Discover the symbolism behind our
-    Women's Columbia Fleece Vest.
+    Discover the symbolism behind The Altitude — Fleece Gilet.
   </p>
 
   <a class="btn btn-outline"
@@ -6621,7 +6664,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Some Ideas Were Never Meant to Remain Dormant.
-    Discover the inspiration behind our Sweatshirt.
+    Discover the inspiration behind The Héritage — Organic Sweatshirt.
   </p>
           
 <a class="btn btn-outline"
@@ -6643,7 +6686,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Some Destinations Exist Beyond the Reach of Ordinary Hours.
-    Discover the inspiration behind our Round Mouse Pad.
+    Discover the inspiration behind The Meridian — Circular Desk Mat.
   </p>
 
   <a class="btn btn-outline"
@@ -6666,7 +6709,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Perhaps Royalty Was Never About Where One Comes From.
-    Discover the inspiration behind our Toddlers Pullover Fleece.
+    Discover the inspiration behind The Petit Atelier — Fleece Hoodie.
   </p>
 
   <a class="btn btn-outline"
@@ -6689,7 +6732,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Some Journeys Are Not Meant to Have a Destination.
-    Discover the inspiration behind our Women's Pajama Shorts.
+    Discover the inspiration behind The Nocturne — Lounge Short.
   </p>
 
   <a class="btn btn-outline"
@@ -6712,7 +6755,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     Where Nature Refuses to Follow Familiar Rules.
-    Discover the inspiration behind our Youth Cotton Crew Neck T-Shirt.
+    Discover the inspiration behind The Petite Form — Cotton Tee.
   </p>
 
   <a class="btn btn-outline"
@@ -6735,7 +6778,7 @@ transform: translate3d(-100%, 0, 0);
 
   <p class="editorial-text">
     The Front Introduces You. The Details Tell Another Story.
-    Discover the Unexpected Expressions Behind Our Dad Hat.
+    Discover the Unexpected Expressions Behind Our The Insignia — Cotton Cap.
   </p>
 
   <a class="btn btn-outline"
@@ -6783,7 +6826,7 @@ transform: translate3d(-100%, 0, 0);
   <p class="editorial-text">
     Something Is Happening Beneath the Surface.
     Two Sides. One Unanswered Question.
-    Discover the Story Behind the Recycled Long Sleeve Cropped Top.
+    Discover the Story Behind the The Forme — Sculpted Crop.
   </p>
 
   <a class="btn btn-outline"
@@ -6852,7 +6895,7 @@ transform: translate3d(-100%, 0, 0);
   </h3>
 
   <p class="editorial-text">
-    Women's Rash Guard — One Side Reveals. The Other Conceals.
+    The Selene — Women's Swim Layer — One Side Reveals. The Other Conceals.
     Discover the Unusual Composition Behind a Design
     That Refuses to Tell Its Entire Story at Once.
   </p>
@@ -6876,7 +6919,7 @@ transform: translate3d(-100%, 0, 0);
   </h3>
 
   <p class="editorial-text">
-    White Glossy Mug — Two Golden Figures. One Unanswered Number.
+    The Stillpoint — Ceramic Cup — Two Golden Figures. One Unanswered Number.
     Discover the Philosophy of Ambition, Discipline
     and the Meaning Hidden Within the Artwork.
   </p>
@@ -6894,7 +6937,7 @@ transform: translate3d(-100%, 0, 0);
         <article class="editorial-small">
 
           <div class="editorial-tag">
-            Atelier Notes
+            Notes from the Maison / 001
           </div>
 
           <h3 class="editorial-title">
@@ -6902,9 +6945,14 @@ transform: translate3d(-100%, 0, 0);
           </h3>
 
           <p class="editorial-text">
-            The philosophy behind a slower,
-            more meaningful expression.
+            A reflection on the quieter decisions
+            that give direction to the lives we are building.
           </p>
+
+          <a class="btn btn-outline"
+             href="stories/notes-from-the-maison-001.html">
+            Read the Note →
+          </a>
 
         </article>
 
@@ -6948,7 +6996,7 @@ transform: translate3d(-100%, 0, 0);
             <p class="section-text">
 
               Ordering for a team, organisation, event,
-              school, community or business? @TENACIOUS
+              school, community or business? Maison Tenacious
               offers special bulk ordering for qualifying
               purchases.
 
@@ -7151,7 +7199,7 @@ transform: translate3d(-100%, 0, 0);
 
           <a href="#journal">
 
-            Journal
+            Atelier Journal
 
           </a>
 
@@ -7244,7 +7292,7 @@ transform: translate3d(-100%, 0, 0);
 
         <span>
 
-          © 2026 @TENACIOUS. ALL RIGHTS RESERVED.
+          © 2026 Maison Tenacious. ALL RIGHTS RESERVED.
 
         </span>
 
@@ -8541,7 +8589,28 @@ transform: translate3d(-100%, 0, 0);
 #otherCountryGroup[hidden] {
   display: none !important;
 }
-  </style>
+  
+/* Integrated 3D Maison threshold — keeps the existing storefront intact. */
+.maison-entry{background:radial-gradient(ellipse at 50% 38%,rgba(197,160,89,.17),transparent 48%),linear-gradient(180deg,#090909 0%,#030303 100%);perspective:1500px}
+.maison-entry.is-dismissed{display:none}
+.maison-entry__inner{gap:15px;max-width:720px}
+.maison-entry__eyebrow{line-height:1.8}
+.maison-entry__stage{width:min(88vw,510px);height:min(62vh,480px);min-height:340px;position:relative;display:grid;place-items:center;perspective:1400px;perspective-origin:50% 42%;isolation:isolate}
+.maison-entry__halo{position:absolute;inset:5% 8% 0;border-radius:50% 50% 4px 4px;background:radial-gradient(ellipse at 50% 48%,rgba(197,160,89,.23),rgba(197,160,89,.035) 48%,transparent 72%);filter:blur(20px);transform:translateZ(-55px) scale(1.08)}
+.maison-entry__door-link{width:min(68vw,350px);height:100%;min-height:0;padding:15px;position:relative;display:block;border:2px solid rgba(197,160,89,.82);border-bottom:0;border-radius:49% 49% 0 0;background:linear-gradient(145deg,#292116,#100e0b 48%,#211a10);transform:translateZ(18px);transform-style:preserve-3d;transform-origin:left center;box-shadow:0 0 0 8px rgba(197,160,89,.06),0 0 58px rgba(197,160,89,.16),inset 0 0 38px rgba(0,0,0,.85);transition:transform .85s cubic-bezier(.2,.75,.2,1),filter .85s,box-shadow .85s}
+.maison-entry__door-link:hover,.maison-entry__door-link:focus-visible{transform:translateZ(18px) rotateY(-19deg);filter:brightness(1.2);box-shadow:0 0 0 9px rgba(197,160,89,.1),0 0 80px rgba(197,160,89,.25),inset 0 0 38px rgba(0,0,0,.85)}
+.maison-entry__panel{height:100%;border:1px solid rgba(197,160,89,.4);border-radius:48% 48% 0 0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,transparent 0 31%,rgba(197,160,89,.055) 31.2% 31.6%,transparent 31.8% 63%),linear-gradient(90deg,rgba(0,0,0,.25),transparent 48%,rgba(0,0,0,.3));transform:translateZ(10px)}
+.maison-entry__panel:before{content:"";position:absolute;inset:7% 8% 8%;border:1px solid rgba(197,160,89,.3);border-radius:48% 48% 0 0;pointer-events:none}
+.maison-entry__name{font:clamp(24px,4vw,38px) Georgia,serif;letter-spacing:.2em;color:#f0e5d0;text-shadow:0 2px 18px #000;position:relative;z-index:1}
+.maison-entry__motto{font:9px Montserrat,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#c5a059;margin-top:14px;position:relative;z-index:1}
+.maison-entry__handle{right:10%;top:56%;width:10px;height:10px;box-shadow:0 0 16px rgba(197,160,89,.7)}
+.maison-entry__step{position:absolute;bottom:-8px;left:2%;right:2%;height:20px;background:linear-gradient(#5b4a2d,#17130d);transform:rotateX(72deg) translateZ(8px);transform-origin:top;box-shadow:0 15px 30px #0009}
+.maison-entry__cta{font:10px Montserrat,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#f5f3ef;padding:12px 18px;border:1px solid rgba(197,160,89,.55);transition:background .25s,color .25s}
+.maison-entry__cta:hover{background:#c5a059;color:#080808}
+.maison-entry__note{font:10px Montserrat,sans-serif;color:#aaa49a;letter-spacing:.12em}
+@media(max-width:520px){.maison-entry{padding:16px}.maison-entry__stage{width:92vw;height:min(56vh,410px);min-height:320px}.maison-entry__door-link{width:min(72vw,310px)}.maison-entry__inner{gap:12px}.maison-entry__name{font-size:25px}.maison-entry__note{max-width:290px;line-height:1.8}}
+@media(prefers-reduced-motion:reduce){.maison-entry__door-link{transition:none}}
+</style>
     <!-- CHECKOUT HEADER -->
 
     <div class="checkout-header">
@@ -9071,7 +9140,7 @@ transform: translate3d(-100%, 0, 0);
       <div class="modal-gallery">
 
         <div class="modal-image" id="modalImage">
-          @TENACIOUS
+          Maison Tenacious
         </div>
 
         <div class="modal-thumbnails" id="modalThumbnails"></div>
@@ -10169,7 +10238,7 @@ window.addEventListener("storage", event => {
 
             <img
               src="${product.image}"
-              alt="${product.name}"
+              alt="${MaisonProductNames.displayName(product.name)}"
               onerror="
                 this.style.display='none';
                 this.nextElementSibling.style.display='flex';
@@ -10201,7 +10270,7 @@ window.addEventListener("storage", event => {
 
               <div class="product-name">
 
-                ${product.name}
+                ${MaisonProductNames.displayName(product.name)}
 
               </div>
 
@@ -10412,7 +10481,7 @@ window.addEventListener("storage", event => {
 
         img.onerror = function() {
           this.style.display = "none";
-          modalImage.textContent = "@TENACIOUS";
+          modalImage.textContent = "Maison Tenacious";
         };
 
         modalImage.appendChild(img);
@@ -10462,7 +10531,7 @@ window.addEventListener("storage", event => {
       if (modalSelectedImage) {
         showModalImage(modalSelectedImage);
       } else {
-        modalImage.textContent = "@TENACIOUS";
+        modalImage.textContent = "Maison Tenacious";
       }
 
       /* COLOUR SELECTOR */
@@ -11200,7 +11269,7 @@ function renderCart() {
       });
 
       const body = [
-        "Hello @TENACIOUS team,",
+        "Hello Maison Tenacious team,",
         "",
         "Please assist me with this bulk order request:",
         ...orderLines,
@@ -11352,7 +11421,7 @@ function renderCart() {
             <div>
 
               <strong>
-                ${product.name}
+                ${MaisonProductNames.displayName(product.name)}
               </strong>
 
               <span>
@@ -11964,7 +12033,7 @@ function renderCart() {
     function showJournalMessage() {
 
       alert(
-        "The @TENACIOUS Journal is coming soon. Our stories are currently being curated."
+        "The Maison Tenacious Atelier Journal is coming soon. Our stories are currently being curated."
       );
 
     }
@@ -12021,7 +12090,7 @@ function renderCart() {
     /* =========================================
        INITIALIZE WEBSITE
     ========================================= */
-console.log("@TENACIOUS JavaScript is running");
+console.log("Maison Tenacious storefront is running");
 console.log("Checkout button:", document.getElementById("checkoutButton"));
 console.log("Checkout overlay:", document.getElementById("checkoutOverlay"));
 
@@ -12078,6 +12147,8 @@ if (shippingCountry && otherCountryGroup && otherCountryInput) {
 }
   </script>
 
+  <script src="maison-product-names.js"></script>
+  <script src="maison-product-names.js"></script>
 </body>
 
 </html>

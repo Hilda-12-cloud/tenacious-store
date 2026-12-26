@@ -50,12 +50,12 @@ test("Hilda guides visitors directly to the Atelier Journal", async ({ page }) =
 
   const journalLink = page.getByRole("link", { name: "Open the Atelier Journal" });
   await expect(journalLink).toBeVisible();
-  await expect(journalLink).toHaveAttribute("href", /\\/index\\.html#journal$/);
+  await expect(journalLink).toHaveAttribute("href", /\/index\.html#journal$/);
   await expect(page.locator(".hilda-message-assistant").last()).toContainText("stories beyond the garment");
   expect(apiCalled).toBe(false);
 
   await journalLink.click();
-  await expect(page).toHaveURL(/\\/index\\.html#journal$/);
+  await expect(page).toHaveURL(/\/index\.html#journal$/);
 });
 
 test("Hilda is available on customer pages and keeps recent conversation context", async ({ page }) => {

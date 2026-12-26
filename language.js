@@ -171,8 +171,46 @@
   const nativeAlert = window.alert.bind(window);
   const nativeConfirm = window.confirm.bind(window);
   const nativePrompt = window.prompt.bind(window);
+
+  // Maison notifications stay quiet: one non-blocking message at a time.
+  // Confirmation and input dialogs remain native because they require a decision.
+  let maisonNoticeTimer = null;
+  function showMaisonNotice(message) {
+    const render = function () {
+      let notice = document.getElementById("maison-notice");
+      if (!notice) {
+        notice = document.createElement("div");
+        notice.id = "maison-notice";
+        notice.className = "maison-notice";
+        notice.setAttribute("role", "status");
+        notice.setAttribute("aria-live", "polite");
+        notice.setAttribute("aria-atomic", "true");
+        notice.innerHTML = '<span class="maison-notice__text"></span><button class="maison-notice__close" type="button" aria-label="Dismiss notification">×</button>';
+        const style = document.createElement("style");
+        style.textContent = ".maison-notice{position:fixed;z-index:100000;right:18px;bottom:18px;display:flex;align-items:center;gap:14px;width:min(420px,calc(100vw - 36px));padding:13px 15px;background:#171614;color:#f5f1e9;border:1px solid rgba(197,160,89,.55);box-shadow:0 12px 36px rgba(0,0,0,.28);font:12px/1.55 Montserrat,Arial,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}.maison-notice.is-visible{opacity:1;transform:translateY(0)}.maison-notice__text{flex:1}.maison-notice__close{border:0;background:transparent;color:#c5a059;font:22px/1 Arial,sans-serif;cursor:pointer;padding:2px 4px}@media(prefers-reduced-motion:reduce){.maison-notice{transition:none}}";
+        (document.head || document.documentElement).appendChild(style);
+        (document.body || document.documentElement).appendChild(notice);
+        notice.querySelector("button").addEventListener("click", function () {
+          window.clearTimeout(maisonNoticeTimer);
+          notice.classList.remove("is-visible");
+          window.setTimeout(function () { notice.hidden = true; }, 220);
+        });
+      }
+      notice.hidden = false;
+      notice.querySelector(".maison-notice__text").textContent = translate(String(message));
+      window.clearTimeout(maisonNoticeTimer);
+      requestAnimationFrame(function () { notice.classList.add("is-visible"); });
+      maisonNoticeTimer = window.setTimeout(function () {
+        notice.classList.remove("is-visible");
+        window.setTimeout(function () { notice.hidden = true; }, 220);
+      }, 5200);
+    };
+    if (document.body) render();
+    else document.addEventListener("DOMContentLoaded", render, { once: true });
+  }
+
   window.alert = function (message) {
-    nativeAlert(translate(String(message)));
+    showMaisonNotice(message);
   };
   window.confirm = function (message) {
     return nativeConfirm(translate(String(message)));

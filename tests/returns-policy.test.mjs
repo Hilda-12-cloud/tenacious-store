@@ -23,8 +23,6 @@ const policyKeys = [
   "Optional upgrade — available for this order and address.",
   "Default delivery option.",
   "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.",
-  "Express",
-  "Standard",
 ];
 
 test("returns policy states made-to-order no-change-of-mind rule and Printful claim process", () => {

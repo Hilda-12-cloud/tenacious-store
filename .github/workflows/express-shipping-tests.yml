@@ -32,3 +32,5 @@ jobs:
         run: node --input-type=module --check < workers/payments/index.js
       - name: Parse shipping helper module
         run: node --input-type=module --check < workers/payments/shipping-options.js
+      - name: Parse Hilda preview Worker module
+        run: node --input-type=module --check < workers/hilda-preview/index.js

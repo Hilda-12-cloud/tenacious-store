@@ -118,6 +118,7 @@
       <p class="side-label">Administration</p>
       <a class="side-link active" href="#customers">Customers</a>
       <a class="side-link" href="#insights">Customer insights</a>
+      <a class="side-link" href="#admin-calculator">Maison calculator</a>
       <p class="sidebar-note">Private customer information. Keep this dashboard accessible only to authorized staff.</p>
     </aside>
     <div class="workspace">
@@ -240,7 +241,7 @@
   function choose(op){const n=Number(current);if(!Number.isFinite(n))return;if(stored!==null&&operator&&!fresh)compute();stored=Number(current);operator=op;fresh=true}
   function compute(){if(stored===null||!operator)return;const a=stored,b=Number(current);let result=operator==="+"?a+b:operator==="-"?a-b:operator==="*"?a*b:operator==="/"?(b===0?NaN:a/b):operator==="%"?a*b/100:NaN;current=Number.isFinite(result)?String(Number(result.toPrecision(12))):"Error";stored=null;operator=null;fresh=true;render()}
   document.getElementById("admin-calc-keys").addEventListener("click",e=>{const b=e.target.closest("button[data-calc]");if(!b)return;const t=b.dataset.calc,v=b.dataset.value;if(t==="digit")digit(v);else if(t==="operator")choose(v);else if(t==="equals")compute();else if(t==="decimal"){if(fresh){current="0.";fresh=false}else if(!current.includes("."))current+=".";render()}else if(t==="clear"){current="0";stored=null;operator=null;fresh=false;render()}else if(t==="back"){current=current.length>1?current.slice(0,-1):"0";render()}else if(t==="sign"){current=String(-Number(current));render()}});
-  document.addEventListener("keydown",e=>{if(!document.getElementById("admin-calculator"))return;if(/^[0-9]$/.test(e.key)){digit(e.key);return}if(["+","-","*","/","%"].includes(e.key)){choose(e.key);return}if(e.key==="Enter"||e.key==="="){compute();return}if(e.key==="Backspace"){current=current.length>1?current.slice(0,-1):"0";render()}});
+  document.addEventListener("keydown",e=>{const section=document.getElementById("admin-calculator");if(!section||!section.contains(document.activeElement))return;if(document.activeElement.matches("input,select,textarea,button"))return;if(/^[0-9]$/.test(e.key)){digit(e.key);return}if(["+","-","*","/","%"].includes(e.key)){choose(e.key);return}if(e.key==="Enter"||e.key==="="){compute();return}if(e.key==="Backspace"){current=current.length>1?current.slice(0,-1):"0";render()}});
   const ids=["calc-currency","calc-sale","calc-production","calc-shipping","calc-other","calc-fee"];
   const money=(n,c)=>new Intl.NumberFormat("en",{style:"currency",currency:c,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
   function update(){const c=document.getElementById("calc-currency").value;const n=id=>Math.max(0,Number(document.getElementById(id).value)||0);const sale=n("calc-sale"),fee=sale*Math.min(100,n("calc-fee"))/100,total=n("calc-production")+n("calc-shipping")+n("calc-other")+fee,profit=sale-total;document.getElementById("calc-fee-result").textContent=money(fee,c);document.getElementById("calc-cost-result").textContent=money(total,c);document.getElementById("calc-profit-result").textContent=money(profit,c);document.getElementById("calc-profit-result").style.color=profit<0?"var(--danger)":"var(--gold)";document.getElementById("calc-margin-result").textContent=(sale>0?profit/sale*100:0).toFixed(1)+"%"}

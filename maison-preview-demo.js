@@ -65,17 +65,17 @@
           { product_key: "demo-chromatique", name: "Unisex Oversized Tie-Dye T-Shirt" }
         ],
         accessories: [
-          { product_key: "demo-vesper", name: "All-Over Print Large Tote Bag" },
-          { product_key: "demo-folio", name: "Laptop Sleeve" },
+          { product_key: "demo-vesper", name: "The Vesper — Signature Carryall" },
+          { product_key: "demo-folio", name: "The Folio — Protective Sleeve" },
           { product_key: "demo-ruelle", name: "Organic Ribbed Beanie" }
         ],
         home: [
-          { product_key: "demo-serein", name: "Embroidered Premium Sherpa Blanket" },
+          { product_key: "demo-serein", name: "The Serein — Embroidered Throw" },
           { product_key: "demo-stillpoint", name: "White Glossy Mug" }
         ],
         lifestyle: [
-          { product_key: "demo-passage", name: "Travel Mug with Handle" },
-          { product_key: "demo-meridian", name: "Round Mouse Pad" }
+          { product_key: "demo-passage", name: "The Passage — Travel Vessel" },
+          { product_key: "demo-meridian", name: "The Meridian — Circular Desk Mat" }
         ]
       };
       return Promise.resolve(json({ wardrobe: { category: wardrobeCategory, products: wardrobeProducts[wardrobeCategory] || wardrobeProducts.apparel, basis: "preview_demo_catalogue", note: "Preview edit shaped by your selected category and saved Style Mirror preferences. Examples only; no live stock or availability is implied." } }));
@@ -86,10 +86,10 @@
       var categories = Array.isArray(styleMirror.preferred_categories) ? styleMirror.preferred_categories : [];
       var category = /blanket|mug|home|living/.test(promptText) ? "home" : /bag|case|sleeve|beanie|accessor/.test(promptText) ? "accessories" : /travel|desk|lifestyle/.test(promptText) ? "lifestyle" : categories[0] || "apparel";
       var picks = {
-        apparel: [{ product_key: "demo-aurelian", product_name: "All-Over Print Recycled Unisex Hoodie" }, { product_key: "demo-chromatique", product_name: "Unisex Oversized Tie-Dye T-Shirt" }],
-        accessories: [{ product_key: "demo-vesper", product_name: "All-Over Print Large Tote Bag" }, { product_key: "demo-folio", product_name: "Laptop Sleeve" }],
-        home: [{ product_key: "demo-serein", product_name: "Embroidered Premium Sherpa Blanket" }, { product_key: "demo-stillpoint", product_name: "White Glossy Mug" }],
-        lifestyle: [{ product_key: "demo-passage", product_name: "Travel Mug with Handle" }, { product_key: "demo-meridian", product_name: "Round Mouse Pad" }]
+        apparel: [{ product_key: "demo-aurelian", product_name: "The Aurelian — Recycled Hoodie" }, { product_key: "demo-chromatique", product_name: "The Chromatique — Oversized Tee" }],
+        accessories: [{ product_key: "demo-vesper", product_name: "The Vesper — Signature Carryall" }, { product_key: "demo-folio", product_name: "The Folio — Protective Sleeve" }],
+        home: [{ product_key: "demo-serein", product_name: "The Serein — Embroidered Throw" }, { product_key: "demo-stillpoint", product_name: "The Stillpoint — Ceramic Cup" }],
+        lifestyle: [{ product_key: "demo-passage", product_name: "The Passage — Travel Vessel" }, { product_key: "demo-meridian", product_name: "The Meridian — Circular Desk Mat" }]
       }[category];
       var palette = Array.isArray(styleMirror.preferred_colours) && styleMirror.preferred_colours.length ? styleMirror.preferred_colours.join(" and ") : "a versatile palette";
       var notes = String(styleMirror.style_notes || "").trim();

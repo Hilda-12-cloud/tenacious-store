@@ -4,6 +4,7 @@
   "use strict";
   const names = {
   "Embroidered Premium Sherpa Blanket": "The Serein — Embroidered Throw",
+  "Sherpa Blanket": "The Serein — Embroidered Throw",
   "Laptop Sleeve": "The Folio — Protective Sleeve",
   "All-Over Print Recycled Unisex Hoodie": "The Aurelian — Recycled Hoodie",
   "Unisex Oversized Tie-Dye T-Shirt": "The Chromatique — Oversized Tee",
@@ -11,6 +12,7 @@
   "Unisex Urban Sweatpants": "The Continuance — Fleece Trouser",
   "Organic Ribbed Beanie": "The Ruelle — Ribbed Beanie",
   "All-Over Print Large Tote Bag": "The Vesper — Signature Carryall",
+  "Large Tote Bag": "The Vesper — Signature Carryall",
   "Travel Mug with Handle": "The Passage — Travel Vessel",
   "Women's Columbia Fleece Vest": "The Altitude — Fleece Gilet",
   "Unisex Organic Raglan Sweatshirt": "The Héritage — Organic Sweatshirt",

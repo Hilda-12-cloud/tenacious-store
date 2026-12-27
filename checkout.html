@@ -55,6 +55,8 @@
 .shipping-option-copy{display:flex;flex:1;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
 .shipping-option small{display:block;opacity:.76;margin-top:.2rem}
 .shipping-option:has(input:checked){border-color:#c5a059;background:rgba(197,160,89,.08)}
+.returns-checkout-note{margin:16px 0 12px;padding:12px 14px;border-left:2px solid #c5a059;background:rgba(197,160,89,.06)}
+.returns-checkout-note a{color:#c5a059;text-decoration:underline;text-underline-offset:3px}
 </style>
   <script src="language.js"></script>
 
@@ -155,6 +157,7 @@
       </div>
       <p class="fine-print">The server calculates the GHS payment amount. Other currency amounts are display estimates; browser prices are never used to determine payment.</p>
       <p class="fine-print">Orders containing 10 or more items qualify for the 5% bulk discount, calculated by the server.</p>
+      <p class="fine-print returns-checkout-note">Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise. Damaged, defective, misprinted or incorrect items should be reported within 30 days. <a href="return-policy.html">Read our Returns & Refunds Policy</a>.</p>
       <button id="pay-button" class="pay-button" type="button" onclick="handlePaymentStep()">Continue to Secure Payment</button>
       <p class="secure-note">Payments are processed securely by Paystack. Your order is validated against the @Tenacious product and Printful variant records before payment begins.</p>
     </section>

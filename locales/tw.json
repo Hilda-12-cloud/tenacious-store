@@ -1486,7 +1486,7 @@
   "Sponsor Request": "Boa abisadeɛ yi",
   "Spruce": "Spruce",
   "Spruce Dad Hat": "Spruce Dad Hat",
-  "Standard": "Sɛnea wɔtaa yɛ",
+  "Standard": "Standard",
   "Standard shipping": "Soma a wɔtaa yɛ",
   "Standard shipping quote received. Review the total, then confirm to pay.": "Yɛanya soma boɔ a wɔtaa yɛ. Hwɛ sika no nyinaa, afei si so dua sɛ wopɛ sɛ wotua.",
   "State / Region": "Ɔman / Ɔmantam",
@@ -2658,5 +2658,12 @@
   "for eligibility, claim steps and legal exceptions.": "nyinaa na woahu nea ɛfata, sɛnea wobɛbɔ amanneɛ, ne mmara mu nsɛm a ɛyɛ soronko.",
   "Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise.": "Wɔnnye nneɛma a wɔyɛ bere a wɔahyɛ no nsan esiane adwene a asesa nti, na wɔnsesa kɛse anaa kɔla a adetɔfo paw no, gye sɛ mmara a ɛfa ho hyɛ sɛ wɔnyɛ saa.",
   "Damaged, defective, misprinted or incorrect items should be reported within 30 days.": "Ɛsɛ sɛ wɔbɔ nneɛma a asɛe, ɛnyɛ adwuma yiye, wɔatintim no mfomso, anaa ɛnyɛ nea wɔhyɛe ho amanneɛ wɔ nnafua 30 ntam.",
-  "Read our Returns & Refunds Policy": "Kenkan yɛn mmara a ɛfa ade a wɔde san ba ne sika a wɔsan tua ho"
+  "Read our Returns & Refunds Policy": "Kenkan yɛn mmara a ɛfa ade a wɔde san ba ne sika a wɔsan tua ho",
+  "Choose your delivery speed": "Paw ɔkwan a wopɛ sɛ wɔde brɛ wo ntɛm",
+  "Express delivery upgrade": "Ntɛm de brɛ wo (Express)",
+  "Standard delivery": "Ɔkwan a wɔtaa de nneɛma brɛ (Standard)",
+  "Optional upgrade — available for this order and address.": "Eyi yɛ ɔkwan foforo a wubetumi apaw ama saa adetɔ ne address yi.",
+  "Default delivery option.": "Eyi ne ɔkwan a wɔapaw dedaw.",
+  "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "Yɛanya Express akwantu ho ka. Hwɛ ɔkwan foforo no ne sika nyinaa mu, na afei si so dua sɛ wobɛtua ka.",
+  "Express": "Express"
 }

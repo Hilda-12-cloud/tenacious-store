@@ -2665,5 +2665,7 @@
   "Optional upgrade — available for this order and address.": "Optional upgrade — available for this order and address.",
   "Default delivery option.": "Default delivery option.",
   "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.",
-  "Express": "Express"
+  "Express": "Express",
+  "Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.": "Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.",
+  "Preview — payment disabled": "Preview — payment disabled"
 }

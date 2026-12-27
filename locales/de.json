@@ -1486,7 +1486,7 @@
   "Sponsor Request": "Anfrage unterstützen",
   "Spruce": "Fichte",
   "Spruce Dad Hat": "Spruce Dad Hat",
-  "Standard": "Standard",
+  "Standard": "Standardversand",
   "Standard shipping": "Standardversand",
   "Standard shipping quote received. Review the total, then confirm to pay.": "Angebot für Standardversand erhalten. Prüfen Sie den Gesamtbetrag und bestätigen Sie anschließend die Zahlung.",
   "State / Region": "Staat/Region",
@@ -2665,7 +2665,7 @@
   "Optional upgrade — available for this order and address.": "Optionale Zusatzleistung für diese Bestellung und Lieferadresse.",
   "Default delivery option.": "Voreingestellte Versandoption.",
   "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "Das Angebot für den Expressversand liegt vor. Prüfe das optionale Upgrade und den Gesamtbetrag, bevor du die Zahlung bestätigst.",
-  "Express": "Express",
+  "Express": "Eilversand",
   "Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.": "Nur Vorschau: Versandangebote und Zahlungen sind hier deaktiviert, um echte Bestellungen zu schützen. Express-Optionen werden angezeigt, sobald ein separater Versandtestdienst verbunden ist.",
   "Preview — payment disabled": "Vorschau — Zahlung deaktiviert",
   "01. Made-to-Order Production": "01. Fertigung auf Bestellung",
@@ -2726,5 +2726,11 @@
   "before placing an order. Restrictions and carrier availability may change.": "bevor du eine Bestellung aufgibst. Einschränkungen und die Verfügbarkeit von Zustellern können sich ändern.",
   "promptly so we can review the request under the applicable Brazilian rules.": "umgehend, damit wir die Anfrage nach den geltenden brasilianischen Vorschriften prüfen können.",
   "with:": "mit:",
-  "Send sign-in link": "Anmeldelink senden"
+  "Send sign-in link": "Anmeldelink senden",
+  "Confirming your email and signing you in…": "Deine E-Mail-Adresse wird bestätigt und du wirst angemeldet…",
+  "Resend link in": "Link erneut senden in",
+  "Sending your secure sign-in link…": "Dein sicherer Anmeldelink wird gesendet…",
+  "This verification link could not be confirmed. Request a new link.": "Dieser Bestätigungslink konnte nicht bestätigt werden. Fordere einen neuen Link an.",
+  "This verification link is missing or has expired. Request a new link.": "Dieser Bestätigungslink fehlt oder ist abgelaufen. Fordere einen neuen Link an.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Dein sicherer Anmeldelink ist bereit. Wähle „Bestätigen und anmelden“, um fortzufahren."
 }

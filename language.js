@@ -57,6 +57,17 @@
   function maisonDisplayName(value) {
     return maisonProductNames.get(normalizeMaisonProductName(value)) || value;
   }
+  const maisonAliases = maisonProductNameEntries
+    .flatMap(function (entry) {
+      return entry[0].map(function (alias) { return { alias: alias, display: entry[1] }; });
+    })
+    .sort(function (a, b) { return b.alias.length - a.alias.length; });
+  function maisonDisplayText(value) {
+    let result = String(value || "");
+    maisonAliases.forEach(function (entry) {
+      const escaped = entry.alias.replace(/[.*+?^${}()|[\]\\]/g, "\\  function maisonDisplayName(value) {
+    return maisonProductNames.get(normalizeMaisonProductName(value)) || value;
+  }
   function renameMaisonTextTree(root) {
     if (!root) return;
     const renameText = function (node) {
@@ -65,6 +76,19 @@
       const trimmed = original.trim();
       const replacement = maisonDisplayName(trimmed);
       if (replacement !== trimmed) node.nodeValue = original.replace(trimmed, replacement);
+    };").replace(/[’']/g, "[’']");
+      const pattern = new RegExp("(^|[^\\p{L}\\p{N}])(?:(?:the|our|a|an)\\s+)?" + escaped + "(?=$|[^\\p{L}\\p{N}])", "giu");
+      result = result.replace(pattern, function (_, prefix) { return prefix + entry.display; });
+    });
+    return result;
+  }
+  function renameMaisonTextTree(root) {
+    if (!root) return;
+    const renameText = function (node) {
+      if (!node || !node.parentElement || /^(SCRIPT|STYLE|NOSCRIPT)$/i.test(node.parentElement.tagName)) return;
+      const original = node.nodeValue || "";
+      const replacement = maisonDisplayText(original);
+      if (replacement !== original) node.nodeValue = replacement;
     };
     if (root.nodeType === Node.TEXT_NODE) {
       renameText(root);
@@ -76,7 +100,7 @@
       root.querySelectorAll("[alt], [title], [aria-label]").forEach(function (element) {
         ["alt", "title", "aria-label"].forEach(function (attribute) {
           const value = element.getAttribute(attribute);
-          const replacement = maisonDisplayName(value);
+          const replacement = maisonDisplayText(value);
           if (replacement !== value) element.setAttribute(attribute, replacement);
         });
       });

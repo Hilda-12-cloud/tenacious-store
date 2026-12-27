@@ -28,6 +28,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci
+      - name: Report untranslated Twi storefront copy
+        run: |
+          python3 tests/translation-coverage.py > /tmp/translation-coverage.json
+          python3 - <<'PY'
+          import json
+          with open("/tmp/translation-coverage.json", encoding="utf-8") as handle:
+              report = json.load(handle)
+          for item in report["missingStrings"]:
+              if "tw" in item["missingLanguages"]:
+                  pages = ", ".join(entry["page"] for entry in item["pages"])
+                  print(f"{pages}: {item['text']}")
+          print("Twi coverage:", report["languageCoverage"]["tw"])
+          PY
       - run: npx playwright install --with-deps chromium
       - name: Verify Twi translation coverage
         run: npx playwright test tests/translation-data.spec.js --grep "Twi catalog"

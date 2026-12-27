@@ -6,7 +6,9 @@ the payments Worker.
 
 ## Connection
 
-- API base: `https://tenacious-hilda-ai.hildaocran3.workers.dev`
+- Production API base: `https://tenacious-hilda-ai.hildaocran3.workers.dev`.
+- This preview branch uses the isolated preview API: `https://tenacious-hilda-preview.hildaocran3.workers.dev`.
+- The preview Worker has its own AI binding and allowlisted preview origin; the production Worker is not changed by preview testing.
 - Chat: `POST /chat`
 - Health: `GET /health`
 - The client sends the selected locale (`en`, `fr`, `es`, `de`, `pt`, `tw`, or
@@ -45,10 +47,13 @@ visible mail link to the approved support address. Its client also replaces
 recognized non-approved contact details in generated replies with the
 localized email escalation.
 
-The Hilda Worker is managed outside this repository. These response rules
-must also be configured in its system instructions and knowledge base by the
-Worker operator; a static-site deployment cannot change or guarantee the
-Worker's underlying knowledge.
+The production Hilda Worker is managed separately in Cloudflare and is
+not changed by this preview branch. The isolated preview Worker source is
+versioned at `workers/hilda-preview/index.js` and deployed as
+`tenacious-hilda-preview`. This branch's `hilda.js` calls that preview
+endpoint, whose allowlist includes the current Cloudflare Pages branch alias.
+The preview knowledge includes the current live-rate Express rules, restricted
+Printful destinations, and the made-to-order returns policy.
 
 ## Request and response
 

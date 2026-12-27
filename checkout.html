@@ -41,9 +41,25 @@
     .pay-button:disabled{opacity:.55;cursor:wait}
     .fine-print{margin-top:14px;color:#999;font-size:12px}
     .notice{display:none;margin:0 0 22px;padding:13px;border:1px solid #c5a059;color:#f2dfb7;background:#17130b;font-size:13px}
+    .shipping-destination-notice{margin:0 0 20px;padding:16px;border:1px solid #5b4a2a;background:#14110b;color:#d8d0c2;font-size:12px;line-height:1.65}
+    .shipping-destination-notice h3{margin:0 0 8px;color:#c5a059;font-family:Georgia,serif;font-size:17px;font-weight:normal}
+    .shipping-destination-notice p+p{margin-top:8px}
+    .shipping-destination-notice strong{color:#f2dfb7}
+    .shipping-destination-notice a{color:#c5a059;text-underline-offset:2px}
     .secure-note{color:#aaa;font-size:12px;margin-top:10px}
     @media(max-width:760px){.checkout-container{grid-template-columns:1fr;gap:28px}.checkout-title{font-size:30px}.form-row{grid-template-columns:1fr}}
-  </style>
+  .shipping-options{display:grid;gap:.65rem;margin:0 0 1rem}
+.shipping-options-heading{font-weight:600;margin-bottom:.1rem}
+.shipping-option{display:flex;align-items:flex-start;gap:.7rem;padding:.85rem;border:1px solid rgba(197,160,89,.38);border-radius:10px;cursor:pointer;background:rgba(0,0,0,.12)}
+.shipping-option input{accent-color:#c5a059;margin-top:.2rem}
+.shipping-option-copy{display:flex;flex:1;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.shipping-option small{display:block;opacity:.76;margin-top:.2rem}
+.shipping-option:has(input:checked){border-color:#c5a059;background:rgba(197,160,89,.08)}
+.returns-checkout-note{margin:16px 0 12px;padding:12px 14px;border-left:2px solid #c5a059;background:rgba(197,160,89,.06)}
+.returns-checkout-note a{color:#c5a059;text-decoration:underline;text-underline-offset:3px}
+.preview-warning{margin:0 0 18px;padding:14px 16px;border:1px solid rgba(197,160,89,.65);border-left:3px solid #c5a059;background:rgba(197,160,89,.08);color:#f2dfb7;font-size:13px;line-height:1.65}
+.preview-warning[hidden]{display:none}
+</style>
   <script src="language.js"></script>
 
 </head>
@@ -52,6 +68,7 @@
   <a href="cart.html" class="back-link">← Back to Cart</a>
   <h1 class="checkout-title">Secure Checkout</h1>
   <div id="checkout-notice" class="notice" role="status" aria-live="polite"></div>
+  <div id="checkout-preview-warning" class="preview-warning" role="note" hidden>Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.</div>
   <div class="checkout-container">
     <section>
       <h2 class="section-title">Customer & Delivery Details</h2>
@@ -86,6 +103,12 @@
           <label for="otherCountry">Please enter your country</label>
           <input id="otherCountry" name="country_name" type="text" autocomplete="country-name" placeholder="Enter your country name">
         </div>
+        <aside class="shipping-destination-notice" role="note" aria-labelledby="shipping-destination-title">
+          <h3 id="shipping-destination-title">Shipping availability</h3>
+          <p>Maison Tenacious fulfils eligible orders through Printful. Delivery methods and prices are confirmed for your address before payment. Standard shipping is currently available where Printful supports the destination. Express delivery will only be offered when Printful confirms a live rate for the items and address in your order.</p>
+          <p><strong>Printful does not ship to:</strong> Belarus; Cuba; Ecuador; Iran; North Korea; Russia; Syria; Venezuela; and the Gaza Strip region of Palestine. Printful also restricts delivery to Crimea and the so-called Donetsk and Luhansk regions of Ukraine.</p>
+          <p>If your destination is not listed in the country selector, checkout cannot currently confirm delivery there. Please contact <a href="mailto:support@maisontenacious.com">support@maisontenacious.com</a> before placing an order. Restrictions and carrier availability may change.</p>
+        </aside>
         <div class="form-group">
           <label for="address">Street Address</label>
           <input id="address" name="address" autocomplete="street-address" required minlength="4">
@@ -118,6 +141,7 @@
         <span id="summary-subtotal">USD 0.00</span>
       </div>
       <div id="shipping-quote" class="shipping-quote" aria-live="polite">
+        <div id="shipping-options" class="shipping-options" aria-label="Available shipping methods"></div>
         <div class="shipping-quote-row"><strong>Shipping method</strong><strong id="quote-method">Standard</strong></div>
         <div class="summary-breakdown" id="quote-breakdown"></div>
         <div id="quote-rate-panel" class="quote-rate" hidden>
@@ -136,6 +160,7 @@
       </div>
       <p class="fine-print">The server calculates the GHS payment amount. Other currency amounts are display estimates; browser prices are never used to determine payment.</p>
       <p class="fine-print">Orders containing 10 or more items qualify for the 5% bulk discount, calculated by the server.</p>
+      <p class="fine-print returns-checkout-note"><span>Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise.</span> <span>Damaged, defective, misprinted or incorrect items should be reported within 30 days.</span> <a href="return-policy.html">Read our Returns & Refunds Policy</a>.</p>
       <button id="pay-button" class="pay-button" type="button" onclick="handlePaymentStep()">Continue to Secure Payment</button>
       <p class="secure-note">Payments are processed securely by Paystack. Your order is validated against the @Tenacious product and Printful variant records before payment begins.</p>
     </section>
@@ -144,8 +169,13 @@
 <script>
 const PAYMENT_API = "https://tenacious-payments.hildaocran3.workers.dev";
 const notice = document.getElementById("checkout-notice");
+const IS_PAGES_PREVIEW = location.hostname.endsWith(".tenacious-store.pages.dev");
+const previewWarning = document.getElementById("checkout-preview-warning");
 const payButton = document.getElementById("pay-button");
 const shippingQuote = document.getElementById("shipping-quote");
+const shippingOptionsHost = document.getElementById("shipping-options");
+let selectedShippingMethod = "STANDARD";
+const translateCheckoutText = value => typeof window.t === "function" ? window.t(value) : value;
 let quotedPayloadKey = null;
 let quotedQuoteId = null;
 let quotedTotalMinor = null;
@@ -249,6 +279,7 @@ function buildPayload() {
       ...(country === "OTHER" ? { country_name: countryName } : {})
     },
     discount_code: document.getElementById("discount-code").value.trim().toUpperCase(),
+    shipping_method: selectedShippingMethod,
     items
   };
 }
@@ -261,6 +292,55 @@ function stablePayloadKey(value) {
     return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stablePayloadKey(value[key])).join(",") + "}";
   }
   return JSON.stringify(value);
+}
+
+function renderShippingOptions(options, selectedMethod, formatAmount) {
+  shippingOptionsHost.replaceChildren();
+  const validOptions = Array.isArray(options)
+    ? options.filter(option =>
+        option && ["STANDARD", "EXPRESS"].includes(option.method) &&
+        Number.isSafeInteger(option.shipping_minor) && option.shipping_minor >= 0)
+    : [];
+  if (!validOptions.length) {
+    shippingOptionsHost.hidden = true;
+    return;
+  }
+  shippingOptionsHost.hidden = false;
+  const heading = document.createElement("div");
+  heading.className = "shipping-options-heading";
+  heading.textContent = translateCheckoutText("Choose your delivery speed");
+  shippingOptionsHost.appendChild(heading);
+  validOptions.forEach(option => {
+    const label = document.createElement("label");
+    label.className = "shipping-option";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "shipping-method";
+    radio.value = option.method;
+    radio.checked = option.method === selectedMethod;
+    const copy = document.createElement("span");
+    copy.className = "shipping-option-copy";
+    const description = document.createElement("span");
+    const title = document.createElement("strong");
+    title.textContent = translateCheckoutText(option.method === "EXPRESS" ? "Express delivery upgrade" : "Standard delivery");
+    const note = document.createElement("small");
+    note.textContent = option.method === "EXPRESS"
+      ? translateCheckoutText("Optional upgrade — available for this order and address.")
+      : translateCheckoutText("Default delivery option.");
+    description.append(title, note);
+    const price = document.createElement("strong");
+    price.textContent = formatAmount(option.shipping_minor);
+    copy.append(description, price);
+    radio.addEventListener("change", () => {
+      if (!radio.checked || option.method === selectedShippingMethod) return;
+      selectedShippingMethod = option.method;
+      const nextPayload = buildPayload();
+      invalidateQuote();
+      requestQuote(nextPayload);
+    });
+    label.append(radio, copy);
+    shippingOptionsHost.appendChild(label);
+  });
 }
 
 function invalidateQuote(message) {
@@ -286,6 +366,10 @@ async function readWorkerResponse(response) {
 }
 
 async function handlePaymentStep() {
+  if (IS_PAGES_PREVIEW) {
+    showNotice(translateCheckoutText("Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected."), true);
+    return;
+  }
   const form = document.getElementById("checkout-form");
   if (!form.reportValidity()) return;
 
@@ -386,6 +470,9 @@ async function requestQuote(payload) {
       ? formatGhs(minor)
       : formatDisplay(minor) + " / " + formatGhs(minor);
 
+    selectedShippingMethod = String(quote.shipping_method || "STANDARD").toUpperCase();
+    renderShippingOptions(quote.shipping_options, selectedShippingMethod, formatAmount);
+
     quotedPayloadKey = stablePayloadKey(payload);
     quotedQuoteId = returnedQuoteId;
     quotedTotalMinor = ghsMinor;
@@ -403,7 +490,7 @@ async function requestQuote(payload) {
       breakdown.appendChild(row);
     };
     addRow("Item subtotal", subtotalMinor);
-    addRow("Standard shipping", shippingMinor);
+    addRow(selectedShippingMethod === "EXPRESS" ? "Express shipping" : "Standard shipping", shippingMinor);
     if (bulkDiscountMinor > 0) {
       addRow("Bulk discount", bulkDiscountMinor, true);
     }
@@ -413,7 +500,7 @@ async function requestQuote(payload) {
       addRow("Discount code savings (" + codeName + ")", codeDiscountMinor, true);
     }
 
-    document.getElementById("quote-method").textContent = quote.shipping_method || "STANDARD";
+    document.getElementById("quote-method").textContent = translateCheckoutText(selectedShippingMethod === "EXPRESS" ? "Express" : "Standard");
     document.getElementById("quote-total-ghs").textContent = formatGhs(ghsMinor);
     const displayTotal = document.getElementById("quote-total-display");
     displayTotal.textContent = currency === "GHS" ? "" : formatDisplay(ghsMinor);
@@ -446,9 +533,14 @@ async function requestQuote(payload) {
     }
     shippingQuote.style.display = "block";
     payButton.textContent = "Confirm & Pay GHS " + (ghsMinor / 100).toFixed(2);
-    showNotice("Standard shipping quote received. Review the total, then confirm to pay.", false);
+    showNotice(translateCheckoutText(selectedShippingMethod === "EXPRESS" ? "Express shipping quote received. Review the optional upgrade and total, then confirm to pay." : "Standard shipping quote received. Review the total, then confirm to pay."), false);
   } catch (error) {
-    invalidateQuote(error.message || "We could not calculate shipping. Payment has not been started.");
+    const failedMethod = selectedShippingMethod;
+    const message = error.message || "We could not calculate shipping. Payment has not been started.";
+    if (failedMethod === "EXPRESS") selectedShippingMethod = "STANDARD";
+    invalidateQuote(failedMethod === "EXPRESS"
+      ? message + " Standard shipping is selected. Request a fresh quote to continue."
+      : message);
   } finally {
     payButton.disabled = false;
   }
@@ -510,6 +602,7 @@ function getCheckoutLanguage() {
 }
 
 async function verifyReturnedPayment() {
+  if (IS_PAGES_PREVIEW) return;
   const params = new URLSearchParams(window.location.search);
   const reference = params.get("reference") || params.get("trxref");
   if (!reference) return;
@@ -550,13 +643,14 @@ function updateOtherCountryField() {
   otherCountryGroup.hidden = !isOther;
   otherCountryInput.required = isOther;
   if (!isOther) otherCountryInput.value = "";
+  selectedShippingMethod = "STANDARD";
   invalidateQuote();
 }
 
 countrySelect.addEventListener("change", updateOtherCountryField);
 const form = document.getElementById("checkout-form");
-form.addEventListener("input", () => invalidateQuote());
-form.addEventListener("change", () => invalidateQuote());
+form.addEventListener("input", () => { selectedShippingMethod = "STANDARD"; invalidateQuote(); });
+form.addEventListener("change", () => { selectedShippingMethod = "STANDARD"; invalidateQuote(); });
 window.addEventListener("storage", event => {
   if (event.key === "tenaciousCurrency") {
     if (event.oldValue !== event.newValue) {
@@ -570,7 +664,14 @@ window.addEventListener("storage", event => {
 });
 updateOtherCountryField();
 loadOrderSummary();
-verifyReturnedPayment();
+if (IS_PAGES_PREVIEW) {
+  previewWarning.hidden = false;
+  payButton.disabled = true;
+  payButton.textContent = translateCheckoutText("Preview — payment disabled");
+  showNotice(translateCheckoutText("Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected."), true);
+} else {
+  verifyReturnedPayment();
+}
 </script>
 <script src="cart-access.js"></script>
 </body>

@@ -1,0 +1,36 @@
+name: Express shipping preview checks
+
+on:
+  pull_request:
+    paths:
+      - "checkout.html"
+      - "workers/payments/**"
+      - "migrations/**"
+      - "tests/**"
+      - ".github/workflows/express-shipping-tests.yml"
+  push:
+    branches:
+      - "feature/express-shipping-live-rates"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test shipping rate validation and checkout
+        run: node --test tests/*.test.mjs
+      - name: Install Playwright Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Browser-test Standard and Express checkout
+        run: npx playwright test tests/express-shipping.spec.js --project=desktop-chromium --project=mobile-chromium
+      - name: Parse Worker module
+        run: node --input-type=module --check < workers/payments/index.js
+      - name: Parse shipping helper module
+        run: node --input-type=module --check < workers/payments/shipping-options.js
+      - name: Parse Hilda preview Worker module
+        run: node --input-type=module --check < workers/hilda-preview/index.js

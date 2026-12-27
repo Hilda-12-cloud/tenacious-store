@@ -22,3 +22,21 @@ export function normalizeShippingRates(result, usdGhsRate) {
   }
   return ["STANDARD", "EXPRESS"].filter(method => byMethod.has(method)).map(method => byMethod.get(method));
 }
+
+export function selectShippingRate(options, requestedMethod = "STANDARD") {
+  const method = String(requestedMethod || "STANDARD").trim().toUpperCase();
+  if (!["STANDARD", "EXPRESS"].includes(method)) {
+    throw new Error("Choose a valid shipping method.");
+  }
+  const standard = options.find(option => option.method === "STANDARD");
+  if (!standard) {
+    throw new Error("Standard shipping is unavailable or its live quote is invalid. Please contact support@maisontenacious.com.");
+  }
+  const selected = options.find(option => option.method === method);
+  if (!selected) {
+    throw new Error(method === "EXPRESS"
+      ? "Express shipping is not available for this order and delivery address. Choose Standard shipping."
+      : "The selected shipping method is unavailable. Please request a fresh quote.");
+  }
+  return selected;
+}

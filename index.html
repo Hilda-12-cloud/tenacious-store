@@ -6881,10 +6881,9 @@ object-position: center;
           </h3>
 
           <p class="editorial-text">
-            The philosophy behind a slower,
-            more meaningful expression.
+            A reflection on the quieter decisions that give direction to the lives we are building.
           </p>
-
+          <a class="btn btn-outline" href="stories/notes-from-the-maison-001.html">Read the Note →</a>
         </article>
 
         
@@ -10073,7 +10072,7 @@ window.addEventListener("storage", event => {
 
             <img
               src="${product.image}"
-              alt="${product.name}"
+              alt="${window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name}"
               onerror="
                 this.style.display='none';
                 this.nextElementSibling.style.display='flex';
@@ -10105,7 +10104,7 @@ window.addEventListener("storage", event => {
 
               <div class="product-name">
 
-                ${product.name}
+                ${window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name}
 
               </div>
 
@@ -10246,7 +10245,7 @@ window.addEventListener("storage", event => {
 
           const results =
             products.filter(product =>
-              product.name
+              (window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name)
                 .toLowerCase()
                 .includes(search)
             );
@@ -10809,7 +10808,7 @@ function renderCart() {
           product.id === item.id
       );
 
-    const itemName = product ? product.name : (item.name || "Product");
+    const itemName = window.MaisonProductNames ? window.MaisonProductNames.displayName(product ? product.name : (item.name || "Product")) : (product ? product.name : (item.name || "Product"));
     const itemImage = product ? product.image : (item.image || "");
     const quantity = getValidCartItemQuantity(item);
     const itemPrice = Number(item.price ?? (product && product.price));
@@ -11081,7 +11080,8 @@ function renderCart() {
         if (!quantity) return [];
 
         const product = products.find(candidate => candidate.id === item.id);
-        const name = item.name || (product && product.name) || "Product";
+        const rawName = item.name || (product && product.name) || "Product";
+        const name = window.MaisonProductNames ? window.MaisonProductNames.displayName(rawName) : rawName;
         const variants = [
           item.size ? `Size: ${item.size}` : "",
           item.color ? `Colour: ${item.color}` : ""
@@ -11868,9 +11868,7 @@ function renderCart() {
 
     function showJournalMessage() {
 
-      alert(
-        "The @TENACIOUS Journal is coming soon. Our stories are currently being curated."
-      );
+      window.location.href = "stories/notes-from-the-maison-001.html";
 
     }
 

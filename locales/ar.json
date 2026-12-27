@@ -2665,5 +2665,7 @@
   "Optional upgrade — available for this order and address.": "ترقية اختيارية متاحة لهذا الطلب والعنوان.",
   "Default delivery option.": "خيار التوصيل الافتراضي.",
   "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "تم استلام عرض سعر التوصيل السريع. راجع الترقية الاختيارية والإجمالي ثم أكد الدفع.",
-  "Express": "سريع"
+  "Express": "سريع",
+  "Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.": "معاينة فقط: تم تعطيل عروض أسعار الشحن والدفع هنا لحماية الطلبات الفعلية. ستظهر خيارات الشحن السريع بعد ربط خدمة شحن تجريبية منفصلة.",
+  "Preview — payment disabled": "معاينة — الدفع معطّل"
 }

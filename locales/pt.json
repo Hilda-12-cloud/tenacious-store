@@ -2665,5 +2665,7 @@
   "Optional upgrade — available for this order and address.": "Opção adicional disponível para esta encomenda e morada.",
   "Default delivery option.": "Opção de entrega predefinida.",
   "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "Recebemos a cotação da entrega Express. Reveja a opção adicional e o total antes de confirmar o pagamento.",
-  "Express": "Express"
+  "Express": "Express",
+  "Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.": "Apenas pré-visualização: as cotações de envio e os pagamentos estão desativados para proteger encomendas reais. As opções Express serão apresentadas quando estiver ligado um serviço de envio de teste separado.",
+  "Preview — payment disabled": "Pré-visualização — pagamento desativado"
 }

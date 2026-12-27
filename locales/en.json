@@ -2726,5 +2726,11 @@
   "before placing an order. Restrictions and carrier availability may change.": "before placing an order. Restrictions and carrier availability may change.",
   "promptly so we can review the request under the applicable Brazilian rules.": "promptly so we can review the request under the applicable Brazilian rules.",
   "with:": "with:",
-  "Send sign-in link": "Send sign-in link"
+  "Send sign-in link": "Send sign-in link",
+  "Confirming your email and signing you in…": "Confirming your email and signing you in…",
+  "Resend link in": "Resend link in",
+  "Sending your secure sign-in link…": "Sending your secure sign-in link…",
+  "This verification link could not be confirmed. Request a new link.": "This verification link could not be confirmed. Request a new link.",
+  "This verification link is missing or has expired. Request a new link.": "This verification link is missing or has expired. Request a new link.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Your secure sign-in link is ready. Select Confirm and sign in to continue."
 }

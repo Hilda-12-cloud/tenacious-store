@@ -120,3 +120,21 @@ test("storefront quick view presents the coordinated product description", async
   await page.locator(".quick-view").first().click();
   await expect(page.locator("#modalDescription")).not.toBeEmpty();
 });
+
+
+test("customer price estimator calculates selected Maison pieces without exposing admin cost data", async ({ page }) => {
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  const picker = page.locator("#estimator-product");
+  await expect.poll(() => picker.locator("option").count()).toBeGreaterThan(0);
+  const folioId = await picker.locator("option").filter({ hasText: "The Folio — Protective Sleeve" }).getAttribute("value");
+  expect(folioId).toBeTruthy();
+  await picker.selectOption(folioId);
+  await page.locator("#estimator-quantity").fill("2");
+  await page.locator("#estimator-add").click();
+  await expect(page.locator("#estimator-lines")).toContainText("The Folio — Protective Sleeve");
+  await expect(page.locator("#estimator-lines")).toContainText("Qty 2");
+  await expect(page.locator("#estimator-total")).not.toHaveText("—");
+  await expect(page.locator("#calc-production, #calc-profit-result")).toHaveCount(0);
+  await page.locator("#currencySelector").selectOption("GHS");
+  await expect(page.locator("#estimator-currency-note")).toContainText("GHS");
+});

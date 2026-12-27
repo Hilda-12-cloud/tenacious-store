@@ -1486,7 +1486,7 @@
   "Sponsor Request": "Anfrage unterstützen",
   "Spruce": "Fichte",
   "Spruce Dad Hat": "Spruce Dad Hat",
-  "Standard": "Normal",
+  "Standard": "Standard",
   "Standard shipping": "Standardversand",
   "Standard shipping quote received. Review the total, then confirm to pay.": "Angebot für Standardversand erhalten. Prüfen Sie den Gesamtbetrag und bestätigen Sie anschließend die Zahlung.",
   "State / Region": "Staat/Region",
@@ -2658,5 +2658,12 @@
   "for eligibility, claim steps and legal exceptions.": "mit Informationen zu Anspruchsvoraussetzungen, Reklamationsschritten und gesetzlichen Ausnahmen.",
   "Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise.": "Für auf Bestellung gefertigte Artikel sind Rückgaben wegen Meinungsänderung oder Umtausch aufgrund einer vom Kunden gewählten Größe oder Farbe ausgeschlossen, sofern das geltende Recht nichts anderes vorschreibt.",
   "Damaged, defective, misprinted or incorrect items should be reported within 30 days.": "Beschädigte, mangelhafte, fehlerhaft bedruckte oder falsch gelieferte Artikel müssen innerhalb von 30 Tagen gemeldet werden.",
-  "Read our Returns & Refunds Policy": "Lies unsere Richtlinie zu Rückgaben und Rückerstattungen"
+  "Read our Returns & Refunds Policy": "Lies unsere Richtlinie zu Rückgaben und Rückerstattungen",
+  "Choose your delivery speed": "Wähle deine Versandgeschwindigkeit",
+  "Express delivery upgrade": "Upgrade auf Expressversand",
+  "Standard delivery": "Standardversand",
+  "Optional upgrade — available for this order and address.": "Optionale Zusatzleistung für diese Bestellung und Lieferadresse.",
+  "Default delivery option.": "Voreingestellte Versandoption.",
+  "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "Das Angebot für den Expressversand liegt vor. Prüfe das optionale Upgrade und den Gesamtbetrag, bevor du die Zahlung bestätigst.",
+  "Express": "Express"
 }

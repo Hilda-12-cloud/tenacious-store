@@ -2724,5 +2724,7 @@
   "before placing an order. Restrictions and carrier availability may change.": "ansa na woahyɛ order. Shipping anohyeto ne carrier a wɔwɔ hɔ betumi asesa.",
   "promptly so we can review the request under the applicable Brazilian rules.": "ntɛm ara na yɛatumi ahwehwɛ wo abisade no mu sɛnea Brazil mmara a ɛfa ho kyerɛ no.",
   "with:": "Fa nsɛm yi ka ho:",
-  "Send sign-in link": "Soma sign-in link"
+  "Send sign-in link": "Soma sign-in link",
+  "Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.": "Eyi yɛ preview nko ara. Yɛasiw shipping ka ho akontaabu ne payment kwan ano wɔ ha na yɛabɔ adetɔ ankasa ho ban. Express akwan bɛda adi bere a yɛde test shipping service soronko bi abɛka ho.",
+  "Preview — payment disabled": "Preview — wɔasiw payment ano"
 }

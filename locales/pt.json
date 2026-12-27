@@ -1486,7 +1486,7 @@
   "Sponsor Request": "Apoiar pedido",
   "Spruce": "Abeto",
   "Spruce Dad Hat": "Chapéu de pai de abeto",
-  "Standard": "Normal",
+  "Standard": "Standard",
   "Standard shipping": "Envio normal",
   "Standard shipping quote received. Review the total, then confirm to pay.": "Cotação de envio normal recebida. Reveja o total e confirme para pagar.",
   "State / Region": "Estado / Região",
@@ -2658,5 +2658,12 @@
   "for eligibility, claim steps and legal exceptions.": "para conhecer os critérios de elegibilidade, os procedimentos de reclamação e as exceções legais.",
   "Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise.": "Os artigos produzidos por encomenda não são elegíveis para devolução por mudança de opinião nem para troca de tamanho ou cor escolhidos pelo cliente, exceto quando a lei aplicável o exigir.",
   "Damaged, defective, misprinted or incorrect items should be reported within 30 days.": "Artigos danificados, com defeito, com impressão incorreta ou incorretos devem ser comunicados no prazo de 30 dias.",
-  "Read our Returns & Refunds Policy": "Consulte a nossa Política de Devoluções e Reembolsos"
+  "Read our Returns & Refunds Policy": "Consulte a nossa Política de Devoluções e Reembolsos",
+  "Choose your delivery speed": "Escolha a velocidade de entrega",
+  "Express delivery upgrade": "Opção de entrega Express",
+  "Standard delivery": "Entrega Standard",
+  "Optional upgrade — available for this order and address.": "Opção adicional disponível para esta encomenda e morada.",
+  "Default delivery option.": "Opção de entrega predefinida.",
+  "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "Recebemos a cotação da entrega Express. Reveja a opção adicional e o total antes de confirmar o pagamento.",
+  "Express": "Express"
 }

@@ -61,6 +61,14 @@ test("all 22 Maison display names resolve without changing technical cart names"
     window.MaisonProductNames.displayText("The Laptop Sleeve and our Embroidered Premium Sherpa Blanket.")
   );
   expect(prose).toBe("The Folio — Protective Sleeve and The Serein — Embroidered Throw.");
+  const pairingAliases = await page.evaluate(() => [
+    window.MaisonProductNames.displayName("Sherpa Blanket"),
+    window.MaisonProductNames.displayName("Large Tote Bag")
+  ]);
+  expect(pairingAliases).toEqual([
+    "The Serein — Embroidered Throw",
+    "The Vesper — Signature Carryall"
+  ]);
 });
 
 

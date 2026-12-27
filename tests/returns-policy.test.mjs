@@ -16,7 +16,15 @@ const policyKeys = [
   "for eligibility, claim steps and legal exceptions.",
   "Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise.",
   "Damaged, defective, misprinted or incorrect items should be reported within 30 days.",
-  "Read our Returns & Refunds Policy"
+  "Read our Returns & Refunds Policy",
+  "Choose your delivery speed",
+  "Express delivery upgrade",
+  "Standard delivery",
+  "Optional upgrade — available for this order and address.",
+  "Default delivery option.",
+  "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.",
+  "Express",
+  "Standard",
 ];
 
 test("returns policy states made-to-order no-change-of-mind rule and Printful claim process", () => {

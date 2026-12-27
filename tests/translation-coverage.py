@@ -109,6 +109,8 @@ IGNORED_NAMES = {
     "I",
     "II",
     "III",
+    "Sherpa Blanket",
+    "Large Tote Bag",
     "The Serein — Embroidered Throw",
     "The Folio — Protective Sleeve",
     "The Aurelian — Recycled Hoodie",

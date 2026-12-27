@@ -74,10 +74,11 @@
 <button class="active" data-screen="overview"><i>01</i> Overview</button>
 <button data-screen="orders"><i>02</i> Orders & tracking</button>
 <button data-screen="tasks"><i>03</i> To-do lists</button>
-<button data-screen="editions"><i>04</i> Maison Éditions</button>
-<button data-screen="messages"><i>05</i> Messages & games</button>
-<button data-screen="security"><i>06</i> Browser security</button>
-<button data-screen="trust"><i>07</i> Trust & partners</button>
+<button data-screen="pairing"><i>04</i> Pairing Atelier</button>
+<button data-screen="editions"><i>05</i> Maison Éditions</button>
+<button data-screen="messages"><i>06</i> Maison Conversations & games</button>
+<button data-screen="security"><i>07</i> Browser security</button>
+<button data-screen="trust"><i>08</i> Trust & partners</button>
 </nav>
 <div class="side-foot">PRIVATE CONCEPT BUILD<br>Sample data only · no production systems connected</div>
 </aside>
@@ -130,6 +131,17 @@
 <div class="card" id="adminTaskCard"><h2>Administrator task list</h2><p class="hint">Operational tasks visible only to authorised admin accounts.</p><div class="list" id="adminTasks"></div><div class="entry"><input id="adminTaskInput" placeholder="Add a Maison task"><button class="btn" onclick="addTask('admin')">Add</button></div></div>
 <div class="card" id="customerTaskCard"><h2>My personal list</h2><p class="hint">Personal reminders for shopping, gifting, wardrobe and plans.</p><div class="notice">Customer list is private to the signed-in customer's account. Admins do not automatically see private customer notes.</div><div class="list" id="customerTasks" style="margin-top:10px"></div><div class="entry"><input id="customerTaskInput" placeholder="Add a personal reminder"><button class="btn" onclick="addTask('customer')">Add</button></div></div>
 </div>
+</section>
+
+<section class="screen" id="pairing">
+<div class="hero"><div><div class="overline">Considered combinations</div><h1>The Pairing Atelier</h1><p>Curated pairings across Maison Living and Accessories. Explore the pieces, choose available options and build a considered combination.</p></div><span class="pill green">3 curated pairings</span></div>
+<div class="grid three">
+<div class="card"><div class="overline">01 · Maison Living</div><h2>The Living Ritual</h2><p class="hint">Sherpa Blanket + Round Mouse Pad</p><p class="hint">A softer setting for slower moments: a tactile home accent paired with a considered desk essential.</p></div>
+<div class="card"><div class="overline">02 · Maison Accessories</div><h2>The Daily Carry</h2><p class="hint">Large Tote Bag + Classic Dad Hat</p><p class="hint">An everyday carryall and a relaxed finishing piece for the journey.</p></div>
+<div class="card"><div class="overline">03 · Maison Living</div><h2>The Table Ritual</h2><p class="hint">Travel Mug with Handle + White Glossy Mug</p><p class="hint">A considered daily ritual for home and away.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="overline">Explore the complete experience</div><h2>Open the Pairing Atelier</h2><p class="hint">Choose product options, view illustrative pair totals and add combinations to a local sample bag. This private preview does not connect to checkout or payments.</p><button class="btn" onclick="window.location.href='pairing-atelier.html'">Enter Pairing Atelier ↗</button></div>
+<div class="notice" style="margin-top:14px">Your existing product IDs, variant IDs, SKUs and Printful fulfilment mappings are preserved. Pairing selection is a presentation and cart experience only.</div>
 </section>
 
 <section class="screen" id="editions">
@@ -206,11 +218,11 @@
 </main>
 </div>
 <script>
-const labels={overview:"Overview",orders:"Orders & tracking",tasks:"To-do lists",editions:"Maison Éditions",messages:"Messages & games",security:"Browser security",trust:"Trust & partners"};
+const labels={overview:"Overview",orders:"Orders & tracking",tasks:"To-do lists",pairing:"Pairing Atelier",editions:"Maison Éditions",messages:"Maison Conversations & games",security:"Browser security",trust:"Trust & partners"};
 let role="admin",selectedMove="",gameRound=0;
 const adminTasks=["Review new orders and fulfilment exceptions","Approve Maison Éditions editorial outline","Check storefront language audit","Prepare weekly Maison performance review"];
 const customerTasks=["Save a look for an upcoming occasion","Plan a thoughtful gift","Build my wardrobe essentials list"];
-function go(id){document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.screen===id));document.getElementById("crumb").textContent=labels[id]||id;document.getElementById("reader").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function go(id){document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.screen===id));document.getElementById("crumb").textContent=labels[id]||id;const reader=document.getElementById("reader");if(reader)reader.classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-screen]");if(b)go(b.dataset.screen)});
 function setRole(next){role=next;document.getElementById("adminMode").classList.toggle("active",role==="admin");document.getElementById("customerMode").classList.toggle("active",role==="customer");document.getElementById("viewLabel").textContent=role==="admin"?"Administrator preview":"Customer preview";document.getElementById("welcome").textContent=role==="admin"?"Good evening, Maison.":"Welcome to your Maison.";document.getElementById("adminTaskCard").classList.toggle("hidden",role!=="admin");document.getElementById("customerTaskCard").classList.toggle("hidden",role!=="customer");go(role==="admin"?"overview":"tasks")}
 function drawTasks(which){const host=document.getElementById(which==="admin"?"adminTasks":"customerTasks");host.replaceChildren();(which==="admin"?adminTasks:customerTasks).forEach((v,i)=>{const row=document.createElement("div");row.className="task";const cb=document.createElement("input");cb.type="checkbox";cb.addEventListener("change",()=>{row.classList.toggle("done",cb.checked);updateCount()});const lab=document.createElement("label");lab.textContent=v;row.append(cb,lab);host.append(row)})}

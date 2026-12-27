@@ -90,3 +90,15 @@ deployed `/health` response reports `aiConfigured: true`; no credentials are
 needed in this repository. Confirm Worker data-retention policy and any
 knowledge-base changes with its operator; this frontend does not independently
 verify that knowledge base or the accuracy of generated answers.
+
+## Maison product-name presentation
+
+The storefront's canonical presentation map is maintained in `language.js` and exposed
+through `window.MaisonProductNames`. Hilda's browser client applies
+`displayText()` to generated replies before display, so supplier-facing names
+such as "Laptop Sleeve" are presented using their approved Maison display names.
+This is a presentation-only layer: it does not rewrite product IDs, variant IDs,
+SKUs, cart identity, order payloads, or Printful fulfilment references. Product
+facts and specifications must still come from the verified product catalogue
+and product detail pages; the naming layer does not create or imply new product
+features.

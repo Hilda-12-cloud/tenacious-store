@@ -6,7 +6,9 @@ the payments Worker.
 
 ## Connection
 
-- API base: `https://tenacious-hilda-ai.hildaocran3.workers.dev`
+- Production API base: `https://tenacious-hilda-ai.hildaocran3.workers.dev`.
+- This preview branch uses the isolated preview API: `https://tenacious-hilda-preview.hildaocran3.workers.dev`.
+- The preview Worker has its own AI binding and allowlisted preview origin; the production Worker is not changed by preview testing.
 - Chat: `POST /chat`
 - Health: `GET /health`
 - The client sends the selected locale (`en`, `fr`, `es`, `de`, `pt`, `tw`, or

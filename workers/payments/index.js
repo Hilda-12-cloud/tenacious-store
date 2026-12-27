@@ -1,4 +1,4 @@
-import { normalizeShippingRates } from "./shipping-options.js";
+import { normalizeShippingRates, selectShippingRate } from "./shipping-options.js";
 
 const PAYSTACK_API = "https://api.paystack.co";
 const PRINTFUL_API = "https://api.printful.com";
@@ -1031,10 +1031,7 @@ async function getPrintfulShippingQuote(env, base, shipping, customer, requested
  const rd=await rr.json().catch(()=>({}));
  if(!rr.ok||rd.code>=400) throw new Error("Printful could not confirm shipping for this address. No payment has been taken.");
  const options=normalizeShippingRates(rd.result,Number(base.usd_ghs_rate));
- const standard=options.find(x=>x.method==="STANDARD");
- if(!standard) throw new Error("Standard shipping is unavailable or its live quote is invalid. Please contact support@maisontenacious.com.");
- const selected=options.find(x=>x.method===shippingMethod);
- if(!selected) throw new Error(shippingMethod==="EXPRESS"?"Express shipping is not available for this order and delivery address. Choose Standard shipping.":"The selected shipping method is unavailable. Please request a fresh quote.");
+ const selected=selectShippingRate(options,shippingMethod);
  const rate=selected.rate;
  let estimate=null, estimateError=null;
  try {const er=await fetch(PRINTFUL_API+"/orders/estimate-costs",{method:"POST",headers,body:JSON.stringify({recipient,items,shipping:shippingMethod}),signal:AbortSignal.timeout(PRINTFUL_TIMEOUT_MS)});const ed=await er.json().catch(()=>({}));if(er.ok&&ed.code<400)estimate=ed;else estimateError="Printful cost estimate HTTP "+er.status;}catch(e){estimateError=truncate(e.message||e,400);}

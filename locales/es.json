@@ -2726,5 +2726,11 @@
   "before placing an order. Restrictions and carrier availability may change.": "antes de realizar un pedido. Las restricciones y la disponibilidad de los transportistas pueden cambiar.",
   "promptly so we can review the request under the applicable Brazilian rules.": "lo antes posible para que podamos revisar la solicitud conforme a las normas brasileñas aplicables.",
   "with:": "con:",
-  "Send sign-in link": "Enviar enlace de inicio de sesión"
+  "Send sign-in link": "Enviar enlace de inicio de sesión",
+  "Confirming your email and signing you in…": "Confirmando tu correo electrónico e iniciando sesión…",
+  "Resend link in": "Volver a enviar el enlace en",
+  "Sending your secure sign-in link…": "Enviando tu enlace seguro de inicio de sesión…",
+  "This verification link could not be confirmed. Request a new link.": "No se pudo confirmar este enlace de verificación. Solicita un enlace nuevo.",
+  "This verification link is missing or has expired. Request a new link.": "Este enlace de verificación no existe o ha caducado. Solicita un enlace nuevo.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Tu enlace seguro para iniciar sesión está listo. Selecciona Confirmar e iniciar sesión para continuar."
 }

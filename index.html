@@ -5476,6 +5476,27 @@ object-position: center;
   }
 
 
+  
+/* Maison customer price estimator */
+.customer-estimator{padding:92px 0;background:linear-gradient(180deg,#10100f,#080808);scroll-margin-top:85px}
+.estimator-panel{margin-top:28px;border:1px solid var(--border);background:#111;padding:clamp(20px,4vw,38px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:28px}
+.estimator-fields{display:grid;grid-template-columns:1fr 150px;gap:12px;align-content:start}
+.estimator-fields label{display:grid;gap:7px;color:var(--light-gray);font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.estimator-fields select,.estimator-fields input{width:100%;min-height:46px;background:#090909;border:1px solid #393630;color:var(--white);padding:10px;font:inherit}
+.estimator-fields select:focus,.estimator-fields input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.estimator-fields .estimator-product{grid-column:1/-1}
+.estimator-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.estimator-lines{border-top:1px solid var(--border);margin-top:20px}
+.estimator-line{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:11px}
+.estimator-line small{display:block;color:var(--gray);font-size:9px}
+.estimator-remove{border:1px solid var(--border);background:transparent;color:var(--light-gray);padding:5px 8px}
+.estimator-total{background:#090909;border:1px solid #51432c;padding:22px;align-self:start}
+.estimator-total span{display:block;color:var(--gray);font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+.estimator-total strong{display:block;color:var(--gold);font:clamp(28px,4vw,40px) "Bodoni Moda",Georgia,serif;margin:10px 0}
+.estimator-total p{color:var(--gray);font-size:10px;line-height:1.8}
+.estimator-empty{color:var(--gray);font-size:11px;padding:15px 0}
+@media(max-width:760px){.estimator-panel{grid-template-columns:1fr}.estimator-fields{grid-template-columns:1fr 110px}}
+
   </style>
 
   <script src="language.js"></script>
@@ -5621,6 +5642,9 @@ object-position: center;
 
         </a>
 
+
+        <a href="#price-estimator"
+           class="nav-link">Calculator</a>
 
         <a href="#about"
            class="nav-link">
@@ -7079,6 +7103,38 @@ object-position: center;
        FOOTER
   ========================== -->
 
+
+  <section class="customer-estimator" id="price-estimator">
+    <div class="container">
+      <p class="section-label">Plan your selection</p>
+      <h2 class="section-title">Your Maison, <span class="gold-text">considered.</span></h2>
+      <p class="section-text">Build a simple estimate by choosing pieces and quantities. Your estimate follows the currency selected on the storefront.</p>
+      <div class="estimator-panel">
+        <div>
+          <div class="estimator-fields">
+            <label class="estimator-product">Select a piece
+              <select id="estimator-product" aria-label="Choose a Maison product"></select>
+            </label>
+            <label>Quantity
+              <input id="estimator-quantity" type="number" min="1" max="99" step="1" value="1" inputmode="numeric">
+            </label>
+            <div class="estimator-actions">
+              <button class="btn btn-gold" type="button" id="estimator-add">Add to estimate</button>
+              <button class="btn btn-outline" type="button" id="estimator-clear">Clear estimate</button>
+            </div>
+          </div>
+          <div class="estimator-lines" id="estimator-lines" aria-live="polite"><p class="estimator-empty">Your estimate is empty. Choose a piece to begin.</p></div>
+        </div>
+        <aside class="estimator-total" aria-live="polite">
+          <span>Estimated item total</span>
+          <strong id="estimator-total">—</strong>
+          <p id="estimator-currency-note">Based on current listed item prices.</p>
+          <p>Shipping, taxes, applicable discounts and final charges are confirmed at checkout. This estimate is not a payment request or a reservation.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <footer>
 
     <div class="container">
@@ -7138,6 +7194,8 @@ object-position: center;
             Bulk Orders
 
           </a>
+
+          <a href="#price-estimator">Price Calculator</a>
 
           <a href="tenacious-circle.html">
 
@@ -12002,6 +12060,52 @@ if (shippingCountry && otherCountryGroup && otherCountryInput) {
 
 }
   </script>
+
+
+<script>
+(function(){
+  const select=document.getElementById("estimator-product");
+  const quantity=document.getElementById("estimator-quantity");
+  const lines=document.getElementById("estimator-lines");
+  const totalNode=document.getElementById("estimator-total");
+  const note=document.getElementById("estimator-currency-note");
+  if(!select||!Array.isArray(products))return;
+  const entries=[];
+  const displayName=p=>window.MaisonProductNames&&typeof window.MaisonProductNames.displayName==="function"?window.MaisonProductNames.displayName(p.name):p.name;
+  const basePrice=p=>Number(p.minPrice??p.price);
+  const currency=()=>typeof selectedCurrency==="string"?selectedCurrency:"USD";
+  function money(n){return typeof formatPrice==="function"?formatPrice(n):new Intl.NumberFormat(undefined,{style:"currency",currency:currency()}).format(n)}
+  products.filter(p=>Number.isFinite(basePrice(p))&&basePrice(p)>=0).forEach(p=>{
+    const option=document.createElement("option");option.value=String(p.id);
+    option.textContent=displayName(p)+" — "+(Number(p.maxPrice)>basePrice(p)?"from ":"")+money(basePrice(p));
+    select.append(option);
+  });
+  function render(){
+    lines.replaceChildren();let sum=0;
+    if(!entries.length){const empty=document.createElement("p");empty.className="estimator-empty";empty.textContent="Your estimate is empty. Choose a piece to begin.";lines.append(empty)}
+    entries.forEach((entry,index)=>{
+      const product=products.find(p=>String(p.id)===entry.id);if(!product)return;
+      const price=basePrice(product),subtotal=price*entry.quantity;sum+=subtotal;
+      const row=document.createElement("div");row.className="estimator-line";
+      const name=document.createElement("span");name.textContent=displayName(product);const detail=document.createElement("small");detail.textContent="Qty "+entry.quantity+" · "+money(price)+" each";name.append(detail);
+      const amount=document.createElement("strong");amount.textContent=money(subtotal);
+      const remove=document.createElement("button");remove.className="estimator-remove";remove.type="button";remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+displayName(product));remove.addEventListener("click",()=>{entries.splice(index,1);render()});
+      row.append(name,amount,remove);lines.append(row);
+    });
+    totalNode.textContent=money(sum);note.textContent="Currency: "+currency()+" · based on current listed starting prices.";
+  }
+  document.getElementById("estimator-add").addEventListener("click",()=>{
+    const p=products.find(x=>String(x.id)===select.value),q=Number(quantity.value);
+    if(!p||!Number.isSafeInteger(q)||q<1||q>99){quantity.setCustomValidity("Enter a quantity from 1 to 99.");quantity.reportValidity();return}
+    quantity.setCustomValidity("");const id=String(p.id),existing=entries.find(x=>x.id===id);
+    if(existing){if(existing.quantity+q>99){quantity.setCustomValidity("Maximum quantity per piece is 99.");quantity.reportValidity();return}existing.quantity+=q}else entries.push({id,quantity:q});
+    quantity.value="1";render();
+  });
+  document.getElementById("estimator-clear").addEventListener("click",()=>{entries.length=0;render()});
+  const currencySelect=document.getElementById("currencySelector");if(currencySelect)currencySelect.addEventListener("change",render);
+  render();
+})();
+</script>
 
 </body>
 

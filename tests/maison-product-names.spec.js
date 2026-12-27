@@ -96,6 +96,9 @@ test("product detail heading uses the Maison name", async ({ page }) => {
   await page.goto("/hoodie.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".product-info h1")).toHaveText("The Aurelian — Recycled Hoodie");
   await expect(page).toHaveTitle(/The Aurelian — Recycled Hoodie/);
+  expect(await page.evaluate(() =>
+    window.MaisonProductNames.displayText("Laptop Sleeve")
+  )).toBe("The Folio — Protective Sleeve");
 });
 
 test("checkout summary uses Maison display name without changing the stored order identity", async ({ page }) => {

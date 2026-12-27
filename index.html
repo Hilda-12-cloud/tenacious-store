@@ -10278,7 +10278,7 @@ window.addEventListener("storage", event => {
         product.category || "";
 
       document.getElementById("modalName").textContent =
-        product.name || "";
+        (window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name) || "";
 
       document.getElementById("modalPrice").textContent =
         getQuickViewPrice(product);
@@ -10312,7 +10312,7 @@ window.addEventListener("storage", event => {
         const img = document.createElement("img");
 
         img.src = image;
-        img.alt = product.name || "Product mockup";
+        img.alt = window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name || "Product mockup") : (product.name || "Product mockup");
 
         img.onerror = function() {
           this.style.display = "none";
@@ -11257,7 +11257,7 @@ function renderCart() {
             <div>
 
               <strong>
-                ${product.name}
+                ${window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name}
               </strong>
 
               <span>

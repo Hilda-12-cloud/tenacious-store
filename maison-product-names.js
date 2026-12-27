@@ -42,8 +42,12 @@
     const key = String(source || "").trim();
     return names[key] || key;
   }
+  const existingMaisonNames = window.MaisonProductNames || {};
   window.MaisonProductNames = Object.freeze({
     displayName,
+    displayText: typeof existingMaisonNames.displayText === "function"
+      ? existingMaisonNames.displayText
+      : function (value) { return String(value || ""); },
     count: 22
   });
   function applyProductPageName() {

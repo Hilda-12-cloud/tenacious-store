@@ -95,6 +95,20 @@
     @media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:760px){.sidebar{width:250px;transform:translateX(-100%);transition:transform .2s ease;box-shadow:16px 0 40px rgba(0,0,0,.45)}.sidebar.open{transform:translateX(0)}.workspace{margin-left:0}.menu-button{display:block}.header{justify-content:flex-start;gap:14px}.header-actions{margin-left:auto}main{padding:24px 16px}.section-head,.section-body{padding:17px}.page-heading{align-items:flex-start;flex-direction:column}}
     @media(max-width:480px){.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:18px}.customer-toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.insight-grid{grid-template-columns:1fr 1fr}.detail-grid{grid-template-columns:1fr 1fr}.header-label{font-size:9px}.header-link{font-size:9px}}
+
+    .calculator-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .calculator-display{background:#090909;border:1px solid #51432c;color:#e2c990;font:30px Georgia,serif;text-align:right;padding:16px;margin:12px 0;min-height:68px;overflow-wrap:anywhere}
+    .calculator-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+    .calculator-keys button{min-height:46px;background:#1a1916;border:1px solid var(--line);color:var(--white);font:15px inherit}
+    .calculator-keys button.operator{background:#302719;border-color:var(--gold);color:#e2c990}
+    .calculator-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .calculator-fields label{display:grid;gap:5px;color:var(--muted);font-size:10px}
+    .calculator-fields input{height:40px;background:#090909;border:1px solid #393630;color:var(--white);padding:0 10px;width:100%}
+    .calculator-results{margin-top:15px;border-top:1px solid var(--line)}
+    .calculator-results div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
+    .calculator-results span{color:var(--muted)}
+    @media(max-width:760px){.calculator-grid{grid-template-columns:1fr}}
+
   </style>
 </head>
 <body>
@@ -151,6 +165,45 @@
           </div>
         </section>
 
+
+        <section class="section" id="admin-calculator">
+          <div class="section-head"><h2>Maison calculator</h2><span class="count">Private admin tool</span></div>
+          <div class="section-body">
+            <div class="calculator-grid">
+              <div>
+                <p class="insights-note">Everyday calculations · keyboard supported</p>
+                <div class="calculator-display" id="admin-calc-display" role="status" aria-live="polite">0</div>
+                <div class="calculator-keys" id="admin-calc-keys">
+                  <button type="button" data-calc="clear">AC</button><button type="button" data-calc="back">⌫</button><button type="button" data-calc="operator" data-value="%">%</button><button class="operator" type="button" data-calc="operator" data-value="/">÷</button>
+                  <button type="button" data-calc="digit" data-value="7">7</button><button type="button" data-calc="digit" data-value="8">8</button><button type="button" data-calc="digit" data-value="9">9</button><button class="operator" type="button" data-calc="operator" data-value="*">×</button>
+                  <button type="button" data-calc="digit" data-value="4">4</button><button type="button" data-calc="digit" data-value="5">5</button><button type="button" data-calc="digit" data-value="6">6</button><button class="operator" type="button" data-calc="operator" data-value="-">−</button>
+                  <button type="button" data-calc="digit" data-value="1">1</button><button type="button" data-calc="digit" data-value="2">2</button><button type="button" data-calc="digit" data-value="3">3</button><button class="operator" type="button" data-calc="operator" data-value="+">+</button>
+                  <button type="button" data-calc="sign">±</button><button type="button" data-calc="digit" data-value="0">0</button><button type="button" data-calc="decimal">.</button><button class="operator" type="button" data-calc="equals">=</button>
+                </div>
+              </div>
+              <div>
+                <p class="insights-note">Product profit estimate · use one currency for all entries</p>
+                <div class="calculator-fields">
+                  <label>Currency<select id="calc-currency"><option>GHS</option><option>USD</option><option>GBP</option><option>EUR</option></select></label>
+                  <label>Selling price<input id="calc-sale" type="number" min="0" step="0.01" placeholder="0.00"></label>
+                  <label>Production cost<input id="calc-production" type="number" min="0" step="0.01" placeholder="0.00"></label>
+                  <label>Shipping / fulfilment<input id="calc-shipping" type="number" min="0" step="0.01" placeholder="0.00"></label>
+                  <label>Other costs<input id="calc-other" type="number" min="0" step="0.01" placeholder="0.00"></label>
+                  <label>Payment fee (%)<input id="calc-fee" type="number" min="0" max="100" step="0.01" value="0"></label>
+                </div>
+                <div class="calculator-results" aria-live="polite">
+                  <div><span>Payment fee</span><strong id="calc-fee-result">GHS 0.00</strong></div>
+                  <div><span>Total estimated cost</span><strong id="calc-cost-result">GHS 0.00</strong></div>
+                  <div><span>Estimated profit</span><strong id="calc-profit-result">GHS 0.00</strong></div>
+                  <div><span>Profit margin</span><strong id="calc-margin-result">0.0%</strong></div>
+                </div>
+                <button class="small-button" id="calc-reset" type="button">Reset figures</button>
+              </div>
+            </div>
+            <p class="insights-note" style="margin-top:15px">Estimates only. This calculator does not update product prices, Printful settings, payment settings or live orders.</p>
+          </div>
+        </section>
+
         <section class="section detail" id="customer-detail" hidden>
           <div class="section-head"><div class="detail-top"><div><p class="eyebrow">Selected customer</p><h2 id="detail-name"></h2><p id="detail-email"></p></div><span class="detail-id" id="detail-id"></span></div><button class="small-button" id="close-detail" type="button">Close</button></div>
           <div class="section-body">
@@ -176,5 +229,26 @@
     </form>
   </div>
   <script src="admin-customers.js" defer></script>
+
+<script>
+(function(){
+  const display=document.getElementById("admin-calc-display");
+  if(!display)return;
+  let current="0",stored=null,operator=null,fresh=false;
+  function render(){display.textContent=current}
+  function digit(v){if(fresh){current="0";fresh=false}current=current==="0"?v:current+v;render()}
+  function choose(op){const n=Number(current);if(!Number.isFinite(n))return;if(stored!==null&&operator&&!fresh)compute();stored=Number(current);operator=op;fresh=true}
+  function compute(){if(stored===null||!operator)return;const a=stored,b=Number(current);let result=operator==="+"?a+b:operator==="-"?a-b:operator==="*"?a*b:operator==="/"?(b===0?NaN:a/b):operator==="%"?a*b/100:NaN;current=Number.isFinite(result)?String(Number(result.toPrecision(12))):"Error";stored=null;operator=null;fresh=true;render()}
+  document.getElementById("admin-calc-keys").addEventListener("click",e=>{const b=e.target.closest("button[data-calc]");if(!b)return;const t=b.dataset.calc,v=b.dataset.value;if(t==="digit")digit(v);else if(t==="operator")choose(v);else if(t==="equals")compute();else if(t==="decimal"){if(fresh){current="0.";fresh=false}else if(!current.includes("."))current+=".";render()}else if(t==="clear"){current="0";stored=null;operator=null;fresh=false;render()}else if(t==="back"){current=current.length>1?current.slice(0,-1):"0";render()}else if(t==="sign"){current=String(-Number(current));render()}});
+  document.addEventListener("keydown",e=>{if(!document.getElementById("admin-calculator"))return;if(/^[0-9]$/.test(e.key)){digit(e.key);return}if(["+","-","*","/","%"].includes(e.key)){choose(e.key);return}if(e.key==="Enter"||e.key==="="){compute();return}if(e.key==="Backspace"){current=current.length>1?current.slice(0,-1):"0";render()}});
+  const ids=["calc-currency","calc-sale","calc-production","calc-shipping","calc-other","calc-fee"];
+  const money=(n,c)=>new Intl.NumberFormat("en",{style:"currency",currency:c,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
+  function update(){const c=document.getElementById("calc-currency").value;const n=id=>Math.max(0,Number(document.getElementById(id).value)||0);const sale=n("calc-sale"),fee=sale*Math.min(100,n("calc-fee"))/100,total=n("calc-production")+n("calc-shipping")+n("calc-other")+fee,profit=sale-total;document.getElementById("calc-fee-result").textContent=money(fee,c);document.getElementById("calc-cost-result").textContent=money(total,c);document.getElementById("calc-profit-result").textContent=money(profit,c);document.getElementById("calc-profit-result").style.color=profit<0?"var(--danger)":"var(--gold)";document.getElementById("calc-margin-result").textContent=(sale>0?profit/sale*100:0).toFixed(1)+"%"}
+  ids.forEach(id=>document.getElementById(id).addEventListener("input",update));
+  document.getElementById("calc-reset").addEventListener("click",()=>{["calc-sale","calc-production","calc-shipping","calc-other"].forEach(id=>document.getElementById(id).value="");document.getElementById("calc-fee").value="0";document.getElementById("calc-currency").value="GHS";update()});
+  update();
+})();
+</script>
+
 </body>
 </html>

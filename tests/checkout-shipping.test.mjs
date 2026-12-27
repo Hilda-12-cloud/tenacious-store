@@ -7,6 +7,7 @@ test("checkout keeps Standard as default and only renders live server-returned s
   assert.match(html, /let selectedShippingMethod = "STANDARD"/);
   assert.match(html, /renderShippingOptions\(quote\.shipping_options, selectedShippingMethod, formatAmount\)/);
   assert.match(html, /shipping_method: selectedShippingMethod/);
+  assert.match(html, /if \(failedMethod === "EXPRESS"\) selectedShippingMethod = "STANDARD"/);
   assert.match(html, /Express delivery upgrade/);
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map(match => match[1])

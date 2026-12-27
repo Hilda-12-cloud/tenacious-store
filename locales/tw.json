@@ -2726,5 +2726,11 @@
   "with:": "Fa nsɛm yi ka ho:",
   "Send sign-in link": "Soma sign-in link",
   "Preview only: shipping quotes and payment are disabled here to protect live orders. Express options will appear after a separate test shipping service is connected.": "Eyi yɛ preview nko ara. Yɛasiw shipping ka ho akontaabu ne payment kwan ano wɔ ha na yɛabɔ adetɔ ankasa ho ban. Express akwan bɛda adi bere a yɛde test shipping service soronko bi abɛka ho.",
-  "Preview — payment disabled": "Preview — wɔasiw payment ano"
+  "Preview — payment disabled": "Preview — wɔasiw payment ano",
+  "Confirming your email and signing you in…": "Yɛre si wo email so dua na yɛre kɔ wo akontaabu mu…",
+  "Resend link in": "San mena link no wɔ",
+  "Sending your secure sign-in link…": "Yɛresoma wo sign-in link a ahobammɔ wom…",
+  "This verification link could not be confirmed. Request a new link.": "Yɛantumi ansi verification link yi so dua. Bisa link foforo.",
+  "This verification link is missing or has expired. Request a new link.": "Verification link yi nni hɔ bio anaa ne bere atwam. Bisa link foforo.",
+  "Your secure sign-in link is ready. Select Confirm and sign in to continue.": "Wo sign-in link a ahobammɔ wom ayɛ krado. Paw Confirm and sign in na toa so."
 }

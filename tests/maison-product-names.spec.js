@@ -113,3 +113,10 @@ test("checkout summary uses Maison display name without changing the stored orde
   const storedName = await page.evaluate(() => JSON.parse(localStorage.getItem("tenaciousCart"))[0].name);
   expect(storedName).toBe(originalName);
 });
+
+
+test("storefront quick view presents the coordinated product description", async ({ page }) => {
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.locator(".quick-view").first().click();
+  await expect(page.locator("#modalDescription")).not.toBeEmpty();
+});

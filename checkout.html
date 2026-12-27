@@ -522,7 +522,12 @@ async function requestQuote(payload) {
     payButton.textContent = "Confirm & Pay GHS " + (ghsMinor / 100).toFixed(2);
     showNotice(selectedShippingMethod === "EXPRESS" ? "Express shipping quote received. Review the optional upgrade and total, then confirm to pay." : "Standard shipping quote received. Review the total, then confirm to pay.", false);
   } catch (error) {
-    invalidateQuote(error.message || "We could not calculate shipping. Payment has not been started.");
+    const failedMethod = selectedShippingMethod;
+    const message = error.message || "We could not calculate shipping. Payment has not been started.";
+    if (failedMethod === "EXPRESS") selectedShippingMethod = "STANDARD";
+    invalidateQuote(failedMethod === "EXPRESS"
+      ? message + " Standard shipping is selected. Request a fresh quote to continue."
+      : message);
   } finally {
     payButton.disabled = false;
   }

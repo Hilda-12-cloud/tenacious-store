@@ -65,8 +65,11 @@
   function maisonDisplayText(value) {
     let result = String(value || "");
     maisonAliases.forEach(function (entry) {
-      const escaped = entry.alias.replace(/[.*+?^${}()|[\]\\]/g, "\\  function maisonDisplayName(value) {
-    return maisonProductNames.get(normalizeMaisonProductName(value)) || value;
+      const escaped = entry.alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[’']/g, "[’']");
+      const pattern = new RegExp("(^|[^\\p{L}\\p{N}])(?:(?:the|our|a|an)\\s+)?" + escaped + "(?=$|[^\\p{L}\\p{N}])", "giu");
+      result = result.replace(pattern, function (_, prefix) { return prefix + entry.display; });
+    });
+    return result;
   }
   function renameMaisonTextTree(root) {
     if (!root) return;
@@ -108,6 +111,7 @@
   }
   window.MaisonProductNames = Object.freeze({
     displayName: maisonDisplayName,
+    displayText: maisonDisplayText,
     count: maisonProductNameEntries.length
   });
 

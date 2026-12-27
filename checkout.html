@@ -170,6 +170,7 @@ const payButton = document.getElementById("pay-button");
 const shippingQuote = document.getElementById("shipping-quote");
 const shippingOptionsHost = document.getElementById("shipping-options");
 let selectedShippingMethod = "STANDARD";
+const translateCheckoutText = value => typeof window.t === "function" ? window.t(value) : value;
 let quotedPayloadKey = null;
 let quotedQuoteId = null;
 let quotedTotalMinor = null;
@@ -302,7 +303,7 @@ function renderShippingOptions(options, selectedMethod, formatAmount) {
   shippingOptionsHost.hidden = false;
   const heading = document.createElement("div");
   heading.className = "shipping-options-heading";
-  heading.textContent = "Choose your delivery speed";
+  heading.textContent = translateCheckoutText("Choose your delivery speed");
   shippingOptionsHost.appendChild(heading);
   validOptions.forEach(option => {
     const label = document.createElement("label");
@@ -316,11 +317,11 @@ function renderShippingOptions(options, selectedMethod, formatAmount) {
     copy.className = "shipping-option-copy";
     const description = document.createElement("span");
     const title = document.createElement("strong");
-    title.textContent = option.method === "EXPRESS" ? "Express delivery upgrade" : "Standard delivery";
+    title.textContent = translateCheckoutText(option.method === "EXPRESS" ? "Express delivery upgrade" : "Standard delivery");
     const note = document.createElement("small");
     note.textContent = option.method === "EXPRESS"
-      ? "Optional upgrade — available for this order and address."
-      : "Default delivery option.";
+      ? translateCheckoutText("Optional upgrade — available for this order and address.")
+      : translateCheckoutText("Default delivery option.");
     description.append(title, note);
     const price = document.createElement("strong");
     price.textContent = formatAmount(option.shipping_minor);
@@ -490,7 +491,7 @@ async function requestQuote(payload) {
       addRow("Discount code savings (" + codeName + ")", codeDiscountMinor, true);
     }
 
-    document.getElementById("quote-method").textContent = selectedShippingMethod === "EXPRESS" ? "Express" : "Standard";
+    document.getElementById("quote-method").textContent = translateCheckoutText(selectedShippingMethod === "EXPRESS" ? "Express" : "Standard");
     document.getElementById("quote-total-ghs").textContent = formatGhs(ghsMinor);
     const displayTotal = document.getElementById("quote-total-display");
     displayTotal.textContent = currency === "GHS" ? "" : formatDisplay(ghsMinor);
@@ -523,7 +524,7 @@ async function requestQuote(payload) {
     }
     shippingQuote.style.display = "block";
     payButton.textContent = "Confirm & Pay GHS " + (ghsMinor / 100).toFixed(2);
-    showNotice(selectedShippingMethod === "EXPRESS" ? "Express shipping quote received. Review the optional upgrade and total, then confirm to pay." : "Standard shipping quote received. Review the total, then confirm to pay.", false);
+    showNotice(translateCheckoutText(selectedShippingMethod === "EXPRESS" ? "Express shipping quote received. Review the optional upgrade and total, then confirm to pay." : "Standard shipping quote received. Review the total, then confirm to pay."), false);
   } catch (error) {
     const failedMethod = selectedShippingMethod;
     const message = error.message || "We could not calculate shipping. Payment has not been started.";

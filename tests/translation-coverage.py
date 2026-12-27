@@ -6,7 +6,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IGNORED_PAGES = {"admin-customers.html", "admin/index.html"}
+IGNORED_PAGES = {
+    "admin-customers.html",
+    "admin/index.html",
+    # Private sample-only preview screens are not published storefront copy.
+    "maison-experience-preview.html",
+    "maison-passport-preview.html",
+}
 IGNORED_NAMES = {
     "@TENACIOUS",
     "@TENACIOUS.",

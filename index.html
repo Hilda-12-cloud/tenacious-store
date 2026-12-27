@@ -12076,11 +12076,16 @@ if (shippingCountry && otherCountryGroup && otherCountryInput) {
   const basePrice=p=>Number(p.minPrice??p.price);
   const currency=()=>typeof selectedCurrency==="string"?selectedCurrency:"USD";
   function money(n){return typeof formatPrice==="function"?formatPrice(n):new Intl.NumberFormat(undefined,{style:"currency",currency:currency()}).format(n)}
-  products.filter(p=>Number.isFinite(basePrice(p))&&basePrice(p)>=0).forEach(p=>{
-    const option=document.createElement("option");option.value=String(p.id);
-    option.textContent=displayName(p)+" — "+(Number(p.maxPrice)>basePrice(p)?"from ":"")+money(basePrice(p));
-    select.append(option);
-  });
+  function refreshOptions(){
+    const selected=select.value;select.replaceChildren();
+    products.filter(p=>Number.isFinite(basePrice(p))&&basePrice(p)>=0).forEach(p=>{
+      const option=document.createElement("option");option.value=String(p.id);
+      option.textContent=displayName(p)+" — "+(Number(p.maxPrice)>basePrice(p)?"from ":"")+money(basePrice(p));
+      select.append(option);
+    });
+    if(selected&&[...select.options].some(o=>o.value===selected))select.value=selected;
+  }
+  refreshOptions();
   function render(){
     lines.replaceChildren();let sum=0;
     if(!entries.length){const empty=document.createElement("p");empty.className="estimator-empty";empty.textContent="Your estimate is empty. Choose a piece to begin.";lines.append(empty)}
@@ -12103,7 +12108,7 @@ if (shippingCountry && otherCountryGroup && otherCountryInput) {
     quantity.value="1";render();
   });
   document.getElementById("estimator-clear").addEventListener("click",()=>{entries.length=0;render()});
-  const currencySelect=document.getElementById("currencySelector");if(currencySelect)currencySelect.addEventListener("change",render);
+  const currencySelect=document.getElementById("currencySelector");if(currencySelect)currencySelect.addEventListener("change",()=>{refreshOptions();render()});
   render();
 })();
 </script>

@@ -1486,7 +1486,7 @@
   "Sponsor Request": "Parrainer une demande",
   "Spruce": "Épice",
   "Spruce Dad Hat": "Chapeau de papa d'épinette",
-  "Standard": "Classique",
+  "Standard": "Standard",
   "Standard shipping": "Livraison standard",
   "Standard shipping quote received. Review the total, then confirm to pay.": "Devis de livraison standard reçu. Vérifiez le total, puis confirmez pour payer.",
   "State / Region": "État/Région",
@@ -2658,5 +2658,12 @@
   "for eligibility, claim steps and legal exceptions.": "pour connaître les conditions d’éligibilité, les démarches de réclamation et les exceptions légales.",
   "Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise.": "Les articles fabriqués à la commande ne peuvent pas être retournés pour changement d’avis ni échangés en raison d’une taille ou d’une couleur choisie par le client, sauf si la loi applicable l’exige.",
   "Damaged, defective, misprinted or incorrect items should be reported within 30 days.": "Tout article endommagé, défectueux, mal imprimé ou incorrect doit être signalé dans les 30 jours.",
-  "Read our Returns & Refunds Policy": "Consultez notre politique de retours et de remboursements"
+  "Read our Returns & Refunds Policy": "Consultez notre politique de retours et de remboursements",
+  "Choose your delivery speed": "Choisissez votre mode de livraison",
+  "Express delivery upgrade": "Option de livraison express",
+  "Standard delivery": "Livraison standard",
+  "Optional upgrade — available for this order and address.": "Option facultative disponible pour cette commande et cette adresse.",
+  "Default delivery option.": "Option de livraison par défaut.",
+  "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "Le devis de livraison express est prêt. Vérifiez cette option facultative et le montant total, puis confirmez le paiement.",
+  "Express": "Express"
 }

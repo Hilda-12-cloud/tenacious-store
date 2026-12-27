@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const CHAT_URL = "https://tenacious-hilda-ai.hildaocran3.workers.dev/chat";
+const CHAT_URL = "https://tenacious-hilda-preview.hildaocran3.workers.dev/chat";
 
 function hildaCorsHeaders(origin) {
   return {

@@ -1486,7 +1486,7 @@
   "Sponsor Request": "ادعم الطلب",
   "Spruce": "Spruce",
   "Spruce Dad Hat": "سحق أبي",
-  "Standard": "عادي",
+  "Standard": "قياسي",
   "Standard shipping": "الشحن العادي",
   "Standard shipping quote received. Review the total, then confirm to pay.": "تم استلام عرض الشحن العادي. راجعي الإجمالي ثم أكدي الدفع.",
   "State / Region": "الدولة/الإقليم",
@@ -2658,5 +2658,12 @@
   "for eligibility, claim steps and legal exceptions.": "للاطلاع على شروط الأهلية وخطوات تقديم المطالبة والاستثناءات القانونية.",
   "Made-to-order items are not eligible for change-of-mind, customer-selected size or colour returns or exchanges, except where applicable law requires otherwise.": "لا يمكن إرجاع المنتجات المصنوعة عند الطلب بسبب تغيير الرأي أو استبدالها بسبب اختيار العميل مقاسًا أو لونًا، إلا إذا أوجب القانون المعمول به خلاف ذلك.",
   "Damaged, defective, misprinted or incorrect items should be reported within 30 days.": "يجب الإبلاغ عن المنتجات التالفة أو المعيبة أو المطبوعة بشكل خاطئ أو غير المطابقة خلال 30 يومًا.",
-  "Read our Returns & Refunds Policy": "اقرأ سياسة الإرجاع واسترداد الأموال"
+  "Read our Returns & Refunds Policy": "اقرأ سياسة الإرجاع واسترداد الأموال",
+  "Choose your delivery speed": "اختر سرعة التوصيل",
+  "Express delivery upgrade": "ترقية إلى التوصيل السريع",
+  "Standard delivery": "التوصيل القياسي",
+  "Optional upgrade — available for this order and address.": "ترقية اختيارية متاحة لهذا الطلب والعنوان.",
+  "Default delivery option.": "خيار التوصيل الافتراضي.",
+  "Express shipping quote received. Review the optional upgrade and total, then confirm to pay.": "تم استلام عرض سعر التوصيل السريع. راجع الترقية الاختيارية والإجمالي ثم أكد الدفع.",
+  "Express": "سريع"
 }

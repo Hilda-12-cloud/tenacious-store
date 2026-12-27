@@ -21,11 +21,11 @@
 
   // Customer-facing Maison names are presentation-only; technical cart identity stays intact.
   const maisonProductNameEntries = [
-    [["All-Over Print Large Tote Bag w/ Pocket", "All-Over Print Large Tote Bag"], "The Vesper — Signature Carryall"],
+    [["All-Over Print Large Tote Bag w/ Pocket", "All-Over Print Large Tote Bag", "Large Tote Bag"], "The Vesper — Signature Carryall"],
     [["All-Over Print Recycled Long Sleeve Crop Top", "Recycled Long Sleeve Crop Top"], "The Forme — Sculpted Crop"],
     [["All-Over Print Women's Pajama Shorts", "All-Over Print Women’s Pajama Shorts", "Women's Pajama Shorts"], "The Nocturne — Lounge Short"],
     [["All-Over Print Youth Cotton Crew Neck T-Shirt", "Youth Cotton Crew Neck T-Shirt"], "The Petite Form — Cotton Tee"],
-    [["Embroidered Premium Sherpa Blanket"], "The Serein — Embroidered Throw"],
+    [["Embroidered Premium Sherpa Blanket", "Sherpa Blanket"], "The Serein — Embroidered Throw"],
     [["Classic Dad Hat"], "The Insignia — Cotton Cap"],
     [["All-Over Print Recycled High-Waisted Bikini", "Recycled High-Waisted Bikini"], "The Néréide — High-Waist Bikini"],
     [["All-Over Print Recycled Unisex Hoodie"], "The Aurelian — Recycled Hoodie"],

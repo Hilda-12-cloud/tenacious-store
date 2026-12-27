@@ -57,6 +57,10 @@ test("all 22 Maison display names resolve without changing technical cart names"
   const resolved = await page.evaluate(items => items.map(([name]) => window.MaisonProductNames.displayName(name)), cases);
   expect(resolved).toEqual(cases.map(([, displayName]) => displayName));
   expect(await page.evaluate(() => window.MaisonProductNames.count)).toBe(22);
+  const prose = await page.evaluate(() =>
+    window.MaisonProductNames.displayText("The Laptop Sleeve and our Embroidered Premium Sherpa Blanket.")
+  );
+  expect(prose).toBe("The Folio — Protective Sleeve and The Serein — Embroidered Throw.");
 });
 
 

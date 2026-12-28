@@ -10409,11 +10409,13 @@ window.addEventListener("storage", event => {
 
 
           const results =
-            products.filter(product =>
-              product.name
-                .toLowerCase()
-                .includes(search)
-            );
+            products.filter(product => {
+              const displayName = MaisonProductNames.displayName(product.name);
+              return (
+                displayName.toLowerCase().includes(search) ||
+                product.name.toLowerCase().includes(search)
+              );
+            });
 
 
           renderProducts(results);
@@ -10443,7 +10445,7 @@ window.addEventListener("storage", event => {
         product.category || "";
 
       document.getElementById("modalName").textContent =
-        product.name || "";
+        MaisonProductNames.displayName(product.name || "");
 
       document.getElementById("modalPrice").textContent =
         getQuickViewPrice(product);
@@ -10477,7 +10479,7 @@ window.addEventListener("storage", event => {
         const img = document.createElement("img");
 
         img.src = image;
-        img.alt = product.name || "Product mockup";
+        img.alt = MaisonProductNames.displayName(product.name || "Product mockup");
 
         img.onerror = function() {
           this.style.display = "none";
@@ -10973,7 +10975,7 @@ function renderCart() {
           product.id === item.id
       );
 
-    const itemName = product ? product.name : (item.name || "Product");
+    const itemName = MaisonProductNames.displayName(product ? product.name : (item.name || "Product"));
     const itemImage = product ? product.image : (item.image || "");
     const quantity = getValidCartItemQuantity(item);
     const itemPrice = Number(item.price ?? (product && product.price));
@@ -11245,7 +11247,7 @@ function renderCart() {
         if (!quantity) return [];
 
         const product = products.find(candidate => candidate.id === item.id);
-        const name = item.name || (product && product.name) || "Product";
+        const name = MaisonProductNames.displayName(item.name || (product && product.name) || "Product");
         const variants = [
           item.size ? `Size: ${item.size}` : "",
           item.color ? `Colour: ${item.color}` : ""

@@ -61,15 +61,19 @@ visible mail link to the approved support address. Its client also replaces
 recognized non-approved contact details in generated replies with the
 localized email escalation.
 
-The production Hilda Worker remains managed separately and has not yet been
-updated by this preview work. The private storefront preview also uses local,
+The production Hilda Worker source is now staged at
+`workers/hilda-production/index.js` with its AI-only deployment configuration
+in `workers/hilda-production/wrangler.toml`. It has not yet been deployed; the
+live Worker remains unchanged until the coordinated release gate is approved. The private storefront preview also uses local,
 sample-only customer data from `maison-preview-demo.js`; its Hilda preview copy
 must remain aligned with the same approved single-door House language. The isolated preview Worker carries the approved
 single-door House concept and assistant-role knowledge. Its preview deployment
 is separate from the existing production Worker. Before the coordinated
-production release, update and verify production Hilda with the approved House
-journey, the 22 Maison customer-facing product names (including The Folio),
-current catalogue and policy facts, and the seven supported locales. Preserve
+production release, deploy and verify the staged production Hilda source with
+the approved House journey, the 22 Maison customer-facing product names
+(including The Folio), current catalogue and policy facts, and the seven
+supported locales. Its release tests verify the single doorway, no retired
+room names, email-only support, and live-rate-only Express guidance. Preserve
 the public support-address-only rule and do not imply access to customer
 accounts or order data.
 

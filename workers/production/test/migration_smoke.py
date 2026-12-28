@@ -6,10 +6,12 @@ migration = (root / "migrations" / "0001_verified_product_reviews.sql").read_tex
 recommendations_migration = (root / "migrations" / "0002_customer_recommendations.sql").read_text(encoding="utf-8")
 maison_migration = (root / "migrations" / "0003_maison_taxonomy_pairings.sql").read_text(encoding="utf-8")
 discovery_migration = (root / "migrations" / "0004_maison_discovery_passport.sql").read_text(encoding="utf-8")
+shipping_migration = (root / "migrations" / "0005_orders_shipping_method.sql").read_text(encoding="utf-8")
 
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys=ON")
 db.executescript("""
+CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, description TEXT NOT NULL);
 CREATE TABLE customers (id TEXT PRIMARY KEY);
 CREATE TABLE orders (id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, status TEXT NOT NULL);
 CREATE TABLE order_items (id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE, product_name TEXT NOT NULL);
@@ -48,6 +50,9 @@ db.executescript(migration)
 db.executescript(recommendations_migration)
 db.executescript(maison_migration)
 db.executescript(discovery_migration)
+db.executescript(shipping_migration)
+assert db.execute("SELECT shipping_method FROM orders WHERE id='order-1'").fetchone()[0] == "STANDARD"
+assert db.execute("SELECT COUNT(*) FROM schema_migrations WHERE version='2026-12-27-001'").fetchone()[0] == 1
 assert db.execute("SELECT COUNT(*) FROM maison_product_taxonomy").fetchone()[0] == 22
 assert db.execute("SELECT COUNT(*) FROM maison_pairings WHERE active=1").fetchone()[0] == 3
 assert db.execute("SELECT COUNT(*) FROM maison_pairing_items").fetchone()[0] == 6
@@ -109,4 +114,4 @@ except sqlite3.IntegrityError:
 db.execute("DELETE FROM order_items WHERE id='item-1'")
 assert db.execute("SELECT COUNT(*) FROM product_reviews").fetchone()[0] == 0
 assert db.execute("SELECT COUNT(*) FROM maison_discovery_events").fetchone()[0] == 1
-print("Commerce migrations passed: verified reviews, admin recommendation records, Maison taxonomy (22 products), three curated pairings, private discovery passport storage, and foreign-key cleanup.")
+print("Commerce migrations passed: verified reviews, admin recommendation records, Maison taxonomy (22 products), three curated pairings, private discovery passport storage, additive Standard-default shipping-method migration, and foreign-key cleanup.")

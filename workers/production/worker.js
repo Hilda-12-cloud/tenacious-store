@@ -1,3 +1,5 @@
+import { normalizeShippingRates, selectShippingRate } from "./shipping-options.js";
+
 const PAYSTACK_API = "https://api.paystack.co";
 const PRINTFUL_API = "https://api.printful.com";
 const PRINTFUL_TIMEOUT_MS = 20000;
@@ -1107,10 +1109,12 @@ async function calculateValidatedCart(env, submittedItems) {
 }
 
 
-async function getPrintfulShippingQuote(env, base, shipping, customer) {
+async function getPrintfulShippingQuote(env, base, shipping, customer, requestedShippingMethod) {
  const token=printfulToken(env), country=String(shipping.country||"").trim().toUpperCase();
  const allowed=new Set(["GH","US","GB","CA","NG","AU","DE","FR","NL","IT","ES","IE","ZA","AE","SE","CH","BE","PT","DK","NO","NZ","JP"]);
  if(!token||!allowed.has(country)) throw new Error("Shipping to this destination cannot yet be quoted. Please contact support@maisontenacious.com.");
+ const shippingMethod=String(requestedShippingMethod||"STANDARD").trim().toUpperCase();
+ if(!["STANDARD","EXPRESS"].includes(shippingMethod)) throw new Error("Choose a valid shipping method.");
  const state=String(shipping.state||"").trim().toUpperCase();
  if(["US","CA","AU"].includes(country)&&!/^[A-Z]{2}$/.test(state)) throw new Error("Enter the two-letter state or province code (for example CA, ON or NSW).");
  const recipient={name:String(customer.name||"").trim(),address1:String(shipping.address1||"").trim(),city:String(shipping.city||"").trim(),state_name:String(shipping.state||"").trim()||undefined,state_code:["US","CA","AU"].includes(country)?state:undefined,country_code:country,zip:String(shipping.postcode||"").trim()||undefined,phone:String(customer.phone||"").trim(),email:normalizeEmail(customer.email)};
@@ -1120,14 +1124,17 @@ async function getPrintfulShippingQuote(env, base, shipping, customer) {
  const rr=await fetch(PRINTFUL_API+"/shipping/rates",{method:"POST",headers,body:JSON.stringify({recipient,items,currency:"USD",locale:"en_US"}),signal:AbortSignal.timeout(PRINTFUL_TIMEOUT_MS)});
  const rd=await rr.json().catch(()=>({}));
  if(!rr.ok||rd.code>=400) throw new Error("Printful could not confirm shipping for this address. No payment has been taken.");
- const rate=(Array.isArray(rd.result)?rd.result:[]).find(x=>String(x.id||x.shipping||"").toUpperCase()==="STANDARD");
- if(!rate||!Number.isFinite(Number(rate.rate))||String(rate.currency||"").toUpperCase()!=="USD") throw new Error("Standard shipping is unavailable or its quote is invalid. Please contact support@maisontenacious.com.");
+ const options=normalizeShippingRates(rd.result,Number(base.usd_ghs_rate));
+ const selected=selectShippingRate(options,shippingMethod);
+ const rate=selected.rate;
  let estimate=null, estimateError=null;
- try {const er=await fetch(PRINTFUL_API+"/orders/estimate-costs",{method:"POST",headers,body:JSON.stringify({recipient,items,shipping:"STANDARD"}),signal:AbortSignal.timeout(PRINTFUL_TIMEOUT_MS)});const ed=await er.json().catch(()=>({}));if(er.ok&&ed.code<400)estimate=ed;else estimateError="Printful cost estimate HTTP "+er.status;}catch(e){estimateError=truncate(e.message||e,400);}
+ try {const er=await fetch(PRINTFUL_API+"/orders/estimate-costs",{method:"POST",headers,body:JSON.stringify({recipient,items,shipping:shippingMethod}),signal:AbortSignal.timeout(PRINTFUL_TIMEOUT_MS)});const ed=await er.json().catch(()=>({}));if(er.ok&&ed.code<400)estimate=ed;else estimateError="Printful cost estimate HTTP "+er.status;}catch(e){estimateError=truncate(e.message||e,400);}
  const c=estimate&&estimate.result&&(estimate.result.costs||estimate.result), minor=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?Math.round(n*100):0;};
- const costs=c?{currency:c.currency||"USD",item_cost_minor:minor(c.subtotal),shipping_cost_minor:minor(c.shipping),tax_cost_minor:minor(c.tax),vat_cost_minor:minor(c.vat),other_cost_minor:minor(c.digitization)+minor(c.additional_fee)+minor(c.fulfillment_fee),total_cost_minor:minor(c.total)}:null;
- const shipUsd=Math.round(Number(rate.rate)*100), shipGhs=Math.round(shipUsd*Number(base.usd_ghs_rate));
- return Object.assign({},base,{shipping_minor:shipGhs,total_minor:base.subtotal_minor-base.discount_minor+shipGhs,total_usd_minor:base.total_usd_minor+shipUsd,shipping_usd_minor:shipUsd,shipping_rate:rate,printful_costs:costs,printful_estimate:estimate,printful_estimate_error:estimateError});
+ const shipUsd=selected.shipping_usd_minor;
+ const estimateShip=c?minor(c.shipping):0;
+ const costs=c?{currency:c.currency||"USD",item_cost_minor:minor(c.subtotal),shipping_cost_minor:shipUsd,tax_cost_minor:minor(c.tax),vat_cost_minor:minor(c.vat),other_cost_minor:minor(c.digitization)+minor(c.additional_fee)+minor(c.fulfillment_fee),total_cost_minor:Math.max(0,minor(c.total)+shipUsd-estimateShip)}:null;
+ const shipGhs=selected.shipping_minor;
+ return Object.assign({},base,{shipping_minor:shipGhs,total_minor:base.subtotal_minor-base.discount_minor+shipGhs,total_usd_minor:base.total_usd_minor+shipUsd,shipping_usd_minor:shipUsd,shipping_method:shippingMethod,shipping_options:options.map(x=>({method:x.method,shipping_usd_minor:x.shipping_usd_minor,shipping_minor:x.shipping_minor})),shipping_rate:rate,printful_costs:costs,printful_estimate:estimate,printful_estimate_error:estimateError});
 }
 
 const QUOTE_TTL_MS = 10 * 60 * 1000;
@@ -1232,6 +1239,7 @@ function canonicalCheckoutPayload(body) {
     email: normalizeEmail(body && body.email),
     name: String((body && body.name) || "").trim(),
     phone: String((body && body.phone) || "").trim(),
+    shipping_method: String((body && body.shipping_method) || "STANDARD").trim().toUpperCase(),
     discount_code: String((body && (body.discount_code || body.discountCode || body.promo_code)) || "").trim().toUpperCase(),
     shipping: {
       address1: String(shipping.address1 || "").trim(),
@@ -1251,6 +1259,7 @@ function checkoutMatchKey(payload) {
   return JSON.stringify({
     items: p.items || [],
     discount_code: p.discount_code || "",
+    shipping_method: p.shipping_method || "STANDARD",
     shipping: {
       address1: s.address1 || "",
       address2: s.address2 || "",
@@ -1307,7 +1316,7 @@ async function initializeTransaction(request, env) {
     return json({ error: 'Your cart or delivery details changed after the shipping quote was created. Please refresh checkout and request a new quote.' }, 409);
   }
 
-  if (body.shipping_confirmed !== true) return json({ error: 'Please calculate and review your Standard shipping total before payment. Refresh checkout and confirm the displayed GHS total.' }, 428);
+  if (body.shipping_confirmed !== true) return json({ error: 'Please calculate and review your selected shipping total before payment. Refresh checkout and confirm the displayed GHS total.' }, 428);
 
   let quote;
   try {
@@ -1348,8 +1357,8 @@ async function initializeTransaction(request, env) {
   try {
     const customerId = await upsertCustomer(env, { email: email, name: name, phone: phone });
     await env.DB.prepare(
-      "INSERT INTO orders (id, order_ref, customer_id, status, currency, subtotal_minor, discount_minor, shipping_minor, total_minor, discount_code_id, paystack_reference, ship_name, ship_address1, ship_city, ship_state, ship_postcode, ship_country, created_at, updated_at) VALUES (?, ?, ?, 'pending', 'GHS', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(orderId, orderRef, customerId, quote.subtotal_minor, quote.discount_minor, quote.shipping_minor, quote.total_minor, quote.discount_code_id || null, txReference,
+      "INSERT INTO orders (id, order_ref, customer_id, status, currency, subtotal_minor, discount_minor, shipping_minor, shipping_method, total_minor, discount_code_id, paystack_reference, ship_name, ship_address1, ship_city, ship_state, ship_postcode, ship_country, created_at, updated_at) VALUES (?, ?, ?, 'pending', 'GHS', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(orderId, orderRef, customerId, quote.subtotal_minor, quote.discount_minor, quote.shipping_minor, quote.shipping_method || "STANDARD", quote.total_minor, quote.discount_code_id || null, txReference,
       name, address1, city, state || null, postcode || null, country, nowIso(), nowIso()).run();
     if (quote.discount_code_id) {
       const reservation = await reserveDiscountRedemption(env, quote.discount_code_id, customerId, orderId, Number(quote.code_discount_minor || 0));
@@ -1361,7 +1370,7 @@ async function initializeTransaction(request, env) {
     await insertItems(env, orderId, quote.items);
     const pc=quote.printful_costs||{};
     await env.DB.prepare("INSERT INTO printful_order_costs (id,order_id,currency,item_cost_minor,shipping_cost_minor,tax_cost_minor,vat_cost_minor,other_cost_minor,total_cost_minor,shipping_method,shipping_rate_minor,quote_json,quoted_at,cost_estimate_available) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-      .bind(newId(),orderId,pc.currency||"USD",pc.item_cost_minor||0,pc.shipping_cost_minor||0,pc.tax_cost_minor||0,pc.vat_cost_minor||0,pc.other_cost_minor||0,pc.total_cost_minor||0,"STANDARD",quote.shipping_usd_minor,truncate(JSON.stringify({rate:quote.shipping_rate,estimate:quote.printful_estimate,error:quote.printful_estimate_error}),12000),nowIso(),quote.printful_costs?1:0).run();
+      .bind(newId(),orderId,pc.currency||"USD",pc.item_cost_minor||0,pc.shipping_cost_minor||0,pc.tax_cost_minor||0,pc.vat_cost_minor||0,pc.other_cost_minor||0,pc.total_cost_minor||0,quote.shipping_method||"STANDARD",quote.shipping_usd_minor,truncate(JSON.stringify({rate:quote.shipping_rate,estimate:quote.printful_estimate,error:quote.printful_estimate_error}),12000),nowIso(),quote.printful_costs?1:0).run();
   } catch (err) {
     await env.DB.prepare("UPDATE discount_redemptions SET status = 'released', reservation_expires_at = NULL WHERE order_id = ? AND status = 'reserved'").bind(orderId).run().catch(function () {});
     console.error('secure order creation failed', truncate(err.message || err));
@@ -2314,11 +2323,11 @@ if (url.pathname === "/quote" && request.method === "POST") {
   const base=await calculateValidatedCart(env,body.items);
   const discount=await validateDiscountCode(env,body.discount_code||body.discountCode||body.promo_code,body.email,base.subtotal_minor,base.discount_minor);
   const discountedBase=Object.assign({},base,{bulk_discount_minor:base.discount_minor,code_discount_minor:discount.code_discount_minor,discount_code_id:discount.id,discount_code:discount.code||null,discount_minor:base.discount_minor+discount.code_discount_minor});
-  const q=await getPrintfulShippingQuote(env,discountedBase,body.shipping||{},{name:body.name,phone:body.phone,email:body.email});
+  const q=await getPrintfulShippingQuote(env,discountedBase,body.shipping||{},{name:body.name,phone:body.phone,email:body.email},body.shipping_method||"STANDARD");
   const createdAt=nowIso();
   const expiresAt=new Date(Date.now()+QUOTE_TTL_MS).toISOString();
   const quoteId=newQuoteId();
-  const quoteResponse={subtotal_minor:q.subtotal_minor,subtotal_usd_minor:q.subtotal_usd_minor,discount_minor:q.discount_minor,bulk_discount_minor:q.bulk_discount_minor||0,code_discount_minor:q.code_discount_minor||0,discount_code:q.discount_code||null,shipping_minor:q.shipping_minor,shipping_usd_minor:q.shipping_usd_minor,total_minor:q.total_minor,total_usd_minor:q.total_usd_minor,currency:"GHS",shipping_currency:"USD",shipping_method:"STANDARD",usd_ghs_rate:q.usd_ghs_rate,rate_updated:q.rate_updated,bulk_discount_applied:q.bulk_discount_applied,quote_expires_at:expiresAt};
+  const quoteResponse={subtotal_minor:q.subtotal_minor,subtotal_usd_minor:q.subtotal_usd_minor,discount_minor:q.discount_minor,bulk_discount_minor:q.bulk_discount_minor||0,code_discount_minor:q.code_discount_minor||0,discount_code:q.discount_code||null,shipping_minor:q.shipping_minor,shipping_usd_minor:q.shipping_usd_minor,total_minor:q.total_minor,total_usd_minor:q.total_usd_minor,currency:"GHS",shipping_currency:"USD",shipping_method:q.shipping_method||"STANDARD",shipping_options:q.shipping_options||[],usd_ghs_rate:q.usd_ghs_rate,rate_updated:q.rate_updated,bulk_discount_applied:q.bulk_discount_applied,quote_expires_at:expiresAt};
   if(!hasDb(env)) return json({error:"Checkout is temporarily unavailable. Please try again shortly."},503);
   try {
     await env.DB.prepare("INSERT INTO checkout_shipping_quotes (id, payload_json, quote_json, expires_at, used_at, created_at) VALUES (?, ?, ?, ?, NULL, ?)")

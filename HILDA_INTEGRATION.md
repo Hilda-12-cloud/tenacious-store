@@ -98,10 +98,12 @@ after 35 seconds, and the customer receives a localized retry/support message.
 
 Run the browser suite with `npm run test:browser`. The Pages workflow runs this
 suite on pull requests and before publishing `main`, including the Twi
-translation coverage gate. The `main` deployment job waits for those checks.
-GitHub Pages must use the GitHub Actions publishing source for the gate to
-control production deployment; a repository admin must select it in Settings
-> Pages > Build and deployment > Source.
+translation coverelease gate. This workflow performs validation only and does not publish a
+site. Cloudflare Pages is the authoritative production host for
+`maisontenacious.com`; its Git-connected production deployment is controlled
+separately through the Cloudflare Pages project. The coordinated release
+runbook pauses automatic production deployments before merging, then triggers
+a verified Pages deployment only after the commerce Worker and Hilda are ready.
 Hilda's UI tests stub the Worker for deterministic checks of payloads,
 conversation context, locale switching, Arabic direction, and error handling.
 After deployment, verify the live service by sending a request from an approved

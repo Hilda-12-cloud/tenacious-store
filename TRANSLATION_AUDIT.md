@@ -4,11 +4,11 @@ Updated: 2026-12-28
 
 ## Summary
 
-- Canonical source: `locales/en.json` (2831 strings in this release candidate).
+- Canonical source: `locales/en.json` (3008 strings in this release candidate).
 - Supported selector order: en, fr, es, tw, pt, ar, de. Dutch is not offered.
-- All six non-English catalogs currently contain the same 2831 keys as English, with no missing keys, extra keys, or empty values.
-- Exact source-identical values in the current catalogs: fr 51, es 103, tw 135, pt 74, ar 59, de 76. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
-- The Twi customer-facing copy coverage workflow is currently failing. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
+- All six non-English catalogs currently contain the same 3008 keys as English, with no missing keys, extra keys, or empty values.
+- Exact source-identical values in the current catalogs: fr 228, es 280, tw 136, pt 251, ar 236, de 253. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
+- The Twi customer-facing copy coverage workflow is being rerun after the latest static-copy translation batch; do not treat the language gate as passed until CI confirms zero remaining untranslated strings. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
 - The latest production-release candidate has not passed the language gate. Do not bypass the gate or describe the seven-language experience as fully reviewed.
 - Standard product measurements, currency codes, identifiers, brand names, and prices may intentionally remain unchanged.
 - No locale content was sent to an external translation service by this audit.
@@ -18,13 +18,13 @@ Updated: 2026-12-28
 
 | Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| en | 2831 | 0 | 0 | 0 | 2831 |
-| fr | 2831 | 0 | 0 | 0 | 51 |
-| es | 2831 | 0 | 0 | 0 | 103 |
-| tw | 2831 | 0 | 0 | 0 | 135 |
-| pt | 2831 | 0 | 0 | 0 | 74 |
-| ar | 2831 | 0 | 0 | 0 | 59 |
-| de | 2831 | 0 | 0 | 0 | 76 |
+| en | 3008 | 0 | 0 | 0 | 3008 |
+| fr | 3008 | 0 | 0 | 0 | 51 |
+| es | 3008 | 0 | 0 | 0 | 103 |
+| tw | 3008 | 0 | 0 | 0 | 135 |
+| pt | 3008 | 0 | 0 | 0 | 74 |
+| ar | 3008 | 0 | 0 | 0 | 59 |
+| de | 3008 | 0 | 0 | 0 | 76 |
 
 ## Human review status
 

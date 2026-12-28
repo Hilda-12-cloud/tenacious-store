@@ -180,13 +180,13 @@ test("language switching settles without observer loops or affecting cart/curren
 
 });
 
-test("language selector exposes the canonical eight-language order", async ({ page }) => {
+test("language selector exposes only the seven published locale catalogs", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#tenacious-language")).toBeVisible();
   await expect(page.locator("#tenacious-language option").evaluateAll(options =>
     options.map(option => option.value)
-  )).resolves.toEqual(["en", "fr", "es", "tw", "nl", "pt", "ar", "de"]);
+  )).resolves.toEqual(["en", "fr", "es", "tw", "pt", "ar", "de"]);
 });
 
 test("failed locale load restores the last working language and preference", async ({ page }) => {
@@ -208,29 +208,20 @@ test("failed locale load restores the last working language and preference", asy
   }))).toEqual({ local: "en", session: "en" });
 });
 
-test("missing Dutch locale blocks selection without changing the working language", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("tenaciousLanguage", "de");
-    sessionStorage.setItem("tenaciousLanguage", "de");
-  });
-  await page.route("**/locales/nl.json", route => route.fulfill({
-    status: 404,
-    contentType: "application/json",
-    body: "{}"
-  }));
+test("every language offered by the selector has a published locale file", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#tenacious-language")).toHaveValue("de");
-  await expect(page.locator('#tenacious-language option[value="nl"]'))
-    .toHaveText("Nederlands (not available)");
-
-  await page.locator("#tenacious-language").selectOption("nl");
-  await expect(page.locator("#tenacious-language")).toHaveValue("de");
-  await expect(page.locator("html")).toHaveAttribute("lang", "de");
-  await expect(page.locator("#tenacious-language-status")).toBeVisible();
-  expect(await page.evaluate(() => ({
-    local: localStorage.getItem("tenaciousLanguage"),
-    session: sessionStorage.getItem("tenaciousLanguage")
-  }))).toEqual({ local: "de", session: "de" });
+  const selector = page.locator("#tenacious-language");
+  await expect(selector).toBeVisible();
+  const codes = await selector.locator("option").evaluateAll(options =>
+    options.map(option => option.value)
+  );
+  expect(codes).toEqual(["en", "fr", "es", "tw", "pt", "ar", "de"]);
+  for (const code of codes.filter(code => code !== "en")) {
+    const response = await page.request.get(`/locales/${code}.json`);
+    expect(response.status(), `${code} locale must be published`).toBe(200);
+  }
+  await expect(selector.locator('option[value="nl"]')).toHaveCount(0);
 });
 
 test("mobile navigation stacks links and traps focus while preventing page scroll", async ({ page }) => {

@@ -118,6 +118,7 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
           !/^-?\$[\d,.]+$/.test(key) &&
           !/^(?:XXS|XS|S|M|L|XL|\d+XL|\d+XS|\d+T)\s—\s[$€£₵][\d,.]+$/.test(key) &&
           !/^\d+T$/.test(key) &&
+          !/^\d+(?:\.\d+)?\s*oz$/i.test(key) &&
           !/^\d+\s—\s[$€£₵][\d,.]+$/.test(key) &&
           !/^(?:USD|GHS|GBP|EUR)\s—\s[A-Za-z ]+$/.test(key) &&
           !/^\d+\s\/\s[\d,.]+$/.test(key) &&
@@ -182,7 +183,9 @@ test("Twi catalog has complete, non-empty translations with matching placeholder
     currencyMismatchCount: 0,
     untranslatedKeyCount: 0
   });
-  expect(audit.languageCoverage.tw, "Twi storefront static copy").toMatchObject({
+  // The merged, reviewed source keys now have matching Twi catalogue entries.
+  // Structural coverage does not certify idiom or fluency; a Ghanaian Akan reviewer is still required.
+  expect(audit.languageCoverage.tw, `Twi storefront static copy; untranslated: ${(audit.languageCoverage.tw.untranslatedExamples || []).join(" | ")}`).toMatchObject({
     coveragePercent: 100,
     untranslatedDistinctCount: 0
   });

@@ -79,6 +79,7 @@ IGNORED_NAMES = {
     "∞",
     "◈",
     "☰",
+    "↗",
     "🌍",
     "Facebook",
     "Instagram",
@@ -86,6 +87,61 @@ IGNORED_NAMES = {
     "TikTok",
     "MAISON D'ARTISANAT & ECOSYSTEM",
     "@TENACIOUS — MAISON D'ARTISANAT & ECOSYSTEM",
+    "MAISON TENACIOUS · RESILIENT BY CHOICE",
+    "Enter the House",
+    "Enter the House →",
+    "Maison Passport",
+    "MAISON",
+    "MAISON TENACIOUS · BUILT TO ENDURE · RESILIENT BY CHOICE",
+    "MAISON TENACIOUS · STORIES BEYOND THE GARMENT",
+    "Atelier Journal",
+    "Concierge",
+    "After Care",
+    "Before Care",
+    "Maison After Care",
+    "Maison After Care — Maison Tenacious",
+    "Maison Before Care",
+    "Maison Tenacious",
+    "Maison Tenacious — No Address. It Finds You.",
+    "Maison Tenacious | Resilient by Choice",
+    "Maison Before Care — Maison Tenacious",
+    "Maison Fit Confidence",
+    "Maison Gift Planner",
+    "Maison Support",
+    "Notes from the Maison / 001",
+    "Notes from the Maison · Editorial 001",
+    "Personal Concierge",
+    "The Personal Concierge",
+    "The Personal Concierge — Maison Tenacious",
+    "The Style Mirror",
+    "Your Style Mirror",
+    "Wardrobe Architect",
+    "Snap Case",
+    "Snap Case for iPhone",
+    "Snap Case iPhone 14 Plus",
+    "Snap Case iPhone 14 Pro",
+    "Snap Case iPhone 16 Plus",
+    "Snap Case iPhone 16 Pro Max",
+    "Snap Case iPhone 16 Pro Max Right",
+    "Snap Case iPhone 16 Pro Max View",
+    "The Étoile — Signature Case, iPhone 14 Plus",
+    "The Étoile — Signature Case, iPhone 14 Pro",
+    "The Étoile — Signature Case, iPhone 16 Plus",
+    "The Étoile — Signature Case, iPhone 16 Pro Max",
+    "© 2026 Maison Tenacious. ALL RIGHTS RESERVED.",
+    "MAISON TENACIOUS",
+    "Maison Tenacious — enter the house",
+    "Maison Tenacious — Enter the House",
+    "Winter Silk",
+    "Two-Moon Night",
+    "Orbit",
+    "Phoenix Room",
+    "Pairing Atelier",
+    "Recycled Unisex Hoodie",
+    "I",
+    "II",
+    "III",
+    "IV",
 }
 VOID_ELEMENTS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
@@ -111,6 +167,8 @@ def language_independent(value):
     if re.fullmatch(r"\d+[″′′] — [$€£₵][\d,.]+", value):
         return True
     if re.fullmatch(r"\d+T", value):
+        return True
+    if re.fullmatch(r"\d+(?:\.\d+)?\s*oz", value, re.I):
         return True
     if re.fullmatch(r"\d+(?: — [$€£₵][\d,.]+)", value):
         return True
@@ -390,6 +448,7 @@ def main():
             "translatedDistinctCount": len(translated_distinct),
             "distinctStringCount": len(customer_distinct),
             "untranslatedDistinctCount": len(untranslated),
+            "untranslatedExamples": sorted(untranslated)[:500],
             "untranslatedOccurrenceCount": sum(
                 1 for value in customer_occurrences
                 if value not in locales[code] or locales[code][value] == value

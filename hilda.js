@@ -236,9 +236,12 @@
         throw new Error("Hilda service returned an invalid response.");
       }
       if (currentRequest !== requestNumber) return;
-      const reply = containsUnsafeContactDetails(result.reply)
-        ? translate(ESCALATION_COPY, { email: SUPPORT_EMAIL })
+      const customerFacingReply = window.MaisonProductNames && window.MaisonProductNames.displayText
+        ? window.MaisonProductNames.displayText(result.reply)
         : result.reply;
+      const reply = containsUnsafeContactDetails(customerFacingReply)
+        ? translate(ESCALATION_COPY, { email: SUPPORT_EMAIL })
+        : customerFacingReply;
       history.push({ role: "assistant", content: reply });
       addMessage("assistant", reply);
     } catch (error) {

@@ -45,6 +45,7 @@
     @media(max-width:760px){.checkout-container{grid-template-columns:1fr;gap:28px}.checkout-title{font-size:30px}.form-row{grid-template-columns:1fr}}
   </style>
   <script src="language.js"></script>
+  <script src="maison-preview-demo.js"></script>
 
 </head>
 <body>
@@ -205,7 +206,7 @@ async function loadOrderSummary() {
     row.className = "summary-item";
     const description = document.createElement("div");
     const name = document.createElement("span");
-    name.textContent = String(item.name || "Product") + " × " + quantity;
+    name.textContent = (window.MaisonProductNames ? window.MaisonProductNames.displayName(item.name || "Product") : String(item.name || "Product")) + " × " + quantity;
     const variant = document.createElement("small");
     variant.textContent = [item.size ? "Size: " + item.size : "", item.color ? "Colour: " + item.color : ""].filter(Boolean).join(" | ");
     description.append(name, variant);
@@ -573,5 +574,6 @@ loadOrderSummary();
 verifyReturnedPayment();
 </script>
 <script src="cart-access.js"></script>
+  <script src="maison-product-names.js"></script>
 </body>
 </html>

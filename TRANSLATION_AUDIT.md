@@ -1,31 +1,30 @@
 # Locale translation audit
 
-Generated locally: 2026-12-05
+Updated: 2026-12-28
 
 ## Summary
 
-- Canonical source: `locales/en.json` (2649 strings).
-- Supported selector order: en, fr, es, tw, nl, pt, ar, de.
-- Dutch catalog is missing. All 2649 source strings remain untranslated; production release is blocked.
-- Structural correction candidates across catalogs: 2903.
-- Numeric-token differences are reported for manual inspection because valid locale number formatting can alter separators.
-- HTML-entity differences can be valid in prose but must be checked, particularly when source strings contain markup.
-- Values differing from the English source are not automatically considered accurate or approved.
-- No locale content was sent to an external translation service.
+- Canonical source: `locales/en.json` (3008 strings in this release candidate).
+- Supported selector order: en, fr, es, tw, pt, ar, de. Dutch is not offered.
+- All six non-English catalogs currently contain the same 3008 keys as English, with no missing keys, extra keys, or empty values.
+- Exact source-identical values in the current catalogs: fr 228, es 280, tw 136, pt 251, ar 236, de 253. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
+- The Twi customer-facing copy coverage workflow is being rerun after the latest static-copy translation batch; do not treat the language gate as passed until CI confirms zero remaining untranslated strings. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
+- The latest production-release candidate has not passed the language gate. Do not bypass the gate or describe the seven-language experience as fully reviewed.
+- Standard product measurements, currency codes, identifiers, brand names, and prices may intentionally remain unchanged.
+- No locale content was sent to an external translation service by this audit.
 - This script verifies structure and detectable integrity only. It cannot certify grammar, idiom, policy meaning, product accuracy, or AI response quality.
 
 ## Catalog results
 
-| Locale | File | Translated values | Missing keys | Unchanged source values | Unreviewed translated values | Human-reviewed values | Duplicate keys | Empty values | Placeholder mismatches | Markup mismatches | Unbalanced markup | Numeric-token differences | HTML-entity differences | Official brand-phrase mismatches | Corrupted brand markers | Unapproved emails |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| en | yes | 0 | 0 | 2649 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| fr | yes | 2600 | 0 | 49 | 2600 | 0 | 0 | 0 | 0 | 0 | 0 | 65 | 0 | 1 | 0 | 0 |
-| es | yes | 2554 | 0 | 95 | 2554 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 13 | 0 | 0 | 0 |
-| tw | yes | 2516 | 0 | 133 | 2516 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| nl | no | 0 | 2649 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| pt | yes | 2582 | 0 | 67 | 2582 | 0 | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 1 | 0 | 0 |
-| ar | yes | 2601 | 0 | 48 | 2601 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 10 | 27 | 0 | 0 |
-| de | yes | 2580 | 0 | 69 | 2580 | 0 | 0 | 0 | 0 | 0 | 0 | 41 | 0 | 0 | 0 | 0 |
+| Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| en | 3008 | 0 | 0 | 0 | 3008 |
+| fr | 3008 | 0 | 0 | 0 | 228 |
+| es | 3008 | 0 | 0 | 0 | 280 |
+| tw | 3008 | 0 | 0 | 0 | 136 |
+| pt | 3008 | 0 | 0 | 0 | 251 |
+| ar | 3008 | 0 | 0 | 0 | 236 |
+| de | 3008 | 0 | 0 | 0 | 253 |
 
 ## Human review status
 
@@ -35,8 +34,8 @@ Expected private manifest format:
 
 ```json
 {
-  "nl": {
-    "reviewer": "Owner-approved Dutch reviewer",
+  "locale-code": {
+    "reviewer": "Owner-approved fluent reviewer",
     "reviewedAt": "YYYY-MM-DD",
     "reviewedKeys": ["English source key"]
   }
@@ -51,7 +50,7 @@ Keep the manifest and translations in the owner-controlled repository. Review ea
 - Structural checks do not replace a line-by-line human audit of French, Spanish, Portuguese, Arabic, or German.
 - Exact customer-facing values that remain equal to English are candidates for review, but may be proper names, technical labels, or intentionally shared copy.
 - Numeric-token differences require review, not automatic rewriting; prices, specifications, and currency must remain source-accurate.
-- Dutch remains a release blocker until the owner provides a complete, privately prepared and human-reviewed catalog.
+- Dutch is not offered in the selector; it may be added only after a complete locale catalog matches the English keys and receives human review.
 
 ## Examples requiring inspection
 
@@ -95,4 +94,4 @@ No sampled structural examples.
 
 ## Local workflow
 
-Run `npm run audit:locales` to regenerate this report. The command reads only local JSON files, makes no network requests, and does not change catalog values. Prepare Dutch only from an owner-approved source, then add reviewed keys to the private review manifest. Run the audit and full test suite before requesting production release approval.
+Run `npm run audit:locales` to regenerate this report. The command reads only local JSON files, makes no network requests, and does not change catalog values. Add another language to the selector only after its complete locale catalog exists, matches the English source keys, and has been reviewed. Run the audit and full test suite before requesting production release approval.

@@ -9,6 +9,7 @@
         content="width=device-width, initial-scale=1.0">
 
   <script src="cart-currency.js"></script>
+  <script src="maison-product-names.js"></script>
   <script src="admin-shortcut.js" defer></script>
 
   <meta name="description"
@@ -5476,6 +5477,27 @@ object-position: center;
   }
 
 
+  
+/* Maison customer price estimator */
+.customer-estimator{padding:92px 0;background:linear-gradient(180deg,#10100f,#080808);scroll-margin-top:85px}
+.estimator-panel{margin-top:28px;border:1px solid var(--border);background:#111;padding:clamp(20px,4vw,38px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:28px}
+.estimator-fields{display:grid;grid-template-columns:1fr 150px;gap:12px;align-content:start}
+.estimator-fields label{display:grid;gap:7px;color:var(--light-gray);font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.estimator-fields select,.estimator-fields input{width:100%;min-height:46px;background:#090909;border:1px solid #393630;color:var(--white);padding:10px;font:inherit}
+.estimator-fields select:focus,.estimator-fields input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.estimator-fields .estimator-product{grid-column:1/-1}
+.estimator-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.estimator-lines{border-top:1px solid var(--border);margin-top:20px}
+.estimator-line{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:11px}
+.estimator-line small{display:block;color:var(--gray);font-size:9px}
+.estimator-remove{border:1px solid var(--border);background:transparent;color:var(--light-gray);padding:5px 8px}
+.estimator-total{background:#090909;border:1px solid #51432c;padding:22px;align-self:start}
+.estimator-total span{display:block;color:var(--gray);font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+.estimator-total strong{display:block;color:var(--gold);font:clamp(28px,4vw,40px) "Bodoni Moda",Georgia,serif;margin:10px 0}
+.estimator-total p{color:var(--gray);font-size:10px;line-height:1.8}
+.estimator-empty{color:var(--gray);font-size:11px;padding:15px 0}
+@media(max-width:760px){.estimator-panel{grid-template-columns:1fr}.estimator-fields{grid-template-columns:1fr 110px}}
+
   </style>
 
   <script src="language.js"></script>
@@ -5541,6 +5563,13 @@ object-position: center;
 
     </a>
 
+    <a href="#price-estimator"
+       class="mobile-link">
+
+      Price Calculator
+
+    </a>
+
 
     <a href="#about"
        class="mobile-link">
@@ -5586,15 +5615,6 @@ object-position: center;
 
     </a>
 
-    <a href="admin-customers.html"
-       class="mobile-link"
-       data-admin-shortcut
-       hidden>
-
-      Admin Dashboard
-
-    </a>
-
   </nav>
 
 </div>
@@ -5630,6 +5650,9 @@ object-position: center;
 
         </a>
 
+
+        <a href="#price-estimator"
+           class="nav-link">Calculator</a>
 
         <a href="#about"
            class="nav-link">
@@ -5673,14 +5696,6 @@ object-position: center;
            class="nav-link">
 
           Messages
-
-        </a>
-        <a href="admin-customers.html"
-           class="nav-link admin-nav-link"
-           data-admin-shortcut
-           hidden>
-
-          Admin
 
         </a>
         <div class="currency-selector">
@@ -6371,7 +6386,7 @@ object-position: center;
           <p class="editorial-text">
             Every Moment Carries a Purpose.
             Discover the inspiration behind our
-            Embroidered Premium Sherpa Blanket.
+            The Serein — Embroidered Throw.
           </p>
 
           <a class="btn btn-outline"
@@ -6403,7 +6418,7 @@ object-position: center;
           <p class="editorial-text">
             Every Vision Begins Within.
             Discover the artwork behind our
-            Laptop Sleeve.
+            The Folio — Protective Sleeve.
           </p>
 
           <a class="btn btn-outline"
@@ -6428,7 +6443,7 @@ object-position: center;
           <p class="editorial-text">
             Strength Is Not the Absence of Uncertainty.
             Discover the inspiration behind our
-            All-Over Print Recycled Unisex Hoodie.
+            The Aurelian — Recycled Hoodie.
           </p>
 
           <a class="btn btn-outline"
@@ -6452,7 +6467,7 @@ object-position: center;
           <p class="editorial-text">
             The Freedom We Desire Is Built Through the
             Choices We Make Today. Discover the inspiration
-            behind our Unisex Oversized Tie-Dye T-Shirt.
+            behind The Chromatique — Oversized Tee.
           </p>
 
           <a class="btn btn-outline"
@@ -6476,7 +6491,7 @@ object-position: center;
           <p class="editorial-text">
             Every Second Is Part of Your Story.
             Discover the inspiration behind our
-            Neck Gaiter.
+            The Veil — Convertible Gaiter.
           </p>
 
           <a class="btn btn-outline"
@@ -6499,7 +6514,7 @@ object-position: center;
 
   <p class="editorial-text">
     Your Journey Is Yours to Define.
-    Discover the inspiration behind our Sweatpants.
+    Discover the inspiration behind The Continuance — Fleece Trouser.
   </p>
 
   <a class="btn btn-outline"
@@ -6522,7 +6537,7 @@ object-position: center;
 
   <p class="editorial-text">
     Excellence Lives in the Details.
-    Discover the philosophy behind our Organic Ribbed Beanie.
+    Discover the philosophy behind The Ruelle — Ribbed Beanie.
   </p>
 
   <a class="btn btn-outline"
@@ -6546,7 +6561,7 @@ object-position: center;
   <p class="editorial-text">
     Every Journey Leaves a Story.
     Discover the inspiration behind our
-    Large All-Over Print Tote Bag.
+    The Vesper — Signature Carryall.
   </p>
 
   <a class="btn btn-outline"
@@ -6594,7 +6609,7 @@ object-position: center;
   <p class="editorial-text">
     Not Every Move Is Meant to Be Understood.
     Discover the symbolism behind our
-    Women's Columbia Fleece Vest.
+    The Altitude — Fleece Gilet.
   </p>
 
   <a class="btn btn-outline"
@@ -6639,7 +6654,7 @@ object-position: center;
 
   <p class="editorial-text">
     Some Destinations Exist Beyond the Reach of Ordinary Hours.
-    Discover the inspiration behind our Round Mouse Pad.
+    Discover the inspiration behind The Meridian — Circular Desk Mat.
   </p>
 
   <a class="btn btn-outline"
@@ -6662,7 +6677,7 @@ object-position: center;
 
   <p class="editorial-text">
     Perhaps Royalty Was Never About Where One Comes From.
-    Discover the inspiration behind our Toddlers Pullover Fleece.
+    Discover the inspiration behind The Petit Atelier — Fleece Hoodie.
   </p>
 
   <a class="btn btn-outline"
@@ -6685,7 +6700,7 @@ object-position: center;
 
   <p class="editorial-text">
     Some Journeys Are Not Meant to Have a Destination.
-    Discover the inspiration behind our Women's Pajama Shorts.
+    Discover the inspiration behind The Nocturne — Lounge Short.
   </p>
 
   <a class="btn btn-outline"
@@ -6708,7 +6723,7 @@ object-position: center;
 
   <p class="editorial-text">
     Where Nature Refuses to Follow Familiar Rules.
-    Discover the inspiration behind our Youth Cotton Crew Neck T-Shirt.
+    Discover the inspiration behind The Petite Form — Cotton Tee.
   </p>
 
   <a class="btn btn-outline"
@@ -6731,7 +6746,7 @@ object-position: center;
 
   <p class="editorial-text">
     The Front Introduces You. The Details Tell Another Story.
-    Discover the Unexpected Expressions Behind Our Dad Hat.
+    Discover the Unexpected Expressions Behind The Insignia — Cotton Cap.
   </p>
 
   <a class="btn btn-outline"
@@ -6779,7 +6794,7 @@ object-position: center;
   <p class="editorial-text">
     Something Is Happening Beneath the Surface.
     Two Sides. One Unanswered Question.
-    Discover the Story Behind the Recycled Long Sleeve Cropped Top.
+    Discover the Story Behind The Forme — Sculpted Crop.
   </p>
 
   <a class="btn btn-outline"
@@ -6848,7 +6863,7 @@ object-position: center;
   </h3>
 
   <p class="editorial-text">
-    Women's Rash Guard — One Side Reveals. The Other Conceals.
+    The Selene — Women's Swim Layer. One Side Reveals. The Other Conceals.
     Discover the Unusual Composition Behind a Design
     That Refuses to Tell Its Entire Story at Once.
   </p>
@@ -6872,7 +6887,7 @@ object-position: center;
   </h3>
 
   <p class="editorial-text">
-    White Glossy Mug — Two Golden Figures. One Unanswered Number.
+    The Stillpoint — Ceramic Cup. Two Golden Figures. One Unanswered Number.
     Discover the Philosophy of Ambition, Discipline
     and the Meaning Hidden Within the Artwork.
   </p>
@@ -6898,10 +6913,9 @@ object-position: center;
           </h3>
 
           <p class="editorial-text">
-            The philosophy behind a slower,
-            more meaningful expression.
+            A reflection on the quieter decisions that give direction to the lives we are building.
           </p>
-
+          <a class="btn btn-outline" href="stories/notes-from-the-maison-001.html">Read the Note →</a>
         </article>
 
         
@@ -7097,6 +7111,38 @@ object-position: center;
        FOOTER
   ========================== -->
 
+
+  <section class="customer-estimator" id="price-estimator">
+    <div class="container">
+      <p class="section-label">Plan your selection</p>
+      <h2 class="section-title">Your Maison, <span class="gold-text">considered.</span></h2>
+      <p class="section-text">Build a simple estimate by choosing pieces and quantities. Your estimate follows the currency selected on the storefront.</p>
+      <div class="estimator-panel">
+        <div>
+          <div class="estimator-fields">
+            <label class="estimator-product">Select a piece
+              <select id="estimator-product" aria-label="Choose a Maison product"></select>
+            </label>
+            <label>Quantity
+              <input id="estimator-quantity" type="number" min="1" max="99" step="1" value="1" inputmode="numeric">
+            </label>
+            <div class="estimator-actions">
+              <button class="btn btn-gold" type="button" id="estimator-add">Add to estimate</button>
+              <button class="btn btn-outline" type="button" id="estimator-clear">Clear estimate</button>
+            </div>
+          </div>
+          <div class="estimator-lines" id="estimator-lines" aria-live="polite"><p class="estimator-empty">Your estimate is empty. Choose a piece to begin.</p></div>
+        </div>
+        <aside class="estimator-total" aria-live="polite">
+          <span>Estimated item total</span>
+          <strong id="estimator-total">—</strong>
+          <p id="estimator-currency-note">Based on current listed item prices.</p>
+          <p>Shipping, taxes, applicable discounts and final charges are confirmed at checkout. This estimate is not a payment request or a reservation.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <footer>
 
     <div class="container">
@@ -7156,6 +7202,8 @@ object-position: center;
             Bulk Orders
 
           </a>
+
+          <a href="#price-estimator">Price Calculator</a>
 
           <a href="tenacious-circle.html">
 
@@ -9194,6 +9242,7 @@ const products = [
   {
     id: 1,
     name: "Embroidered Premium Sherpa Blanket",
+    description: "Settle into warmth and comfort with this premium Sherpa blanket. Soft Sherpa fabric on one side and smooth fleece on the other create a cosy finish for quiet nights, outdoor moments and everyday relaxation.",
     price: 99,
     minPrice: 99,
     maxPrice: 99,
@@ -9221,6 +9270,7 @@ const products = [
   {
     id: 2,
     name: "Laptop Sleeve",
+    description: "Keep your laptop close and protected wherever the day leads. A lightweight, form-fitting design pairs a water- and scratch-resistant neoprene exterior with a soft faux-fur interior for a considered everyday finish.",
     price: 58,
     minPrice: 58,
     maxPrice: 60,
@@ -9242,6 +9292,7 @@ images: [
   {
     id: 3,
     name: "All-Over Print Recycled Unisex Hoodie",
+    description: "Make a statement in this customisable all-over-print hoodie. Its relaxed fit, soft cotton-feel fabric and recycled polyester–elastane blend create an easy layer, while the brushed-fleece interior adds a softer feel against the skin.",
     price: 114,
     minPrice: 114,
     maxPrice: 126,
@@ -9264,6 +9315,7 @@ images: [
   {
     id: 4,
     name: "Unisex Oversized Tie-Dye T-Shirt",
+    description: "An expressive oversized tee made for individuality and confident self-expression. Each tie-dye piece carries its own colour variation, giving every look a character of its own.",
     price: 68,
     minPrice: 68,
     maxPrice: 78,
@@ -9286,6 +9338,7 @@ images: [
   {
     id: 5,
     name: "All-Over-Print Neck Gaiter",
+    description: "A versatile everyday essential designed to move with you. Wear it your way—as a neck warmer, headband, bandana, wristband or face covering—and enjoy one adaptable piece for changing moments.",
     price: 41,
     minPrice: 41,
     maxPrice: 41,
@@ -9310,6 +9363,7 @@ images: [
   {
     id: 6,
     name: "Unisex Urban Sweatpants",
+    description: "A relaxed approach to elevated streetwear. These heavyweight-fleece sweatpants pair durable construction with everyday comfort, creating an easy-wearing piece for days in motion.",
     price: 153,
     minPrice: 153,
     maxPrice: 165,
@@ -9335,6 +9389,7 @@ images: [
   {
     id: 7,
     name: "Organic Ribbed Beanie",
+    description: "A familiar cold-weather classic with a distinctive ribbed finish. Made from 100% organic cotton, this beanie brings together an easy-to-style look and practical comfort for outdoor days or relaxed streetwear.",
     price: 64,
     minPrice: 64,
     maxPrice: 76,
@@ -9368,6 +9423,7 @@ images: [
   {
     id: 8,
     name: "All-Over Print Large Tote Bag",
+    description: "A spacious everyday companion designed to move with you. With its bold all-over print and generous room for your daily essentials, this tote brings practical ease together with a confident sense of style.",
     price: 42,
     minPrice: 42,
     maxPrice: 42,
@@ -9394,6 +9450,7 @@ images: [
   {
     id: 9,
     name: "Travel Mug with Handle",
+    description: "A practical companion for drinks on the move. With its easy-to-carry design and everyday versatility, this travel vessel brings a considered Maison Tenacious touch to your daily routine.",
     price: 45,
     minPrice: 45,
     maxPrice: 49,
@@ -9423,6 +9480,7 @@ images: [
   {
     id: 10,
     name: "Women's Columbia Fleece Vest",
+    description: "A soft, versatile fleece layer for cooler days and outdoor movement. Easy to bring into everyday adventures, it adds a practical layer of comfort with a confident Maison Tenacious finish.",
     price: 119,
     minPrice: 119,
     maxPrice: 129,
@@ -9447,6 +9505,7 @@ images: [
   {
     id: 11,
     name: "Unisex Organic Raglan Sweatshirt",
+    description: "An organic sweatshirt designed for everyday movement and lasting comfort. A soft brushed-fleece interior, smooth organic-cotton exterior and clean raglan silhouette come together in a relaxed, considered layer.",
     price: 148,
     minPrice: 148,
     maxPrice: 154,
@@ -9478,6 +9537,7 @@ images: [
   {
     id: 12,
     name: "Round Mouse Pad",
+    description: "Bring a clean, considered touch to your workspace. This round mouse pad offers a smooth, sturdy surface for precise movement, while its compact shape fits neatly into smaller spaces. The one-sided customisable surface makes it a practical addition to home offices, work desks and creative setups.",
     price: 32,
     minPrice: 32,
     maxPrice: 32,
@@ -9498,6 +9558,7 @@ images: [
   {
     id: 13,
     name: "Toddler Pullover Fleece Hoodie",
+    description: "A fleece pullover hoodie for toddlers, created for everyday comfort and easy layering. Its classic hooded silhouette makes it a practical piece for cooler days and casual outings.",
     price: 71,
     minPrice: 71,
     maxPrice: 74,
@@ -9524,6 +9585,7 @@ images: [
   {
     id: 14,
     name: "Women's Pajama Shorts",
+    description: "Ease into relaxed comfort with these silky-feel pajama shorts. Made for slower evenings and unhurried mornings, their relaxed silhouette and piping along the side seams bring a considered finish to your downtime.",
     price: 68,
     minPrice: 68,
     maxPrice: 73,
@@ -9549,6 +9611,7 @@ images: [
   {
     id: 15,
     name: "Youth Cotton Crew Neck T-Shirt",
+    description: "A soft, breathable everyday tee for school days, playground adventures and all the moments in between. Its smooth feel and comfortable regular fit make it an easy favourite for everyday wear.",
     price: 72,
     minPrice: 72,
     maxPrice: 80,
@@ -9582,6 +9645,7 @@ images: [
   {
     id: 16,
     name: "Classic Dad Hat",
+    description: "A timeless low-profile essential crafted from cotton twill for relaxed, everyday wear. Finished with the Maison Tenacious spirit, it is an effortless way to make your look your own.",
     price: 51,
     minPrice: 51,
     maxPrice: 51,
@@ -9612,6 +9676,7 @@ images: [
   {
     id: 17,
     name: "Snap Case",
+    description: "Slim and lightweight, this phone case is finished with a refined matte surface. Designed to help protect your device while carrying a touch of Maison Tenacious character wherever the day takes you.",
     price: 38,
     minPrice: 38,
     maxPrice: 48,
@@ -9664,6 +9729,7 @@ images: [
   {
     id: 18,
     name: "Recycled Long Sleeve Crop Top",
+    description: "A versatile statement piece created for movement, from athletic wear and swimwear to elevated streetwear. Made with recycled materials and shaped with a comfortable cropped fit, it brings performance and personal style into balance.",
     price: 115,
     minPrice: 115,
     maxPrice: 120,
@@ -9691,6 +9757,7 @@ images: [
   {
     id: 19,
     name: "Recycled High-Waisted Bikini",
+    description: "A high-waisted silhouette made with recycled materials, created to bring comfort and confident expression together. A considered swimwear piece with the distinctive Maison Tenacious spirit.",
     price: 118,
     minPrice: 118,
     maxPrice: 124,
@@ -9719,6 +9786,7 @@ images: [
   {
     id: 20,
     name: "Men's Rash Guard",
+    description: "A smooth, fitted long-sleeve layer designed for active days outdoors. Its comfortable feel and bold all-over print bring a confident finish to time spent on the move.",
     price: 105,
     minPrice: 105,
     maxPrice: 111,
@@ -9742,6 +9810,7 @@ images: [
   {
     id: 21,
     name: "Women's Rash Guard",
+    description: "A smooth, versatile long-sleeve layer for active days. Its comfortable feel and bold all-over print bring an expressive finish to movement and time outdoors.",
     price: 105,
     minPrice: 105,
     maxPrice: 111,
@@ -9769,6 +9838,7 @@ images: [
   {
     id: 22,
     name: "White Glossy Mug",
+    description: "A classic glossy ceramic mug for morning coffee, afternoon tea and the small rituals in between. Finished with vivid Maison Tenacious designs, it brings a little more character to every sip.",
     price: 34,
     minPrice: 34,
     maxPrice: 38,
@@ -10090,7 +10160,7 @@ window.addEventListener("storage", event => {
 
             <img
               src="${product.image}"
-              alt="${product.name}"
+              alt="${window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name}"
               onerror="
                 this.style.display='none';
                 this.nextElementSibling.style.display='flex';
@@ -10122,7 +10192,7 @@ window.addEventListener("storage", event => {
 
               <div class="product-name">
 
-                ${product.name}
+                ${window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name}
 
               </div>
 
@@ -10263,7 +10333,7 @@ window.addEventListener("storage", event => {
 
           const results =
             products.filter(product =>
-              product.name
+              (window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name)
                 .toLowerCase()
                 .includes(search)
             );
@@ -10296,7 +10366,7 @@ window.addEventListener("storage", event => {
         product.category || "";
 
       document.getElementById("modalName").textContent =
-        product.name || "";
+        (window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name) || "";
 
       document.getElementById("modalPrice").textContent =
         getQuickViewPrice(product);
@@ -10330,7 +10400,7 @@ window.addEventListener("storage", event => {
         const img = document.createElement("img");
 
         img.src = image;
-        img.alt = product.name || "Product mockup";
+        img.alt = window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name || "Product mockup") : (product.name || "Product mockup");
 
         img.onerror = function() {
           this.style.display = "none";
@@ -10826,7 +10896,7 @@ function renderCart() {
           product.id === item.id
       );
 
-    const itemName = product ? product.name : (item.name || "Product");
+    const itemName = window.MaisonProductNames ? window.MaisonProductNames.displayName(product ? product.name : (item.name || "Product")) : (product ? product.name : (item.name || "Product"));
     const itemImage = product ? product.image : (item.image || "");
     const quantity = getValidCartItemQuantity(item);
     const itemPrice = Number(item.price ?? (product && product.price));
@@ -11098,7 +11168,8 @@ function renderCart() {
         if (!quantity) return [];
 
         const product = products.find(candidate => candidate.id === item.id);
-        const name = item.name || (product && product.name) || "Product";
+        const rawName = item.name || (product && product.name) || "Product";
+        const name = window.MaisonProductNames ? window.MaisonProductNames.displayName(rawName) : rawName;
         const variants = [
           item.size ? `Size: ${item.size}` : "",
           item.color ? `Colour: ${item.color}` : ""
@@ -11274,7 +11345,7 @@ function renderCart() {
             <div>
 
               <strong>
-                ${product.name}
+                ${window.MaisonProductNames ? window.MaisonProductNames.displayName(product.name) : product.name}
               </strong>
 
               <span>
@@ -11885,9 +11956,7 @@ function renderCart() {
 
     function showJournalMessage() {
 
-      alert(
-        "The @TENACIOUS Journal is coming soon. Our stories are currently being curated."
-      );
+      window.location.href = "stories/notes-from-the-maison-001.html";
 
     }
 
@@ -11999,6 +12068,57 @@ if (shippingCountry && otherCountryGroup && otherCountryInput) {
 
 }
   </script>
+
+
+<script>
+(function(){
+  const select=document.getElementById("estimator-product");
+  const quantity=document.getElementById("estimator-quantity");
+  const lines=document.getElementById("estimator-lines");
+  const totalNode=document.getElementById("estimator-total");
+  const note=document.getElementById("estimator-currency-note");
+  if(!select||!Array.isArray(products))return;
+  const entries=[];
+  const displayName=p=>window.MaisonProductNames&&typeof window.MaisonProductNames.displayName==="function"?window.MaisonProductNames.displayName(p.name):p.name;
+  const basePrice=p=>Number(p.minPrice??p.price);
+  const currency=()=>typeof selectedCurrency==="string"?selectedCurrency:"USD";
+  function money(n){return typeof formatPrice==="function"?formatPrice(n):new Intl.NumberFormat(undefined,{style:"currency",currency:currency()}).format(n)}
+  function refreshOptions(){
+    const selected=select.value;select.replaceChildren();
+    products.filter(p=>Number.isFinite(basePrice(p))&&basePrice(p)>=0).forEach(p=>{
+      const option=document.createElement("option");option.value=String(p.id);
+      option.textContent=displayName(p)+" — "+(Number(p.maxPrice)>basePrice(p)?"from ":"")+money(basePrice(p));
+      select.append(option);
+    });
+    if(selected&&[...select.options].some(o=>o.value===selected))select.value=selected;
+  }
+  refreshOptions();
+  function render(){
+    lines.replaceChildren();let sum=0;
+    if(!entries.length){const empty=document.createElement("p");empty.className="estimator-empty";empty.textContent="Your estimate is empty. Choose a piece to begin.";lines.append(empty)}
+    entries.forEach((entry,index)=>{
+      const product=products.find(p=>String(p.id)===entry.id);if(!product)return;
+      const price=basePrice(product),subtotal=price*entry.quantity;sum+=subtotal;
+      const row=document.createElement("div");row.className="estimator-line";
+      const name=document.createElement("span");name.textContent=displayName(product);const detail=document.createElement("small");detail.textContent="Qty "+entry.quantity+" · "+money(price)+" each";name.append(detail);
+      const amount=document.createElement("strong");amount.textContent=money(subtotal);
+      const remove=document.createElement("button");remove.className="estimator-remove";remove.type="button";remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+displayName(product));remove.addEventListener("click",()=>{entries.splice(index,1);render()});
+      row.append(name,amount,remove);lines.append(row);
+    });
+    totalNode.textContent=money(sum);note.textContent="Currency: "+currency()+" · based on current listed starting prices.";
+  }
+  document.getElementById("estimator-add").addEventListener("click",()=>{
+    const p=products.find(x=>String(x.id)===select.value),q=Number(quantity.value);
+    if(!p||!Number.isSafeInteger(q)||q<1||q>99){quantity.setCustomValidity("Enter a quantity from 1 to 99.");quantity.reportValidity();return}
+    quantity.setCustomValidity("");const id=String(p.id),existing=entries.find(x=>x.id===id);
+    if(existing){if(existing.quantity+q>99){quantity.setCustomValidity("Maximum quantity per piece is 99.");quantity.reportValidity();return}existing.quantity+=q}else entries.push({id,quantity:q});
+    quantity.value="1";render();
+  });
+  document.getElementById("estimator-clear").addEventListener("click",()=>{entries.length=0;render()});
+  const currencySelect=document.getElementById("currencySelector");if(currencySelect)currencySelect.addEventListener("change",()=>{refreshOptions();render()});
+  render();
+})();
+</script>
 
 </body>
 

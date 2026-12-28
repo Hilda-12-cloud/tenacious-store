@@ -82,9 +82,6 @@ test("Maison House doorway remains responsive and opens the same storefront on m
 });
 
 
-test("private preview Passport
-
-
 test("private preview Passport uses demo data and never calls the live Worker", async ({ page }) => {
   let liveWorkerRequests = 0;
   await page.addInitScript(() => { window.__MAISON_PREVIEW_TEST_MODE__ = true; });

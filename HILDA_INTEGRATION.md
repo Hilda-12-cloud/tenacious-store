@@ -13,9 +13,11 @@ shopping guidance.
 
 - Production API base (unchanged): `https://tenacious-hilda-ai.hildaocran3.workers.dev`
 - Private preview API base: `https://tenacious-hilda-preview.hildaocran3.workers.dev`
-- The preview Worker is an isolated copy with the AI binding and preview-only
-  origin allowlist. It contains the updated Maison House knowledge and does not
-  change the production Hilda Worker.
+- The preview Worker source is maintained at `workers/hilda-preview/index.js`.
+  It is an isolated service with the AI binding and preview-only origin allowlist.
+  It contains the approved single-door House, Maison product names, seven-locale
+  guidance and current shipping/returns knowledge. It does not change the
+  production Hilda Worker.
 - Chat: `POST /chat`
 - Health: `GET /health`
 - Chat: `POST /chat`
@@ -60,7 +62,9 @@ recognized non-approved contact details in generated replies with the
 localized email escalation.
 
 The production Hilda Worker remains managed separately and has not yet been
-updated by this preview work. The isolated preview Worker carries the approved
+updated by this preview work. The private storefront preview also uses local,
+sample-only customer data from `maison-preview-demo.js`; its Hilda preview copy
+must remain aligned with the same approved single-door House language. The isolated preview Worker carries the approved
 single-door House concept and assistant-role knowledge. Its preview deployment
 is separate from the existing production Worker. Before the coordinated
 production release, update and verify production Hilda with the approved House

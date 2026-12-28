@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "workers/production/**"
+      - "workers/hilda-production/**"
+      - "tests/hilda-production-release.test.mjs"
       - ".github/workflows/production-worker-checks.yml"
   push:
     branches: [feature/passkeys-production-integration]
@@ -23,7 +25,12 @@ on:
         type: boolean
         default: false
       deploy:
-        description: "Deploy the reviewed production Worker from main"
+        description: "Deploy the reviewed production commerce Worker from main"
+        required: true
+        type: boolean
+        default: false
+      deploy_hilda:
+        description: "Deploy the reviewed production Hilda Worker after the commerce Worker"
         required: true
         type: boolean
         default: false
@@ -47,6 +54,10 @@ jobs:
           python-version: "3.12"
       - run: python test/migration_smoke.py
       - run: npm run build
+      - name: Validate production Hilda source and release policy
+        run: |
+          node --check ../hilda-production/index.js
+          node --test ../../tests/hilda-production-release.test.mjs
       - name: Apply production D1 migrations (backup approval required)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.backup_restore_approved == true && inputs.apply_migrations == true && github.ref == 'refs/heads/main' }}
         env:
@@ -67,3 +78,13 @@ jobs:
             exit 1
           fi
           npx wrangler deploy
+      - name: Deploy production Hilda Worker (after commerce Worker)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.backup_restore_approved == true && inputs.apply_migrations == true && inputs.deploy == true && inputs.deploy_hilda == true && github.ref == 'refs/heads/main' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is required for production Hilda deployment."
+            exit 1
+          fi
+          npx wrangler deploy --config ../hilda-production/wrangler.toml

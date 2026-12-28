@@ -1,10 +1,13 @@
 # HILDA — The Maison Guide
 
-Hilda is the public Maison Guide. She welcomes visitors, explains the Maison,
-helps customers navigate the four rooms and Atelier Journal, and answers
-verified general brand and policy questions. She is deliberately distinct
-from the authenticated Personal Concierge, which uses customer-selected
-preferences and the active catalogue for individual shopping guidance.
+Hilda is the public Maison Guide. She welcomes visitors through the approved
+single architectural doorway — “No address. It finds you.” — and helps them
+navigate the existing storefront, Maison Passport, Atelier Journal, and other
+verified customer journeys. The doorway does not contain themed rooms. Hilda
+answers verified general brand, product, shipping, returns, and policy
+questions. She is distinct from the authenticated Personal Concierge, which
+uses customer-selected preferences and the active catalogue for individual
+shopping guidance.
 
 ## Connection
 
@@ -19,7 +22,7 @@ preferences and the active catalogue for individual shopping guidance.
 - Health: `GET /health`
 - The client sends the selected locale (`en`, `fr`, `es`, `de`, `pt`, `tw`, or
   `ar`), up to 8 recent user/assistant messages, and the current pathname as
-  `pageContext`.
+  `pageContext`. Dutch (`nl`) is not a supported selector locale.
 - The Worker must permit browser requests from `https://maisontenacious.com`
   and `https://www.maisontenacious.com` if both site hostnames are served.
   The deployed health endpoint currently reports AI configured, and the chat
@@ -56,10 +59,15 @@ visible mail link to the approved support address. Its client also replaces
 recognized non-approved contact details in generated replies with the
 localized email escalation.
 
-The production Hilda Worker remains managed separately and is not modified by
-this preview work. The isolated preview Worker carries the updated House and
-assistant-role knowledge. Its preview deployment is separate from the existing
-production Worker.
+The production Hilda Worker remains managed separately and has not yet been
+updated by this preview work. The isolated preview Worker carries the approved
+single-door House concept and assistant-role knowledge. Its preview deployment
+is separate from the existing production Worker. Before the coordinated
+production release, update and verify production Hilda with the approved House
+journey, the 22 Maison customer-facing product names (including The Folio),
+current catalogue and policy facts, and the seven supported locales. Preserve
+the public support-address-only rule and do not imply access to customer
+accounts or order data.
 
 ## Request and response
 

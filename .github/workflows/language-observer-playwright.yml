@@ -31,10 +31,11 @@ jobs:
       - name: Validate Hilda preview and client JavaScript syntax
         run: |
           node --check workers/hilda-preview/index.js
+          node --check workers/hilda-production/index.js
           node --check hilda.js
           node --check maison-preview-demo.js
       - name: Verify Hilda release knowledge and private-preview safety
-        run: node --test tests/hilda-preview-release.test.mjs tests/preview-safety.test.mjs
+        run: node --test tests/hilda-preview-release.test.mjs tests/hilda-production-release.test.mjs tests/preview-safety.test.mjs
       - name: Regenerate locale structural audit
         run: npm run audit:locales
       - run: npx playwright install --with-deps chromium

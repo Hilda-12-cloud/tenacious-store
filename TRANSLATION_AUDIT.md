@@ -18,7 +18,7 @@ Updated: 2026-12-28
 
 | Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| en | 2831 | 0 | 0 | 0 | 2798 |
+| en | 2831 | 0 | 0 | 0 | 2831 |
 | fr | 2831 | 0 | 0 | 0 | 51 |
 | es | 2831 | 0 | 0 | 0 | 103 |
 | tw | 2831 | 0 | 0 | 0 | 135 |

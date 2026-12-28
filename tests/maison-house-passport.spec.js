@@ -27,8 +27,6 @@ test("Maison House doorway remains a sample-free entrance with no customer API c
   expect(liveWorkerRequests).toBe(0);
 });
 
-test("Maison Passport renders achievements
-
 test("Maison Passport renders achievements and saves optional leaderboard privacy settings", async ({ page }) => {
   let savedProfile = { display_alias: null, leaderboard_opt_in: 0 };
   await page.addInitScript(() => sessionStorage.setItem("tenaciousCustomerSession", "passport-test-session"));

@@ -4,9 +4,9 @@ Updated: 2026-12-28
 
 ## Summary
 
-- Canonical source: `locales/en.json` (2798 strings in this release candidate).
+- Canonical source: `locales/en.json` (2831 strings in this release candidate).
 - Supported selector order: en, fr, es, tw, pt, ar, de. Dutch is not offered.
-- All six non-English catalogs currently contain the same 2798 keys as English, with no missing keys, extra keys, or empty values.
+- All six non-English catalogs currently contain the same 2831 keys as English, with no missing keys, extra keys, or empty values.
 - Exact source-identical values in the current catalogs: fr 51, es 103, tw 135, pt 74, ar 59, de 76. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
 - The Twi customer-facing copy coverage workflow is currently failing. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
 - The latest production-release candidate has not passed the language gate. Do not bypass the gate or describe the seven-language experience as fully reviewed.
@@ -18,13 +18,13 @@ Updated: 2026-12-28
 
 | Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| en | 2798 | 0 | 0 | 0 | 2798 |
-| fr | 2798 | 0 | 0 | 0 | 51 |
-| es | 2798 | 0 | 0 | 0 | 103 |
-| tw | 2798 | 0 | 0 | 0 | 135 |
-| pt | 2798 | 0 | 0 | 0 | 74 |
-| ar | 2798 | 0 | 0 | 0 | 59 |
-| de | 2798 | 0 | 0 | 0 | 76 |
+| en | 2831 | 0 | 0 | 0 | 2798 |
+| fr | 2831 | 0 | 0 | 0 | 51 |
+| es | 2831 | 0 | 0 | 0 | 103 |
+| tw | 2831 | 0 | 0 | 0 | 135 |
+| pt | 2831 | 0 | 0 | 0 | 74 |
+| ar | 2831 | 0 | 0 | 0 | 59 |
+| de | 2831 | 0 | 0 | 0 | 76 |
 
 ## Human review status
 

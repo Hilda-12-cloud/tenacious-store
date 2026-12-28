@@ -124,8 +124,6 @@ test("homepage links to the single Maison doorway before entering the storefront
   await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();
 });
 
-test("customer-facing Journal naming
-
 test("customer-facing Journal naming is Atelier Journal across homepage navigation and section", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".mobile-menu")).toContainText("Atelier Journal");
@@ -140,8 +138,6 @@ test("Maison House does not expose the retired themed-room navigation", async ({
   await expect(page.getByText(/Winter Silk|Two-Moon Night|Phoenix Room|Orbit/)).toHaveCount(0);
   await expect(page.locator("a[href*='maison-experience-preview']")).toHaveCount(0);
 });
-
-test("Personal Concierge and Wardrobe Architect
 
 test("Personal Concierge and Wardrobe Architect work safely with preview fixtures", async ({ page }) => {
   let conciergePayload;

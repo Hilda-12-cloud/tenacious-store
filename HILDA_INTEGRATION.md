@@ -96,10 +96,10 @@ after 35 seconds, and the customer receives a localized retry/support message.
 
 ## Local checks and deployment
 
-Run the browser suite with `npm run test:browser`. The Pages workflow runs this
-suite on pull requests and before publishing `main`, including the Twi
-translation coverelease gate. This workflow performs validation only and does not publish a
-site. Cloudflare Pages is the authoritative production host for
+Run the browser suite with `npm run test:browser`. The Language observer
+workflow runs the browser suite on pull requests alongside the Twi translation
+coverage gate and Hilda syntax/knowledge checks. It is validation-only and does
+not publish a site. Cloudflare Pages is the authoritative production host for
 `maisontenacious.com`; its Git-connected production deployment is controlled
 separately through the Cloudflare Pages project. The coordinated release
 runbook pauses automatic production deployments before merging, then triggers

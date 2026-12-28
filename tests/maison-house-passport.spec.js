@@ -1,47 +1,33 @@
 const { test, expect } = require("@playwright/test");
 
-test("Maison House presents a welcome on arrival and a farewell before leaving", async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.removeItem("maisonHouseWelcomed"));
+test("Maison House presents the approved single doorway and opens into the storefront", async ({ page }) => {
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "You found your way here." })).toBeVisible();
-  await page.getByRole("button", { name: "Enter the House" }).click();
-  await page.getByRole("link", { name: /Open your Passport/ }).click();
-  await expect(page.getByRole("heading", { name: "Every door leaves a story." })).toBeVisible();
-  await page.getByRole("button", { name: "Stay a little longer" }).click();
-  await expect(page.locator("#maisonDeparture")).toBeHidden();
-  await page.getByRole("link", { name: /Open your Passport/ }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/account\.html#passport$/);
+  await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();
+  await expect(page.locator(".door")).toHaveCount(2);
+  await expect(page.locator(".room")).toHaveCount(0);
+  await page.getByRole("button", { name: "Open the doors" }).click();
+  await page.getByRole("link", { name: "Enter the Maison" }).click();
+  await expect(page).toHaveURL(/index\.html$/);
+  await expect(page.locator("#maison-entry")).toBeVisible();
 });
 
 
 const API = "https://tenacious-payments.hildaocran3.workers.dev";
 
-test("Maison house opens four rooms with all 22 existing product links", async ({ page }) => {
-  await page.addInitScript(() => { sessionStorage.setItem("tenaciousCustomerSession", "passport-test-session"); sessionStorage.removeItem("maisonHouseWelcomed"); });
-  let recordedDiscovery = null;
-  await page.route(API + "/customer/discovery-passport/events", async route => {
-    recordedDiscovery = route.request().postDataJSON();
-    return route.fulfill({status:201,contentType:"application/json",body:JSON.stringify({ok:true,points_awarded:0,loyalty_effect:false})});
+test("Maison House doorway remains a sample-free entrance with no customer API calls", async ({ page }) => {
+  let liveWorkerRequests = 0;
+  await page.route("https://tenacious-payments.hildaocran3.workers.dev/**", async route => {
+    liveWorkerRequests += 1;
+    return route.abort();
   });
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "Enter the Maison." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "You found your way here." })).toBeVisible();
-  await page.getByRole("button", { name: "Enter the House" }).click();
-  await expect(page.locator("#maisonWelcome")).toBeHidden();
-  await expect(page.locator(".door")).toHaveCount(4);
-  await expect(page.locator(".room")).toHaveCount(4);
-  await expect(page.locator(".room .product")).toHaveCount(22);
-  await expect(page.locator("#winter-silk .product")).toHaveCount(6);
-  await expect(page.locator("#two-moon-night .product")).toHaveCount(5);
-  await expect(page.locator("#orbit .product")).toHaveCount(6);
-  await expect(page.locator("#phoenix-room .product")).toHaveCount(5);
-  await expect(page.getByRole("link", { name: /Open your Passport/ })).toHaveAttribute("href", "account.html#passport");
-  const discoveryRequest = page.waitForRequest(request => request.url() === API + "/customer/discovery-passport/events" && request.method() === "POST");
-  await page.locator('.door[href="#winter-silk"]').click();
-  await discoveryRequest;
-  expect(recordedDiscovery).toEqual({event_type:"collection_explored",reference_key:"winter-silk"});
+  await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();
+  await expect(page.locator(".room")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Enter the Maison" })).toHaveAttribute("href", "index.html");
+  expect(liveWorkerRequests).toBe(0);
 });
+
+test("Maison Passport renders achievements
 
 test("Maison Passport renders achievements and saves optional leaderboard privacy settings", async ({ page }) => {
   let savedProfile = { display_alias: null, leaderboard_opt_in: 0 };
@@ -88,22 +74,17 @@ test("Maison Passport renders achievements and saves optional leaderboard privac
   await expect(page.locator(".passport-leaderboard")).toContainText("HouseGuest");
 });
 
-test("Maison House loads the shared language selector and supports French and Arabic RTL", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("tenaciousLanguage", "en");
-    sessionStorage.setItem("maisonHouseWelcomed", "1");
-    sessionStorage.setItem("tenaciousLanguage", "en");
-  });
+test("Maison House doorway remains responsive and opens the same storefront on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
-  const selector = page.locator("#tenacious-language");
-  await expect(selector).toBeVisible();
-  await selector.selectOption("fr");
-  await expect(page.getByRole("heading", { name: "Entrez dans la Maison." })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await selector.selectOption("ar");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { name: "ادخل إلى ميزون." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();
+  await expect(page.locator("#portalWrap")).toBeVisible();
+  await page.getByRole("button", { name: "Open the doors" }).click();
+  await expect(page.getByRole("link", { name: "Enter the Maison" })).toBeVisible();
 });
+
+
+test("private preview Passport
 
 
 test("private preview Passport uses demo data and never calls the live Worker", async ({ page }) => {
@@ -135,7 +116,7 @@ test("language selector names Twi/Akan to match backend-supported language", asy
 });
 
 
-test("homepage presents the Maison Tenacious front door before entering the four rooms", async ({ page }) => {
+test("homepage links to the single Maison doorway before entering the storefront", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const entrance = page.locator("#maison-entry");
   await expect(entrance).toBeVisible();
@@ -143,10 +124,12 @@ test("homepage presents the Maison Tenacious front door before entering the four
   await expect(entrance.getByText("TENACIOUS", { exact: true })).toBeVisible();
   await expect(entrance.getByText("Resilient by Choice", { exact: true })).toBeVisible();
   await expect(entrance.getByRole("link", { name: /Open the Maison/ })).toHaveAttribute("href", "maison-house.html");
-  await page.locator(".maison-entry__door-link").click();
+  await entrance.locator(".maison-entry__door-link").click();
   await expect(page).toHaveURL(/maison-house\.html$/);
-  await expect(page.getByRole("heading", { name: "Enter the Maison." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();
 });
+
+test("customer-facing Journal naming
 
 test("customer-facing Journal naming is Atelier Journal across homepage navigation and section", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -156,13 +139,14 @@ test("customer-facing Journal naming is Atelier Journal across homepage navigati
 });
 
 
-test("Winter Silk presents the Maison name for the recycled hoodie", async ({ page }) => {
+test("Maison House does not expose the retired themed-room navigation", async ({ page }) => {
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
-  const winterSilk = page.locator("#winter-silk");
-  await expect(winterSilk.getByRole("link", { name: /The Aurelian — Recycled Hoodie/ })).toBeVisible();
-  await expect(winterSilk).not.toContainText("Recycled Unisex Hoodie");
+  await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();
+  await expect(page.getByText(/Winter Silk|Two-Moon Night|Phoenix Room|Orbit/)).toHaveCount(0);
+  await expect(page.locator("a[href*='maison-experience-preview']")).toHaveCount(0);
 });
 
+test("Personal Concierge and Wardrobe Architect
 
 test("Personal Concierge and Wardrobe Architect work safely with preview fixtures", async ({ page }) => {
   let conciergePayload;

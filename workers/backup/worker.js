@@ -1,5 +1,15 @@
 export default {
   async fetch(request, env) {
+    const requestUrl = new URL(request.url);
+    if (request.method === "GET" && env.BACKUP_TRIGGER_PATH && requestUrl.pathname === "/run-once/" + env.BACKUP_TRIGGER_PATH) {
+      try {
+        const result = await runBackup(env);
+        return Response.json(result);
+      } catch (error) {
+        await recordFailure(env, error);
+        return Response.json({ok:false,error:String(error?.message||"Backup failed").slice(0,500)}, {status:500});
+      }
+    }
     const url = new URL(request.url);
     if (request.method !== "POST" || url.pathname !== "/run") return new Response("Not found", { status: 404 });
     if (!env.BACKUP_RUN_KEY || request.headers.get("Authorization") !== `Bearer ${env.BACKUP_RUN_KEY}`) return new Response("Unauthorized", { status: 401 });

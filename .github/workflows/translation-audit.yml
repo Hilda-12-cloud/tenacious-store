@@ -3,7 +3,7 @@ name: Maison locale static-copy audit
 on:
   pull_request:
     branches:
-      - release/maison-coordinated-candidate
+      - main
     paths:
       - "locales/**"
       - "*.html"

@@ -1,30 +1,30 @@
 # Locale translation audit
 
-Generated locally: 2026-12-22
+Updated: 2026-12-28
 
 ## Summary
 
-- Canonical source: `locales/en.json` (2763 strings).
-- Supported selector order: en, fr, es, tw, pt, ar, de.
-- Dutch is intentionally omitted from the selector until a complete, matching, human-reviewed locale catalog is available; it is not a published language or a release blocker.
-- All seven published locale catalogs contain the same 2763 keys with no missing, extra, or empty values. The current Twi static-copy scan reports 100% coverage and zero untranslated strings; this is structural coverage, not certification of idiom or fluency.
-- Standard product measurements such as `11 oz` and `25 oz` remain language-neutral; numeric-token differences elsewhere are reported for manual inspection because valid locale number formatting can alter separators.
-- HTML-entity differences can be valid in prose but must be checked, particularly when source strings contain markup.
-- Values differing from the English source are not automatically considered accurate or approved.
-- No locale content was sent to an external translation service.
+- Canonical source: `locales/en.json` (2798 strings in this release candidate).
+- Supported selector order: en, fr, es, tw, pt, ar, de. Dutch is not offered.
+- All six non-English catalogs currently contain the same 2798 keys as English, with no missing keys, extra keys, or empty values.
+- Exact source-identical values in the current catalogs: fr 51, es 103, tw 135, pt 74, ar 59, de 76. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
+- The Twi customer-facing copy coverage workflow is currently failing. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
+- The latest production-release candidate has not passed the language gate. Do not bypass the gate or describe the seven-language experience as fully reviewed.
+- Standard product measurements, currency codes, identifiers, brand names, and prices may intentionally remain unchanged.
+- No locale content was sent to an external translation service by this audit.
 - This script verifies structure and detectable integrity only. It cannot certify grammar, idiom, policy meaning, product accuracy, or AI response quality.
 
 ## Catalog results
 
-| Locale | File | Translated values | Missing keys | Unchanged source values | Unreviewed translated values | Human-reviewed values | Duplicate keys | Empty values | Placeholder mismatches | Markup mismatches | Unbalanced markup | Numeric-token differences | HTML-entity differences | Official brand-phrase mismatches | Corrupted brand markers | Unapproved emails |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| en | yes | 0 | 0 | 2763 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| fr | yes | 2712 | 0 | 51 | 2712 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| es | yes | 2665 | 0 | 98 | 2665 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| tw | yes | 2628 | 0 | 135 | 2628 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| pt | yes | 2694 | 0 | 69 | 2694 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ar | yes | 2704 | 0 | 59 | 2704 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| de | yes | 2692 | 0 | 71 | 2692 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| en | 2798 | 0 | 0 | 0 | 2798 |
+| fr | 2798 | 0 | 0 | 0 | 51 |
+| es | 2798 | 0 | 0 | 0 | 103 |
+| tw | 2798 | 0 | 0 | 0 | 135 |
+| pt | 2798 | 0 | 0 | 0 | 74 |
+| ar | 2798 | 0 | 0 | 0 | 59 |
+| de | 2798 | 0 | 0 | 0 | 76 |
 
 ## Human review status
 

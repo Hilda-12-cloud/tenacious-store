@@ -410,7 +410,7 @@ def main():
             "translatedDistinctCount": len(translated_distinct),
             "distinctStringCount": len(customer_distinct),
             "untranslatedDistinctCount": len(untranslated),
-            "untranslatedExamples": sorted(untranslated)[:100],
+            "untranslatedExamples": sorted(untranslated)[:500],
             "untranslatedOccurrenceCount": sum(
                 1 for value in customer_occurrences
                 if value not in locales[code] or locales[code][value] == value

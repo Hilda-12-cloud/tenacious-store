@@ -103,6 +103,7 @@ IGNORED_NAMES = {
     "Maison Before Care",
     "Maison Tenacious",
     "Maison Tenacious — No Address. It Finds You.",
+    "Maison Tenacious | Resilient by Choice",
     "Maison Before Care — Maison Tenacious",
     "Maison Fit Confidence",
     "Maison Gift Planner",

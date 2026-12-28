@@ -112,13 +112,15 @@ service. A healthy `/health` response is not by itself proof of a successful
 conversation, and the mocked browser tests do not replace a live conversation
 check.
 
-Worker credentials, AI bindings/model configuration, CORS allowlists, rate
-limits, request validation, and server-side retention are managed in the
-existing Cloudflare Worker and are outside this static-site repository. The
-deployed `/health` response reports `aiConfigured: true`; no credentials are
-needed in this repository. Confirm Worker data-retention policy and any
-knowledge-base changes with its operator; this frontend does not independently
-verify that knowledge base or the accuracy of generated answers.
+Production Hilda's versioned source is maintained at
+`workers/hilda-production/index.js`, with its AI binding and runtime settings
+in `workers/hilda-production/wrangler.toml`. The AI binding is provided by
+Cloudflare; no AI credentials or secret values are stored in this repository.
+CORS allowlists, request validation, rate limits, and the email-only support
+policy are enforced in the Worker source. Trace collection remains disabled
+for privacy. The deployed `/health` response reports `aiConfigured: true`; a
+healthy response is not proof of a successful conversation, so complete a
+harmless live conversation check after the gated deployment.
 
 ## Personal Concierge preview service
 

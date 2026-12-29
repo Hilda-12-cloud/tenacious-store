@@ -374,7 +374,7 @@ test("product catalogue copy translates descriptions, specifications, and image 
 
   await expect(page.locator("h1")).toHaveText("The Vesper — Signature Carryall");
   await expect(page.locator(".description")).toContainText(
-    "Un básico espacioso para el día a día, diseñado para moverte con estilo y resiliencia."
+    "Un compañero espacioso para el día a día, diseñado para acompañarte. Su estampado integral y amplio espacio para tus esenciales reúnen practicidad y estilo con carácter."
   );
   await expect(page.getByAltText("Vista frontal del bolso tote").first()).toBeVisible();
   await expect(page.getByText("• Peso máximo: 44 lbs (20 kg)")).toBeVisible();
@@ -400,7 +400,7 @@ test("blanket listing translates product copy without changing its variant price
 
   await expect(page.locator("h1")).toHaveText("The Serein — Embroidered Throw");
   await expect(page.locator(".description")).toContainText(
-    "Abrígate con la calidez y el confort excepcionales de la manta Sherpa premium bordada."
+    "Disfruta de la calidez y comodidad de esta manta Sherpa premium."
   );
   await expect(page.getByAltText("Parte delantera de la manta Sherpa").first()).toBeVisible();
   const variant = page.locator("option").filter({ hasText: "Talla única — $99.00" });

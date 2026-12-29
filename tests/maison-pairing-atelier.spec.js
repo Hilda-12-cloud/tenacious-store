@@ -21,7 +21,7 @@ test("shop collection labels follow the live Maison catalogue taxonomy", async (
     })
   }));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
-  const blanket = page.locator("#productGrid .product-card").filter({ hasText: "Embroidered Premium Sherpa Blanket" }).first();
+  const blanket = page.locator("#productGrid .product-card").filter({ hasText: "The Serein — Embroidered Throw" }).first();
   await expect(blanket.locator(".product-category")).toHaveText("Maison Accessories · The Live Edit");
 });
 

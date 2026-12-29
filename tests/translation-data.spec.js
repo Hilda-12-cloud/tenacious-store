@@ -3,6 +3,14 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { test, expect } = require("@playwright/test");
 
+async function enterStorefront(page) {
+  const entrance = page.locator("#maison-entry");
+  if (await entrance.count()) {
+    const door = entrance.locator(".maison-entry__door-link");
+    if (await door.isVisible()) await door.click();
+  }
+}
+
 const localeCodes = ["en", "fr", "es", "de", "pt", "ar"];
 const releaseLocaleCodes = ["fr", "es", "de", "pt", "ar"];
 const localeDirectory = path.join(__dirname, "..", "locales");
@@ -193,7 +201,6 @@ test("customer-facing static copy is indexed for translation", () => {
     { encoding: "utf8" }
   ));
   const examples = audit.missingStrings
-    .slice(0, 20)
     .map(example => `${example.pages[0]?.page}: ${example.text}`)
     .join("\n");
 
@@ -242,6 +249,7 @@ test("public support links and customer email forms use the approved address", a
 
 test("contact experience is translated in all languages and keeps Arabic RTL", async ({ page }) => {
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await expect(page.locator('a[href="contact.html"]')).toHaveCount(1);
 
   await page.goto("/contact.html", { waitUntil: "domcontentloaded" });

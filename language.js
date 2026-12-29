@@ -5,7 +5,6 @@
     en: "English",
     fr: "Français",
     es: "Español",
-    tw: "Twi / Akan",
     pt: "Português",
     ar: "العربية",
     de: "Deutsch"

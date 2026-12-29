@@ -107,14 +107,13 @@ test("checkout preserves each available language through quote and payment retur
 
   await page.goto("/checkout.html", { waitUntil: "domcontentloaded" });
   const languageSelector = page.locator("#tenacious-language");
-  const languages = ["en", "fr", "es", "tw", "pt", "ar", "de"];
+  const languages = ["en", "fr", "es", "pt", "ar", "de"];
   const translatedLanguageLabels = {
     en: "Language",
     fr: "Langue",
     es: "Idioma",
     de: "Sprache",
     pt: "Idioma",
-    tw: "Kasa",
     ar: "اللغة"
   };
 

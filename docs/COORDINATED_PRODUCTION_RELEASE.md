@@ -14,7 +14,7 @@
 
 1. **Freeze and verify the candidate**
    - Confirm the release PR head SHA and all required checks.
-   - Verify the seven locale catalogs and complete Twi static/dynamic coverage on the final integrated commit.
+   - Verify the six currently supported locale catalogs and confirm Twi is absent from the customer-facing selector and Hilda allowlist. Preserve `locales/tw.json` and its audit history for a later reviewed release.
    - Verify desktop/mobile browser journeys, checkout quote integrity, Maison product-name display, Hilda release tests, and customer/admin separation.
    - Confirm the private preview uses only sample data and cannot reach live customer, order, payment, or checkout endpoints.
 
@@ -40,7 +40,7 @@
 
 6. **Deploy Hilda**
    - In the same workflow, set `deploy_hilda=true`.
-   - The staged Hilda Worker keeps the AI binding, preserves disabled trace collection, uses the 22 Maison customer-facing product names, the single-door House, seven supported languages, and live-rate-only Express guidance.
+   - The staged Hilda Worker keeps the AI binding, preserves disabled trace collection, uses the 22 Maison customer-facing product names, the single-door House, six currently supported languages, and live-rate-only Express guidance. Twi remains preserved but unavailable until its copy review is complete.
    - Verify `/health` and a harmless public knowledge question before publishing the storefront.
 
 7. **Publish the Pages storefront**
@@ -58,7 +58,7 @@
 
 - No fresh, restorable production D1 backup.
 - Any failed required CI or browser test.
-- Incomplete Twi customer-facing coverage or missing locale keys/placeholders.
+- Any missing keys/placeholders in a currently supported locale, or Twi accidentally exposed before its review is complete.
 - No isolated Printful live-rate verification, or invalid/unsupported live rate handling.
 - Production passkey hostname/routing not verified.
 - Hilda source/config not validated.

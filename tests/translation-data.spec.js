@@ -16,6 +16,10 @@ const releaseLocaleCodes = ["fr", "es", "de", "pt", "ar"];
 const localeDirectory = path.join(__dirname, "..", "locales");
 const brandNames = new Set([
   "Maison",
+  "Maison Tenacious",
+  "Maison Living",
+  "Maison Kids",
+  "Maison Swim",
   "Tenacious Circle",
   "Resilient by Choice",
   "Resilient by Choice.",

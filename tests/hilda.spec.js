@@ -81,7 +81,7 @@ test("Hilda is available on customer pages and keeps recent conversation context
   });
 
   await page.goto("/hoodie.html", { waitUntil: "domcontentloaded" });
-  const launcher = page.getByRole("button", { name: "Open Hilda concierge" });
+  const launcher = page.getByRole("button", { name: "Open Hilda concierge" }).first();
   await expect(launcher).toBeVisible();
   await expect(launcher).toContainText("Speak with Hilda");
   await launcher.click();

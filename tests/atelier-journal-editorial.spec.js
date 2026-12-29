@@ -3,7 +3,7 @@ const { test, expect } = require("@playwright/test");
 test("Atelier Journal preserves its editorial purpose and opens Notes from the Maison", async ({ page }) => {
   await page.goto("/index.html#journal", { waitUntil: "domcontentloaded" });
   const journal = page.locator("#journal");
-  await expect(journal.getByText("Stories beyond", { exact: false })).toBeVisible();
+  await expect(journal.getByText("Stories beyond", { exact: false }).first()).toBeVisible();
   await expect(journal).toContainText("resilience");
   await expect(journal).toContainText("creativity");
   await expect(journal).toContainText("culture");

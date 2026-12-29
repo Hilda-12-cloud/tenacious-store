@@ -17,9 +17,9 @@ test("Hilda preview and local demo use the approved single Maison doorway", () =
   assert.match(client, /No address\. It finds you\./);
 });
 
-test("Hilda preview supports exactly the seven published website locales", () => {
+test("Hilda preview supports exactly the six currently published website locales", () => {
   const worker = read("workers/hilda-preview/index.js");
-  assert.match(worker, /const LANGS=new Set\(\["en","fr","es","tw","pt","ar","de"\]\)/);
+  assert.match(worker, /const LANGS=new Set\(\["en","fr","es","pt","ar","de"\]\)/);
   assert.doesNotMatch(worker, /nl = Dutch|Dutch: clear, natural/);
 });
 

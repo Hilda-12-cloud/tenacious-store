@@ -3,7 +3,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { test, expect } = require("@playwright/test");
 
-const localeCodes = ["en", "fr", "es", "de", "pt", "tw", "ar"];
+const localeCodes = ["en", "fr", "es", "de", "pt", "ar"];
 const releaseLocaleCodes = ["fr", "es", "de", "pt", "ar"];
 const localeDirectory = path.join(__dirname, "..", "locales");
 const brandNames = new Set([
@@ -155,7 +155,7 @@ test("existing locale catalogs preserve official brand wording and contain no ma
   }
 });
 
-test("Twi catalog has complete, non-empty translations with matching placeholders", () => {
+test("deferred Twi catalog is preserved with matching keys and placeholders", () => {
   const source = readLocale("en");
   readLocale("tw");
   const audit = JSON.parse(execFileSync(
@@ -183,12 +183,7 @@ test("Twi catalog has complete, non-empty translations with matching placeholder
     currencyMismatchCount: 0,
     untranslatedKeyCount: 0
   });
-  // The merged, reviewed source keys now have matching Twi catalogue entries.
-  // Structural coverage does not certify idiom or fluency; a Ghanaian Akan reviewer is still required.
-  expect(audit.languageCoverage.tw, `Twi storefront static copy; untranslated: ${(audit.languageCoverage.tw.untranslatedExamples || []).join(" | ")}`).toMatchObject({
-    coveragePercent: 100,
-    untranslatedDistinctCount: 0
-  });
+  // The catalogue remains intact for future review, but is not a currently supported live locale.
 });
 
 test("customer-facing static copy is indexed for translation", () => {
@@ -348,7 +343,7 @@ test("known customer-facing dynamic strings are indexed", () => {
   ].join("\n")).toBe(0);
 });
 
-test("Hilda interface copy has translations in all seven website languages", () => {
+test("Hilda interface copy has translations in all six currently supported website languages", () => {
   const audit = JSON.parse(execFileSync(
     "python3",
     [path.join(__dirname, "translation-coverage.py")],
@@ -377,18 +372,14 @@ test("product catalogue copy translates descriptions, specifications, and image 
   await expect(page.getByLabel("Seleccionar moneda")).toBeVisible();
 });
 
-test("Twi storefront translates product copy without changing the product price", async ({ page }) => {
+test("deferred Twi catalogue remains available but is not offered to customers", async ({ page }) => {
+  const twi = readLocale("tw");
+  expect(Object.keys(twi).length).toBeGreaterThan(0);
   await page.goto("/all-over-print-large-tote-bag.html", { waitUntil: "domcontentloaded" });
   const selector = page.locator("#tenacious-language");
   await expect(selector).toBeVisible();
-  const productPrice = await page.locator(".price").textContent();
-  await selector.selectOption("tw");
-
-  await expect(page.locator("h1")).toHaveText("Kotoku kɛse a wɔde mfonini akata so, a ɛwɔ kotoku mu");
-  await expect(page.locator(".description")).toContainText(
-    "Kotoku kɛse a ɛfata da biara, a wɔyɛe sɛ ɛbɛboa wo ma woatu kwan wɔ ɔkwan a ɛyɛ fɛ na ɛyɛ den so."
-  );
-  await expect(page.locator(".price")).toHaveText(productPrice);
+  await expect(selector.locator('option[value="tw"]')).toHaveCount(0);
+  await expect(page.request.get("/locales/tw.json")).resolves.toMatchObject({ status: 200 });
 });
 
 test("blanket listing translates product copy without changing its variant price", async ({ page }) => {

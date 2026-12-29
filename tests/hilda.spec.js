@@ -44,7 +44,7 @@ test("Hilda guides visitors directly to the Atelier Journal", async ({ page }) =
   });
 
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Open Hilda concierge" }).click();
+  await page.locator(".hilda-launcher").first().click();
   await page.locator(".hilda-input").fill("Hilda, please take me to the Atelier Journal.");
   await page.locator(".hilda-send").click();
 
@@ -114,7 +114,7 @@ test("Hilda is available on customer pages and keeps recent conversation context
   await expect(page.getByRole("button", { name: "Open Hilda concierge" })).toBeVisible();
 });
 
-test("Hilda follows Twi and Arabic language selection and can clear session context", async ({ page }) => {
+test("Hilda follows French and Arabic language selection and can clear session context", async ({ page }) => {
   const requests = [];
   await mockHilda(page, async body => {
     requests.push(body);
@@ -129,7 +129,6 @@ test("Hilda follows Twi and Arabic language selection and can clear session cont
     es: "Abrir el servicio de conserjería de Hilda",
     de: "Hilda-Concierge öffnen",
     pt: "Abrir a concierge Hilda",
-    tw: "Bue Hilda concierge no",
     ar: "افتحي خدمة هيلدا"
   };
   for (const [code, label] of Object.entries(languageLabels)) {
@@ -140,9 +139,9 @@ test("Hilda follows Twi and Arabic language selection and can clear session cont
       code === "ar" ? "rtl" : "ltr"
     );
   }
-  await languageSelector.selectOption("tw");
-  await page.getByRole("button", { name: "Bue Hilda concierge no" }).click();
-  await page.locator(".hilda-input").fill("Mepa wo kyɛw, boa me.");
+  await languageSelector.selectOption("fr");
+  await page.getByRole("button", { name: "Ouvrir la conciergerie Hilda" }).click();
+  await page.locator(".hilda-input").fill("Bonjour, aide-moi s’il te plaît.");
   await page.locator(".hilda-send").click();
   await expect(page.getByText("A helpful answer.")).toBeVisible();
 
@@ -154,9 +153,9 @@ test("Hilda follows Twi and Arabic language selection and can clear session cont
   await page.locator(".hilda-send").click();
   await expect(page.locator(".hilda-message-assistant").last()).toHaveText("A helpful answer.");
 
-  expect(requests.map(request => request.language)).toEqual(["tw", "ar"]);
+  expect(requests.map(request => request.language)).toEqual(["fr", "ar"]);
   expect(requests[1].messages).toEqual([
-    { role: "user", content: "Mepa wo kyɛw, boa me." },
+    { role: "user", content: "Bonjour, aide-moi s’il te plaît." },
     { role: "assistant", content: "A helpful answer." },
     { role: "user", content: "هل يمكنك مساعدتي؟" }
   ]);
@@ -179,7 +178,7 @@ test("Hilda sends the exact selected code for every currently available locale",
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await page.locator(".hilda-launcher").click();
   const selector = page.locator("#tenacious-language");
-  const codes = ["en", "fr", "es", "tw", "pt", "ar", "de"];
+  const codes = ["en", "fr", "es", "pt", "ar", "de"];
 
   for (const code of codes) {
     await selector.selectOption(code);

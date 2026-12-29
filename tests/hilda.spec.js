@@ -119,7 +119,7 @@ test("Hilda is available on customer pages and keeps recent conversation context
   ]);
 
   await page.goto("/stories/beanie.html", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Open Hilda concierge" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open Hilda concierge" }).first()).toBeVisible();
 });
 
 test("Hilda follows French and Arabic language selection and can clear session context", async ({ page }) => {
@@ -142,14 +142,14 @@ test("Hilda follows French and Arabic language selection and can clear session c
   };
   for (const [code, label] of Object.entries(languageLabels)) {
     await languageSelector.selectOption(code);
-    await expect(page.locator(".hilda-launcher")).toHaveAttribute("aria-label", label);
+    await expect(page.locator(".hilda-launcher").first()).toHaveAttribute("aria-label", label);
     await expect(page.locator("#hilda-panel")).toHaveAttribute(
       "dir",
       code === "ar" ? "rtl" : "ltr"
     );
   }
   await languageSelector.selectOption("fr");
-  await page.getByRole("button", { name: "Ouvrir la conciergerie Hilda" }).click();
+  await page.getByRole("button", { name: "Ouvrir la conciergerie Hilda" }).first().click();
   await page.locator(".hilda-input").fill("Bonjour, aide-moi s’il te plaît.");
   await page.locator(".hilda-send").click();
   await expect(page.getByText("A helpful answer.")).toBeVisible();
@@ -186,7 +186,7 @@ test("Hilda sends the exact selected code for every currently available locale",
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await enterStorefront(page);
-  await page.locator(".hilda-launcher").click();
+  await page.locator(".hilda-launcher").first().click();
   const selector = page.locator("#tenacious-language");
   const codes = ["en", "fr", "es", "pt", "ar", "de"];
 
@@ -227,7 +227,7 @@ test("Hilda preserves conversation and invalidates an in-flight reply after a la
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await enterStorefront(page);
-  await page.locator(".hilda-launcher").click();
+  await page.locator(".hilda-launcher").first().click();
   await page.locator(".hilda-input").fill("Question in English");
   await page.locator(".hilda-send").click();
   await expect(page.locator(".hilda-typing")).toBeVisible();
@@ -259,8 +259,8 @@ test("Hilda shows a translated error when the AI service is unavailable", async 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await enterStorefront(page);
   await page.locator("#tenacious-language").selectOption("fr");
-  await page.getByRole("button", { name: "Ouvrir la conciergerie Hilda" }).click();
-  await expect(page.locator(".hilda-launcher")).toContainText("Parler avec Hilda");
+  await page.getByRole("button", { name: "Ouvrir la conciergerie Hilda" }).first().click();
+  await expect(page.locator(".hilda-launcher").first()).toContainText("Parler avec Hilda");
   await page.locator(".hilda-input").fill("Bonjour");
   await page.locator(".hilda-send").click();
   await expect(page.getByText(
@@ -284,7 +284,7 @@ test("Hilda replaces unsafe direct-contact details with the official email escal
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await enterStorefront(page);
-  await page.getByRole("button", { name: "Open Hilda concierge" }).click();
+  await page.getByRole("button", { name: "Open Hilda concierge" }).first().click();
   const escalation =
     "For further assistance, please contact our dedicated support team at support@maisontenacious.com. Our team handles customer enquiries through email.";
   const assistantReplies = page.locator(".hilda-message-assistant");

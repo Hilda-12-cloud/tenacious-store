@@ -1,7 +1,16 @@
 const { test, expect } = require("@playwright/test");
 
+async function enterStorefront(page) {
+  const entrance = page.locator("#maison-entry");
+  if (await entrance.count()) {
+    const door = entrance.locator(".maison-entry__door-link");
+    if (await door.isVisible()) await door.click();
+  }
+}
+
 test("Maison Living filter uses the new Maison collection taxonomy", async ({ page }) => {
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.locator('[data-filter="lifestyle"]').click();
   await expect(page.locator("#productGrid .product-card")).toHaveCount(4);
   await expect(page.locator("#productGrid")).toContainText("Maison Living");

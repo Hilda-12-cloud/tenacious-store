@@ -15,9 +15,9 @@ test("production Hilda candidate uses the approved single-door House and current
   }
 });
 
-test("production Hilda candidate supports exactly the seven published website languages", () => {
+test("production Hilda candidate supports exactly the six currently published website languages", () => {
   const worker = read("workers/hilda-production/index.js");
-  assert.match(worker, /const LANGS=new Set\(\["en","fr","es","tw","pt","ar","de"\]\)/);
+  assert.match(worker, /const LANGS=new Set\(\["en","fr","es","pt","ar","de"\]\)/);
   assert.doesNotMatch(worker, /nl = Dutch|Dutch: clear, natural/);
 });
 

@@ -17,6 +17,7 @@
    - Verify the six currently supported locale catalogs and confirm Twi is absent from the customer-facing selector and Hilda allowlist. Preserve `locales/tw.json` and its audit history for a later reviewed release.
    - Verify desktop/mobile browser journeys, checkout quote integrity, Maison product-name display, Hilda release tests, and customer/admin separation.
    - Confirm the private preview uses only sample data and cannot reach live customer, order, payment, or checkout endpoints.
+   - Confirm both the named release-preview alias and generated hashed `*.tenacious-store.pages.dev` previews are protected by the owner-only Cloudflare Access policy.
 
 2. **Secure the production backup**
    - Run a fresh production D1 export to the `tenacious-d1-backups` R2 bucket.

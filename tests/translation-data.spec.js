@@ -379,7 +379,8 @@ test("deferred Twi catalogue remains available but is not offered to customers",
   const selector = page.locator("#tenacious-language");
   await expect(selector).toBeVisible();
   await expect(selector.locator('option[value="tw"]')).toHaveCount(0);
-  await expect(page.request.get("/locales/tw.json")).resolves.toMatchObject({ status: 200 });
+  const response = await page.request.get("/locales/tw.json");
+  expect(response.status()).toBe(200);
 });
 
 test("blanket listing translates product copy without changing its variant price", async ({ page }) => {

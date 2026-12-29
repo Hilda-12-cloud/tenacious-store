@@ -15,14 +15,14 @@ shopping guidance.
 - Private preview API base: `https://tenacious-hilda-preview.hildaocran3.workers.dev`
 - The preview Worker source is maintained at `workers/hilda-preview/index.js`.
   It is an isolated service with the AI binding and preview-only origin allowlist.
-  It contains the approved single-door House, Maison product names, seven-locale
-  guidance and current shipping/returns knowledge. It does not change the
+  It contains the approved single-door House, Maison product names, six-locale
+  guidance and current shipping/returns knowledge. The Twi catalogue is preserved but is not offered until reviewed. It does not change the
   production Hilda Worker.
 - Chat: `POST /chat`
 - Health: `GET /health`
 - Chat: `POST /chat`
 - Health: `GET /health`
-- The client sends the selected locale (`en`, `fr`, `es`, `de`, `pt`, `tw`, or
+- The client sends the selected locale (`en`, `fr`, `es`, `de`, `pt`, or
   `ar`), up to 8 recent user/assistant messages, and the current pathname as
   `pageContext`. Dutch (`nl`) is not a supported selector locale.
 - The Worker must permit browser requests from `https://maisontenacious.com`
@@ -71,8 +71,8 @@ single-door House concept and assistant-role knowledge. Its preview deployment
 is separate from the existing production Worker. Before the coordinated
 production release, deploy and verify the staged production Hilda source with
 the approved House journey, the 22 Maison customer-facing product names
-(including The Folio), current catalogue and policy facts, and the seven
-supported locales. Its release tests verify the single doorway, no retired
+(including The Folio), current catalogue and policy facts, and the six
+currently supported locales. Twi remains preserved but unavailable pending review. Its release tests verify the single doorway, no retired
 room names, email-only support, and live-rate-only Express guidance. Preserve
 the public support-address-only rule and do not imply access to customer
 accounts or order data.
@@ -97,8 +97,7 @@ after 35 seconds, and the customer receives a localized retry/support message.
 ## Local checks and deployment
 
 Run the browser suite with `npm run test:browser`. The Language observer
-workflow runs the browser suite on pull requests alongside the Twi translation
-coverage gate and Hilda syntax/knowledge checks. It is validation-only and does
+workflow runs the browser suite on pull requests alongside the Hilda syntax/knowledge checks and supported-locale validation. Twi catalogue integrity remains checked separately; its incomplete static-copy coverage does not block this release while Twi is unavailable. It is validation-only and does
 not publish a site. Cloudflare Pages is the authoritative production host for
 `maisontenacious.com`; its Git-connected production deployment is controlled
 separately through the Cloudflare Pages project. The coordinated release

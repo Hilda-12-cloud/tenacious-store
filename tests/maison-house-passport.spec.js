@@ -105,9 +105,11 @@ test("private preview Passport uses demo data and never calls the live Worker", 
   expect(liveWorkerRequests).toBe(0);
 });
 
-test("language selector names Twi/Akan to match backend-supported language", async ({ page }) => {
-  await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#tenacious-language option[value='tw']")).toHaveText("Twi / Akan");
+test("language selector exposes the six supported release languages and preserves Twi for later review", async ({ page }) => {
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  const options = await page.locator("#tenacious-language option").evaluateAll(items => items.map(item => item.value));
+  expect(options).toEqual(["en", "fr", "es", "pt", "ar", "de"]);
+  await expect(page.locator("#tenacious-language option[value='tw']")).toHaveCount(0);
 });
 
 
@@ -118,17 +120,16 @@ test("homepage links to the single Maison doorway before entering the storefront
   await expect(entrance.getByText("MAISON", { exact: true })).toBeVisible();
   await expect(entrance.getByText("TENACIOUS", { exact: true })).toBeVisible();
   await expect(entrance.getByText("Resilient by Choice", { exact: true })).toBeVisible();
-  await expect(entrance.getByRole("link", { name: /Open the Maison/ })).toHaveAttribute("href", "maison-house.html");
+  await expect(entrance.getByRole("link", { name: /Enter the Maison/ })).toHaveAttribute("href", "#home");
   await entrance.locator(".maison-entry__door-link").click();
-  await expect(page).toHaveURL(/maison-house\.html$/);
-  await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();
+  await expect(entrance).toHaveAttribute("aria-hidden", "true");
 });
 
 test("customer-facing Journal naming is Atelier Journal across homepage navigation and section", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".mobile-menu")).toContainText("Atelier Journal");
   await expect(page.locator("#journal .section-label")).toHaveText("Atelier Journal");
-  await expect(page.locator("#journal .section-text")).toContainText("Maison Tenacious Atelier Journal");
+  await expect(page.locator("#journal .section-text")).toContainText("Stories beyond the garment");
 });
 
 

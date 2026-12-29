@@ -127,6 +127,7 @@ test("homepage links to the single Maison doorway before entering the storefront
 
 test("customer-facing Journal naming is Atelier Journal across homepage navigation and section", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await expect(page.locator(".mobile-menu")).toContainText("Atelier Journal");
   await expect(page.locator("#journal .section-label")).toHaveText("Atelier Journal");
   await expect(page.locator("#journal .section-text")).toContainText("Stories beyond the garment");

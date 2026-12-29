@@ -326,6 +326,7 @@ test("customer pages expose no direct-contact links and bulk orders use official
   expect(bulkEmailQuery.get("body")).toContain("Bulk test item × 10");
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.locator("#cartToggle").click();
   const homepageBulkEmailLink = page.locator("#bulkEmailButton");
   await expect(homepageBulkEmailLink).toBeVisible();

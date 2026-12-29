@@ -13,6 +13,30 @@ async function enterStorefront(page) {
 
 const localeCodes = ["en", "fr", "es", "de", "pt", "ar"];
 const releaseLocaleCodes = ["fr", "es", "de", "pt", "ar"];
+const maisonProductTitles = [
+  "The Altitude — Fleece Gilet",
+  "The Aurelian — Recycled Hoodie",
+  "The Chromatique — Oversized Tee",
+  "The Continuance — Fleece Trouser",
+  "The Folio — Protective Sleeve",
+  "The Forme — Sculpted Crop",
+  "The Héritage — Organic Sweatshirt",
+  "The Insignia — Cotton Cap",
+  "The Meridian — Circular Desk Mat",
+  "The Nocturne — Lounge Short",
+  "The Néréide — High-Waist Bikini",
+  "The Passage — Travel Vessel",
+  "The Petit Atelier — Fleece Hoodie",
+  "The Petite Form — Cotton Tee",
+  "The Ruelle — Ribbed Beanie",
+  "The Selene — Women's Swim Layer",
+  "The Serein — Embroidered Throw",
+  "The Stillpoint — Ceramic Cup",
+  "The Tidal — Men's Swim Layer",
+  "The Veil — Convertible Gaiter",
+  "The Vesper — Signature Carryall",
+  "The Étoile — Signature Case"
+];
 const localeDirectory = path.join(__dirname, "..", "locales");
 const brandNames = new Set([
   "Maison",
@@ -93,7 +117,9 @@ const brandNames = new Set([
   "Instagram",
   "Pinterest",
   "TikTok",
-  "Snap Case for iPhone"
+  "Snap Case for iPhone",
+  ...maisonProductTitles,
+  ...maisonProductTitles.map(title => `${title} | Maison Tenacious`)
 ]);
 
 function readLocale(code) {
@@ -145,6 +171,17 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
   }
 });
 
+test("Maison product titles remain unchanged across supported languages", () => {
+  for (const code of releaseLocaleCodes) {
+    const locale = readLocale(code);
+    for (const title of maisonProductTitles) {
+      expect(locale[title], `${code} preserves Maison product name ${title}`).toBe(title);
+      const documentTitle = `${title} | Maison Tenacious`;
+      expect(locale[documentTitle], `${code} preserves document title ${documentTitle}`).toBe(documentTitle);
+    }
+  }
+});
+
 test("existing locale catalogs preserve official brand wording and contain no masked brand tokens", () => {
   const source = readLocale("en");
   const officialPhrases = [
@@ -170,30 +207,7 @@ test("existing locale catalogs preserve official brand wording and contain no ma
 test("deferred Twi catalog preserves existing translations while release additions remain deferred", () => {
   const source = readLocale("en");
   const twi = readLocale("tw");
-  const deferredProductTitles = [
-    "The Altitude — Fleece Gilet",
-    "The Aurelian — Recycled Hoodie",
-    "The Chromatique — Oversized Tee",
-    "The Continuance — Fleece Trouser",
-    "The Folio — Protective Sleeve",
-    "The Forme — Sculpted Crop",
-    "The Héritage — Organic Sweatshirt",
-    "The Insignia — Cotton Cap",
-    "The Meridian — Circular Desk Mat",
-    "The Nocturne — Lounge Short",
-    "The Néréide — High-Waist Bikini",
-    "The Passage — Travel Vessel",
-    "The Petit Atelier — Fleece Hoodie",
-    "The Petite Form — Cotton Tee",
-    "The Ruelle — Ribbed Beanie",
-    "The Selene — Women's Swim Layer",
-    "The Serein — Embroidered Throw",
-    "The Stillpoint — Ceramic Cup",
-    "The Tidal — Men's Swim Layer",
-    "The Veil — Convertible Gaiter",
-    "The Vesper — Signature Carryall",
-    "The Étoile — Signature Case"
-  ];
+  const deferredProductTitles = maisonProductTitles;
   const deferredKeys = [
     "Maison services",
     ...deferredProductTitles.flatMap(title => [title, `${title} | Maison Tenacious`])

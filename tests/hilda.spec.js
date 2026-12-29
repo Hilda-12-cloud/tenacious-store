@@ -53,8 +53,8 @@ test("Hilda guides visitors directly to the Atelier Journal", async ({ page }) =
 
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
   await page.locator(".hilda-launcher").first().evaluate(button => button.click());
-  await page.locator(".hilda-input").fill("Hilda, please take me to the Atelier Journal.");
-  await page.locator(".hilda-send").click();
+  await page.locator(".hilda-input").first().fill("Hilda, please take me to the Atelier Journal.");
+  await page.locator(".hilda-send").first().click();
 
   const journalLink = page.getByRole("link", { name: "Open the Atelier Journal" });
   await expect(journalLink).toBeVisible();

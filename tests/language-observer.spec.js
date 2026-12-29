@@ -1,5 +1,13 @@
 const { test: base, expect } = require("@playwright/test");
 
+async function enterStorefront(page) {
+  const entrance = page.locator("#maison-entry");
+  if (await entrance.count()) {
+    const door = entrance.locator(".maison-entry__door-link");
+    if (await door.isVisible()) await door.click();
+  }
+}
+
 const test = base.extend({
   browserDiagnostics: async ({ page }, use, testInfo) => {
     const diagnostics = {
@@ -108,6 +116,7 @@ test("language switching settles without observer loops or affecting cart/curren
   });
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   const selector = page.locator("#tenacious-language");
   await expect(selector).toBeVisible();
   await expect(selector).toHaveValue("en");

@@ -216,6 +216,9 @@ def dynamic_customer_strings():
                     and not language_independent(value)
                     and not re.match(r"^(?:https?://|[a-z][a-z0-9_-]*$)", value, re.I)
                     and not value.startswith((",", ".", "/"))
+                    and "<" not in value
+                    and ">" not in value
+                    and not re.fullmatch(r"(?:aria-[\\w-]+|class|type|role|id)=", value, re.I)
                     and not re.search(r"[\[\]()]|,\s|\b(?:sender|timestamp|title|element|value)\b", value, re.I)
                 ):
                     strings.add(value)

@@ -1,5 +1,13 @@
 const { test, expect } = require("@playwright/test");
 
+async function enterStorefront(page) {
+  const entrance = page.locator("#maison-entry");
+  if (await entrance.count()) {
+    const door = entrance.locator(".maison-entry__door-link");
+    if (await door.isVisible()) await door.click();
+  }
+}
+
 test("Maison House presents the approved single doorway and opens into the storefront", async ({ page }) => {
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "No address. It finds you." })).toBeVisible();

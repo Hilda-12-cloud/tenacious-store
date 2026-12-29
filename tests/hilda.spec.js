@@ -185,6 +185,7 @@ test("Hilda sends the exact selected code for every currently available locale",
   });
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.locator(".hilda-launcher").click();
   const selector = page.locator("#tenacious-language");
   const codes = ["en", "fr", "es", "pt", "ar", "de"];
@@ -225,6 +226,7 @@ test("Hilda preserves conversation and invalidates an in-flight reply after a la
   });
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.locator(".hilda-launcher").click();
   await page.locator(".hilda-input").fill("Question in English");
   await page.locator(".hilda-send").click();
@@ -255,6 +257,7 @@ test("Hilda shows a translated error when the AI service is unavailable", async 
   }));
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.locator("#tenacious-language").selectOption("fr");
   await page.getByRole("button", { name: "Ouvrir la conciergerie Hilda" }).click();
   await expect(page.locator(".hilda-launcher")).toContainText("Parler avec Hilda");
@@ -280,6 +283,7 @@ test("Hilda replaces unsafe direct-contact details with the official email escal
   }));
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.getByRole("button", { name: "Open Hilda concierge" }).click();
   const escalation =
     "For further assistance, please contact our dedicated support team at support@maisontenacious.com. Our team handles customer enquiries through email.";

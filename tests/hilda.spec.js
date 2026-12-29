@@ -2,6 +2,14 @@ const { test, expect } = require("@playwright/test");
 
 const CHAT_URL = "https://tenacious-hilda-ai.hildaocran3.workers.dev/chat";
 
+async function enterStorefront(page) {
+  const entrance = page.locator("#maison-entry");
+  if (await entrance.count()) {
+    const door = entrance.locator(".maison-entry__door-link");
+    if (await door.isVisible()) await door.click();
+  }
+}
+
 function hildaCorsHeaders(origin) {
   return {
     "access-control-allow-origin": origin,
@@ -122,6 +130,7 @@ test("Hilda follows French and Arabic language selection and can clear session c
   });
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   const languageSelector = page.locator("#tenacious-language");
   const languageLabels = {
     en: "Open Hilda concierge",

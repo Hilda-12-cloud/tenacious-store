@@ -204,7 +204,7 @@
   }
 
   function getMaisonNavigationRequest(message) {
-    const asksForJournal = /\\b(?:atelier\\s+)?journal\\b|\\bnotes?\\s+from\\s+the\\s+maison\\b|\\beditorial\\s+stories\\b/i.test(message);
+    const asksForJournal = /\b(?:atelier\s+)?journal\b|\bnotes?\s+from\s+the\s+maison\b|\beditorial\s+stories\b/i.test(message);
     if (!asksForJournal) return null;
     return {
       reply: "Of course. The Atelier Journal is where Maison Tenacious shares stories beyond the garment — reflections on resilience, creativity, culture and personal expression. Let me take you there.",

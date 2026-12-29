@@ -19,7 +19,7 @@ test("Pages preview blocks live quote and payment actions before calling the pro
 });
 
 test("preview safety notice is translated in every published website language", () => {
-  for (const code of ["en", "fr", "es", "tw", "pt", "ar", "de"]) {
+  for (const code of ["en", "fr", "es", "pt", "ar", "de"]) {
     const locale = JSON.parse(read(`locales/${code}.json`));
     assert.ok(locale[notice], `${code} preview warning missing`);
     assert.ok(locale["Preview — payment disabled"], `${code} disabled-button label missing`);

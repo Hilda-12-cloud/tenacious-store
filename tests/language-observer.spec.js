@@ -183,6 +183,7 @@ test("language switching settles without observer loops or affecting cart/curren
 test("language selector exposes only the six currently supported locale catalogs", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await expect(page.locator("#tenacious-language")).toBeVisible();
   await expect(page.locator("#tenacious-language option").evaluateAll(options =>
     options.map(option => option.value)
@@ -197,6 +198,7 @@ test("failed locale load restores the last working language and preference", asy
     body: "{}"
   }));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.locator("#tenacious-language").selectOption("fr");
 
   await expect(page.locator("#tenacious-language")).toHaveValue("en");
@@ -211,6 +213,7 @@ test("failed locale load restores the last working language and preference", asy
 test("every language offered by the selector has a published locale file", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   const selector = page.locator("#tenacious-language");
   await expect(selector).toBeVisible();
   const codes = await selector.locator("option").evaluateAll(options =>
@@ -229,6 +232,7 @@ test("mobile navigation stacks links and traps focus while preventing page scrol
   await page.setViewportSize({ width: 320, height: 568 });
   await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   const toggle = page.locator("#menuToggle");
   const menu = page.locator("#mobileMenu");
 
@@ -280,6 +284,7 @@ test("mobile navigation stacks links and traps focus while preventing page scrol
 test("desktop navigation stays visible and the mobile overlay stays closed", async ({ page }) => {
   test.skip(page.viewportSize().width < 1024, "Desktop navigation is not shown at mobile widths.");
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await expect(page.locator(".navbar")).toBeVisible();
   await expect(page.locator("#menuToggle")).toBeHidden();
   await expect(page.locator("#mobileMenu")).not.toHaveClass(/active/);
@@ -288,6 +293,7 @@ test("desktop navigation stays visible and the mobile overlay stays closed", asy
 test("native confirmation and prompt dialogs use translated text", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   const selector = page.locator("#tenacious-language");
   await expect(selector).toBeVisible();
   await selector.selectOption("es");

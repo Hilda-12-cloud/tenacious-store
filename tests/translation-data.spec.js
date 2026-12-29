@@ -363,7 +363,7 @@ test("product catalogue copy translates descriptions, specifications, and image 
   await expect(selector).toBeVisible();
   await selector.selectOption("es");
 
-  await expect(page.locator("h1")).toHaveText("Bolso tote grande con bolsillo e impresión integral");
+  await expect(page.locator("h1")).toHaveText("The Vesper — Signature Carryall");
   await expect(page.locator(".description")).toContainText(
     "Un básico espacioso para el día a día, diseñado para moverte con estilo y resiliencia."
   );
@@ -389,7 +389,7 @@ test("blanket listing translates product copy without changing its variant price
   await expect(selector).toBeVisible();
   await selector.selectOption("es");
 
-  await expect(page.locator("h1")).toHaveText("Manta Sherpa premium bordada");
+  await expect(page.locator("h1")).toHaveText("The Serein — Embroidered Throw");
   await expect(page.locator(".description")).toContainText(
     "Abrígate con la calidez y el confort excepcionales de la manta Sherpa premium bordada."
   );

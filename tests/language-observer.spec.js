@@ -50,7 +50,6 @@ const languageSequence = [
   { code: "es", direction: "ltr", label: "Idioma" },
   { code: "de", direction: "ltr", label: "Sprache" },
   { code: "pt", direction: "ltr", label: "Idioma" },
-  { code: "tw", direction: "ltr", label: "Kasa" },
   { code: "ar", direction: "rtl", label: "اللغة" },
   { code: "en", direction: "ltr", label: "Language" }
 ];
@@ -60,7 +59,6 @@ const translations = {
   es: { "Choose language": "Elegir idioma" },
   de: { "Choose language": "Sprache auswählen" },
   pt: { "Choose language": "Escolher idioma" },
-  tw: { "Choose language": "Paw kasa" },
   ar: { "Choose language": "اختر اللغة" }
 };
 
@@ -162,7 +160,7 @@ test("language switching settles without observer loops or affecting cart/curren
     await verifySettled(language);
   }
 
-  for (const code of ["fr", "es", "de", "pt", "tw", "ar"]) {
+  for (const code of ["fr", "es", "de", "pt", "ar"]) {
     expect(
       diagnostics.localeResponses.filter(entry => entry.url.includes(`/locales/${code}.json`))
     ).toEqual([{ url: expect.stringContaining(`/locales/${code}.json`), status: 200 }]);
@@ -170,23 +168,16 @@ test("language switching settles without observer loops or affecting cart/curren
   expect(diagnostics.failedLocaleRequests).toEqual([]);
   expect(diagnostics.consoleErrors, "browser console errors").toEqual([]);
 
-  await selector.selectOption("tw");
-  await verifySettled({ code: "tw", direction: "ltr", label: "Kasa" });
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator("#tenacious-language")).toHaveValue("tw");
-  await expect(page.locator(".tenacious-language-label")).toHaveText("Kasa");
-  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  expect(await page.evaluate(() => localStorage.getItem("tenaciousLanguage"))).toBe("tw");
 
 });
 
-test("language selector exposes only the seven published locale catalogs", async ({ page }) => {
+test("language selector exposes only the six currently supported locale catalogs", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tenaciousLanguage", "en"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#tenacious-language")).toBeVisible();
   await expect(page.locator("#tenacious-language option").evaluateAll(options =>
     options.map(option => option.value)
-  )).resolves.toEqual(["en", "fr", "es", "tw", "pt", "ar", "de"]);
+  )).resolves.toEqual(["en", "fr", "es", "pt", "ar", "de"]);
 });
 
 test("failed locale load restores the last working language and preference", async ({ page }) => {
@@ -216,7 +207,7 @@ test("every language offered by the selector has a published locale file", async
   const codes = await selector.locator("option").evaluateAll(options =>
     options.map(option => option.value)
   );
-  expect(codes).toEqual(["en", "fr", "es", "tw", "pt", "ar", "de"]);
+  expect(codes).toEqual(["en", "fr", "es", "pt", "ar", "de"]);
   for (const code of codes.filter(code => code !== "en")) {
     const response = await page.request.get(`/locales/${code}.json`);
     expect(response.status(), `${code} locale must be published`).toBe(200);

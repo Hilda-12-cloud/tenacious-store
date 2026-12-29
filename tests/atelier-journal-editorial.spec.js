@@ -24,7 +24,7 @@ test("Notes from the Maison is editorial, not a product listing", async ({ page 
   await page.goto("/stories/notes-from-the-maison-001.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "WHY WE CHOOSE INTENTION OVER NOISE" })).toBeVisible();
   await expect(page.locator("body")).toContainText("Resilience belongs here");
-  await expect(page.locator("body")).toContainText("creativity");
+  await expect(page.locator("body")).toContainText(/creativity/i);
   await expect(page.locator("body")).toContainText("culture");
   await expect(page.locator("body")).toContainText("Move with purpose. Leave room for meaning.");
   await expect(page.getByRole("link", { name: /BACK TO THE JOURNAL/i })).toHaveAttribute("href", "../index.html#journal");

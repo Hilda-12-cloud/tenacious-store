@@ -14,6 +14,6 @@ test("Maison After Care explains the post-purchase journey and support boundarie
 test("Maison House, Before Care and Personal Concierge link to After Care", async ({ page }) => {
   for (const path of ["/maison-house.html","/maison-before-care.html","/personal-concierge.html"]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
-    await expect(page.locator('a[href="maison-after-care.html"]')).toHaveAttribute("href", "maison-after-care.html");
+    await expect(page.locator('a[href$="maison-after-care.html"]')).toHaveAttribute("href", "maison-after-care.html");
   }
 });

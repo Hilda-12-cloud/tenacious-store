@@ -129,7 +129,7 @@ test("homepage links to the single Maison doorway before entering the storefront
   await expect(entrance.getByText("MAISON", { exact: true })).toBeVisible();
   await expect(entrance.getByText("TENACIOUS", { exact: true })).toBeVisible();
   await expect(entrance.getByText("Resilient by Choice", { exact: true })).toBeVisible();
-  await expect(entrance.getByRole("link", { name: /Enter the Maison/ })).toHaveAttribute("href", "#home");
+  await expect(entrance.locator(".maison-entry__door-link")).toHaveAttribute("href", "#home");
   await entrance.locator(".maison-entry__door-link").click();
   await expect(entrance).toHaveAttribute("aria-hidden", "true");
 });

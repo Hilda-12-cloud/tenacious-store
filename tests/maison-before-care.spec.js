@@ -11,6 +11,7 @@ test("Maison Before Care presents all six pre-purchase guidance areas", async ({
 });
 
 test("Maison House and Personal Concierge link to Before Care", async ({ page }) => {
+  await page.addInitScript(() => { window.__MAISON_PREVIEW_TEST_MODE__ = true; });
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator('a[href$="maison-before-care.html"]')).toHaveAttribute("href", "maison-before-care.html");
   await page.goto("/personal-concierge.html", { waitUntil: "domcontentloaded" });

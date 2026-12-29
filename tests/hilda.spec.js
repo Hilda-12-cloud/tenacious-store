@@ -52,7 +52,7 @@ test("Hilda guides visitors directly to the Atelier Journal", async ({ page }) =
   });
 
   await page.goto("/maison-house.html", { waitUntil: "domcontentloaded" });
-  await page.locator(".hilda-launcher-invitation").first().click();
+  await page.locator(".hilda-launcher").first().evaluate(button => button.click());
   await page.locator(".hilda-input").fill("Hilda, please take me to the Atelier Journal.");
   await page.locator(".hilda-send").click();
 

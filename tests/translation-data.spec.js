@@ -167,9 +167,38 @@ test("existing locale catalogs preserve official brand wording and contain no ma
   }
 });
 
-test("deferred Twi catalog is preserved with matching keys and placeholders", () => {
+test("deferred Twi catalog preserves existing translations while release additions remain deferred", () => {
   const source = readLocale("en");
-  readLocale("tw");
+  const twi = readLocale("tw");
+  const deferredProductTitles = [
+    "The Altitude — Fleece Gilet",
+    "The Aurelian — Recycled Hoodie",
+    "The Chromatique — Oversized Tee",
+    "The Continuance — Fleece Trouser",
+    "The Folio — Protective Sleeve",
+    "The Forme — Sculpted Crop",
+    "The Héritage — Organic Sweatshirt",
+    "The Insignia — Cotton Cap",
+    "The Meridian — Circular Desk Mat",
+    "The Nocturne — Lounge Short",
+    "The Néréide — High-Waist Bikini",
+    "The Passage — Travel Vessel",
+    "The Petit Atelier — Fleece Hoodie",
+    "The Petite Form — Cotton Tee",
+    "The Ruelle — Ribbed Beanie",
+    "The Selene — Women's Swim Layer",
+    "The Serein — Embroidered Throw",
+    "The Stillpoint — Ceramic Cup",
+    "The Tidal — Men's Swim Layer",
+    "The Veil — Convertible Gaiter",
+    "The Vesper — Signature Carryall",
+    "The Étoile — Signature Case"
+  ];
+  const deferredKeys = [
+    "Maison services",
+    ...deferredProductTitles.flatMap(title => [title, `${title} | Maison Tenacious`])
+  ];
+  const missingKeys = Object.keys(source).filter(key => !Object.prototype.hasOwnProperty.call(twi, key));
   const audit = JSON.parse(execFileSync(
     "python3",
     [path.join(__dirname, "translation-coverage.py")],
@@ -177,14 +206,15 @@ test("deferred Twi catalog is preserved with matching keys and placeholders", ()
   ));
   const coverage = audit.catalogCoverage.tw;
 
+  expect(missingKeys.sort()).toEqual(deferredKeys.sort());
   expect(coverage, [
-    `Twi catalog integrity for ${coverage.sourceKeyCount} English keys:`,
+    `Twi catalogue preservation for ${coverage.sourceKeyCount} English keys:`,
     `missing keys: ${coverage.missingKeyExamples.join(", ")}`,
     `untranslated keys: ${coverage.untranslatedKeyExamples.join(", ")}`
   ].join("\n")).toMatchObject({
     sourceKeyCount: Object.keys(source).length,
-    localeKeyCount: Object.keys(source).length,
-    missingKeyCount: 0,
+    localeKeyCount: Object.keys(source).length - deferredKeys.length,
+    missingKeyCount: deferredKeys.length,
     extraKeyCount: 0,
     emptyValueCount: 0,
     placeholderMismatchCount: 0,
@@ -195,7 +225,8 @@ test("deferred Twi catalog is preserved with matching keys and placeholders", ()
     currencyMismatchCount: 0,
     untranslatedKeyCount: 0
   });
-  // The catalogue remains intact for future review, but is not a currently supported live locale.
+  // All pre-existing Twi entries remain intact. Only the new release titles and service label are deferred.
+  // Twi remains stored for future review and is not a currently supported live locale.
 });
 
 test("customer-facing static copy is indexed for translation", () => {

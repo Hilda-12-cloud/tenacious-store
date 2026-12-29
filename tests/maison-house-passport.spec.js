@@ -115,6 +115,7 @@ test("private preview Passport uses demo data and never calls the live Worker", 
 
 test("language selector exposes the six supported release languages and preserves Twi for later review", async ({ page }) => {
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   const options = await page.locator("#tenacious-language option").evaluateAll(items => items.map(item => item.value));
   expect(options).toEqual(["en", "fr", "es", "pt", "ar", "de"]);
   await expect(page.locator("#tenacious-language option[value='tw']")).toHaveCount(0);

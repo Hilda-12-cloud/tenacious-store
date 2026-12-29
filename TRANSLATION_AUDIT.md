@@ -1,14 +1,14 @@
 # Locale translation audit
 
-Updated: 2026-12-28
+Updated: 2026-12-29
 
 ## Summary
 
-- Canonical source: `locales/en.json` (3008 strings in this release candidate).
+- Canonical source: `locales/en.json` (3013 strings in this release candidate).
 - Supported selector order: en, fr, es, tw, pt, ar, de. Dutch is not offered.
-- All six non-English catalogs currently contain the same 3008 keys as English, with no missing keys, extra keys, or empty values.
-- Exact source-identical values in the current catalogs: fr 228, es 280, tw 136, pt 251, ar 236, de 253. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
-- The Twi customer-facing copy coverage workflow is being rerun after the latest static-copy translation batch; do not treat the language gate as passed until CI confirms zero remaining untranslated strings. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
+- All six non-English catalogs currently contain the same 3013 keys as English, with no missing keys, extra keys, or empty values.
+- Exact source-identical values in the current catalogs: fr 116, es 168, tw 136, pt 139, ar 124, de 142. The Twi catalogue has zero numeric-token mismatches; other locales retain numeric-token differences for manual review, often because of locale-specific formatting. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
+- The Twi catalogue integrity check now has matching keys, no empty values, no untranslated key values, and no numeric-token mismatches in the current source comparison. Static customer-facing copy and full browser coverage remain separate release gates. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
 - The latest production-release candidate has not passed the language gate. Do not bypass the gate or describe the seven-language experience as fully reviewed.
 - Standard product measurements, currency codes, identifiers, brand names, and prices may intentionally remain unchanged.
 - No locale content was sent to an external translation service by this audit.
@@ -16,15 +16,15 @@ Updated: 2026-12-28
 
 ## Catalog results
 
-| Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| en | 3008 | 0 | 0 | 0 | 3008 |
-| fr | 3008 | 0 | 0 | 0 | 228 |
-| es | 3008 | 0 | 0 | 0 | 280 |
-| tw | 3008 | 0 | 0 | 0 | 136 |
-| pt | 3008 | 0 | 0 | 0 | 251 |
-| ar | 3008 | 0 | 0 | 0 | 236 |
-| de | 3008 | 0 | 0 | 0 | 253 |
+| Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key | Numeric-token mismatches |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| en | 3013 | 0 | 0 | 0 | 3013 | 0 |
+| fr | 3013 | 0 | 0 | 0 | 116 | 61 |
+| es | 3013 | 0 | 0 | 0 | 168 | 14 |
+| tw | 3013 | 0 | 0 | 0 | 136 | 0 |
+| pt | 3013 | 0 | 0 | 0 | 139 | 33 |
+| ar | 3013 | 0 | 0 | 0 | 124 | 19 |
+| de | 3013 | 0 | 0 | 0 | 142 | 40 |
 
 ## Human review status
 

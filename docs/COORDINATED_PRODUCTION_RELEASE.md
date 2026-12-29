@@ -7,6 +7,8 @@
 - The production commerce Worker and production Hilda Worker have separate staged sources.
 - Production D1 is unchanged by the candidate migrations. The shipping-method migration has been rehearsed on the isolated restore database.
 - The current production D1 backup bucket must contain a fresh, verified export before any production migration or deployment.
+- The latest stored snapshot (2026-12-28) has the same production table set and matching live counts for customers, orders, order items, payments, fulfilment, tracking, sessions, and email outbox. A same-day D1 export was generated during this review but is not yet archived in the R2 backup bucket.
+- The existing `tenacious-commerce-restore-test` database already contains customer/order data and a later `2026-12-27-001` migration. Do not overwrite it or treat it as a clean restore target; a fresh restore of the latest snapshot into a new isolated database and integrity/foreign-key verification remain outstanding.
 - Paystack remains GHS-only. Do not change Paystack currency settings or introduce Flutterwave as part of this release.
 - Printful product IDs, variant IDs, SKU values, sync mappings, and fulfilment identifiers must remain unchanged.
 

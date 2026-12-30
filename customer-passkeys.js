@@ -115,7 +115,19 @@
     }
   }
 
+  function browserSupportsPasskeys() {
+    return !!window.PublicKeyCredential && !!navigator.credentials &&
+      typeof navigator.credentials.get === "function" && typeof navigator.credentials.create === "function";
+  }
+
+  function requirePasskeySupport() {
+    if (browserSupportsPasskeys()) return true;
+    status("Passkeys are not supported in this browser. Open Maison Tenacious in Chrome or another supported browser, or use the email sign-in link.", "error");
+    return false;
+  }
+
   signInButton.addEventListener("click", async function () {
+    if (!requirePasskeySupport()) return;
     signInButton.disabled = true;
     status("Preparing secure passkey sign-in…");
     try {
@@ -135,6 +147,7 @@
   });
 
   registerButton.addEventListener("click", async function () {
+    if (!requirePasskeySupport()) return;
     const token = sessionStorage.getItem(SESSION_KEY);
     if (!token) {
       status("Please sign in with your email link before adding a passkey.", "error");
@@ -164,9 +177,8 @@
     }
   });
 
-  serviceAvailable().then(available => {
-    if (!available) return;
-    signInButton.hidden = false;
-    registerButton.hidden = false;
-  });
+  // Keep passkey actions visible on the live account page. Browser support is
+  // checked when the customer selects an action, rather than hiding the option.
+  signInButton.hidden = false;
+  registerButton.hidden = false;
 })();

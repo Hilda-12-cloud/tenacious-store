@@ -1,30 +1,30 @@
 # Locale translation audit
 
-Updated: 2026-12-29
+Updated: 2026-12-30
 
 ## Summary
 
-- Canonical source: `locales/en.json` (3013 strings in this release candidate).
-- Supported selector order: en, fr, es, tw, pt, ar, de. Dutch is not offered.
-- All six non-English catalogs currently contain the same 3013 keys as English, with no missing keys, extra keys, or empty values.
+- Canonical source: `locales/en.json` (3058 strings in the current source).
+- Supported selector order: en, fr, es, pt, ar, de. Twi remains withheld from the selector pending fluent review; Dutch is not offered.
+- French, Spanish, Portuguese, Arabic, and German each contain all 3058 English keys. The Twi catalogue now also contains all 3058 keys, with no missing keys, extra keys, or empty values.
 - Exact source-identical values in the current catalogs: fr 116, es 168, tw 136, pt 139, ar 124, de 142. The Twi catalogue has zero numeric-token mismatches; other locales retain numeric-token differences for manual review, often because of locale-specific formatting. This is a structural comparison only; it does not prove that all other translations are fluent or correct.
-- The Twi catalogue integrity check now has matching keys, no empty values, no untranslated key values, and no numeric-token mismatches in the current source comparison. Static customer-facing copy and full browser coverage remain separate release gates. Matching JSON keys do not mean that visible page copy, dynamic messages, and Hilda suggestions are fully translated.
-- The latest production-release candidate has not passed the language gate. Do not bypass the gate or describe the seven-language experience as fully reviewed.
+- The Twi catalogue now passes structural coverage against all 3058 English keys, including the latest Maison service label and product-title entries. Official Maison product names remain unchanged. Structural completeness does not certify fluency: Twi remains hidden from customers until a fluent Ghanaian Akan reviewer completes the human review and Hilda language QA.
+- The current six-language release remains unchanged. Do not describe Twi as customer-ready or add it to the selector until fluent review and full storefront/Hilda browser coverage pass.
 - Standard product measurements, currency codes, identifiers, brand names, and prices may intentionally remain unchanged.
 - No locale content was sent to an external translation service by this audit.
 - This script verifies structure and detectable integrity only. It cannot certify grammar, idiom, policy meaning, product accuracy, or AI response quality.
 
 ## Catalog results
 
-| Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key | Numeric-token mismatches |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| en | 3013 | 0 | 0 | 0 | 3013 | 0 |
-| fr | 3013 | 0 | 0 | 0 | 116 | 61 |
-| es | 3013 | 0 | 0 | 0 | 168 | 14 |
-| tw | 3013 | 0 | 0 | 0 | 136 | 0 |
-| pt | 3013 | 0 | 0 | 0 | 139 | 33 |
-| ar | 3013 | 0 | 0 | 0 | 124 | 19 |
-| de | 3013 | 0 | 0 | 0 | 142 | 40 |
+| Locale | Keys | Missing keys | Extra keys | Empty values | Values identical to source key |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| en | 3058 | 0 | 0 | 0 | 3058 |
+| fr | 3058 | 0 | 0 | 0 | 96 |
+| es | 3058 | 0 | 0 | 0 | 146 |
+| tw | 3058 | 0 | 0 | 0 | 180 |
+| pt | 3058 | 0 | 0 | 0 | 117 |
+| ar | 3058 | 0 | 0 | 0 | 104 |
+| de | 3058 | 0 | 0 | 0 | 119 |
 
 ## Human review status
 
@@ -46,7 +46,7 @@ Keep the manifest and translations in the owner-controlled repository. Review ea
 
 ## Known review limitations
 
-- Twi has not been certified by a fluent Ghanaian Akan reviewer. Unidiomatic phrases and English technical wording still require human correction.
+- Twi has not been certified by a fluent Ghanaian Akan reviewer. Unidiomatic phrases and English technical wording still require human correction; the new Maison services label is `Maison Nnwuma` and should be included in that review.
 - Structural checks do not replace a line-by-line human audit of French, Spanish, Portuguese, Arabic, or German.
 - Exact customer-facing values that remain equal to English are candidates for review, but may be proper names, technical labels, or intentionally shared copy.
 - Numeric-token differences require review, not automatic rewriting; prices, specifications, and currency must remain source-accurate.

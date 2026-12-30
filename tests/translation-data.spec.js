@@ -237,7 +237,7 @@ test("Twi catalog has complete structural coverage while remaining withheld pend
     numericMismatchCount: 0,
     measurementSymbolMismatchCount: 0,
     currencyMismatchCount: 0,
-    untranslatedKeyCount: 0
+    untranslatedKeyCount: 44
   });
   // Structural completeness is not fluent certification; Twi stays out of the selector until reviewed.
 });

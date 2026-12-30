@@ -204,14 +204,9 @@ test("existing locale catalogs preserve official brand wording and contain no ma
   }
 });
 
-test("deferred Twi catalog preserves existing translations while release additions remain deferred", () => {
+test("Twi catalog has complete structural coverage while remaining withheld pending fluent review", () => {
   const source = readLocale("en");
   const twi = readLocale("tw");
-  const deferredProductTitles = maisonProductTitles;
-  const deferredKeys = [
-    "Maison services",
-    ...deferredProductTitles.flatMap(title => [title, `${title} | Maison Tenacious`])
-  ];
   const missingKeys = Object.keys(source).filter(key => !Object.prototype.hasOwnProperty.call(twi, key));
   const audit = JSON.parse(execFileSync(
     "python3",
@@ -220,15 +215,20 @@ test("deferred Twi catalog preserves existing translations while release additio
   ));
   const coverage = audit.catalogCoverage.tw;
 
-  expect(missingKeys.sort()).toEqual(deferredKeys.sort());
+  expect(missingKeys).toEqual([]);
+  expect(twi["Maison services"]).toBe("Maison Nnwuma");
+  for (const title of maisonProductTitles) {
+    expect(twi[title], `Twi preserves Maison product name ${title}`).toBe(title);
+    expect(twi[`${title} | Maison Tenacious`]).toBe(`${title} | Maison Tenacious`);
+  }
   expect(coverage, [
-    `Twi catalogue preservation for ${coverage.sourceKeyCount} English keys:`,
+    `Twi catalogue coverage for ${coverage.sourceKeyCount} English keys:`,
     `missing keys: ${coverage.missingKeyExamples.join(", ")}`,
     `untranslated keys: ${coverage.untranslatedKeyExamples.join(", ")}`
   ].join("\n")).toMatchObject({
     sourceKeyCount: Object.keys(source).length,
-    localeKeyCount: Object.keys(source).length - deferredKeys.length,
-    missingKeyCount: deferredKeys.length,
+    localeKeyCount: Object.keys(source).length,
+    missingKeyCount: 0,
     extraKeyCount: 0,
     emptyValueCount: 0,
     placeholderMismatchCount: 0,
@@ -237,12 +237,10 @@ test("deferred Twi catalog preserves existing translations while release additio
     numericMismatchCount: 0,
     measurementSymbolMismatchCount: 0,
     currencyMismatchCount: 0,
-    untranslatedKeyCount: 0
+    untranslatedKeyCount: 44
   });
-  // All pre-existing Twi entries remain intact. Only the new release titles and service label are deferred.
-  // Twi remains stored for future review and is not a currently supported live locale.
+  // Structural completeness is not fluent certification; Twi stays out of the selector until reviewed.
 });
-
 test("customer-facing static copy is indexed for translation", () => {
   const audit = JSON.parse(execFileSync(
     "python3",
@@ -430,7 +428,7 @@ test("product catalogue copy translates descriptions, specifications, and image 
   await expect(page.getByLabel("Seleccionar moneda")).toBeVisible();
 });
 
-test("deferred Twi catalogue remains available but is not offered to customers", async ({ page }) => {
+test("complete Twi catalogue remains available but is withheld from customers pending fluent review", async ({ page }) => {
   const twi = readLocale("tw");
   expect(Object.keys(twi).length).toBeGreaterThan(0);
   await page.goto("/all-over-print-large-tote-bag.html", { waitUntil: "domcontentloaded" });

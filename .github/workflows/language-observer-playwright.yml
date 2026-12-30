@@ -39,7 +39,7 @@ jobs:
       - name: Regenerate locale structural audit
         run: npm run audit:locales
       - run: npx playwright install --with-deps chromium
-      - name: Verify deferred Twi catalogue integrity
+      - name: Verify Twi catalog structural integrity
         run: npx playwright test tests/translation-data.spec.js --grep "Twi catalog"
       - name: Run browser tests even when the translation audit reports gaps
         if: always()

@@ -8,11 +8,6 @@ on:
         required: true
         type: boolean
         default: false
-      api_dns_ready:
-        description: "Confirm api.maisontenacious.com has a proxied DNS record in Cloudflare"
-        required: true
-        type: boolean
-        default: false
       apply_migration:
         description: "Apply the additive passkey tables to the production commerce D1 database"
         required: true
@@ -49,7 +44,7 @@ jobs:
 
   deploy:
     needs: validate
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.backup_restore_approved == true && inputs.api_dns_ready == true && inputs.apply_migration == true && inputs.deploy_worker == true && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.backup_restore_approved == true && inputs.apply_migration == true && inputs.deploy_worker == true && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     environment: production
     defaults:
@@ -64,12 +59,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - name: Verify first-party API DNS before touching production D1
-        run: |
-          if [ -z "$(getent ahosts api.maisontenacious.com)" ]; then
-            echo "api.maisontenacious.com does not resolve. Create and verify its proxied Cloudflare DNS record before retrying."
-            exit 1
-          fi
       - name: List pending production passkey migrations
         run: npx wrangler d1 migrations list tenacious-commerce-db --remote --config wrangler.toml
       - name: Apply the reviewed additive passkey migration

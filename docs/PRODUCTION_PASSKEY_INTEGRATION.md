@@ -1,6 +1,6 @@
 # Maison Tenacious — production passkey integration plan
 
-Status: preparation branch only. No production Worker, D1 database, storefront, customer, payment, or email settings have been changed.
+Status: production integration source and a gated deployment workflow are prepared. The production passkey Worker is not deployed, `api.maisontenacious.com` has no DNS record, and the passkey migration has not been applied to production. The existing storefront passkey controls therefore remain hidden. No production customer, payment, or email settings have been changed.
 
 ## Verified production constraints
 - The live account page is `account.html` + `customer-account.js`.
@@ -64,7 +64,10 @@ The production D1 binding is `DB` and the database is `tenacious-commerce-db` (I
 - Keep passkey UI feature-flagged until live smoke tests pass. Rollback must disable passkey routes/UI without deleting passkey rows or touching customer sessions/orders.
 
 ## Remaining release gates
-- A maintained commerce Worker source now exists at `workers/production/worker.js`, with Wrangler resource configuration, syntax/route tests, a dry-run build, and a manual-only production deploy workflow. The live production Worker has **not** been changed; the manual deploy gate is not being used.
+- A maintained commerce Worker source exists at `workers/production/worker.js`, with syntax/route tests, a dry-run build, and a manual-only production deploy workflow. The coordinated commerce Worker and Hilda release is now deployed.
+- The passkey Worker has a separate manual-only deployment workflow at `.github/workflows/passkey-production-deploy.yml`. Its D1 binding explicitly points to `../migrations/production-passkeys`; it requires all four inputs (`backup_restore_approved`, `api_dns_ready`, `apply_migration`, `deploy_worker`) to be true and runs only from `main`.
+- A read-only check on 2026-12-30 confirmed that none of the five passkey tables or indexes exist in production D1 and that the current `d1_migrations` history contains only the five coordinated commerce migrations. The passkey migration remains unapplied.
+- Cloudflare DNS currently has no record for `api.maisontenacious.com`. A proxied DNS record must be created and verified before running the passkey deployment workflow. The workflow checks that the hostname resolves before applying the additive migration.
 - Production D1 backup and isolated restore rehearsal completed on 2026-12-24. The SQL backup was stored in the dedicated R2 backup bucket and restored into `tenacious-commerce-restore-test`, never into production. The restored database matched production schema objects exactly (105 objects), all 54 user-table row counts matched (626 total rows), and both databases reported zero foreign-key violations. The additive passkey migration was then applied only to the restored test database: it added five passkey tables and their indexes, preserved all original schema objects and row counts, and left the five new tables empty. Production D1 remained read-only throughout.
 - Verify the staged `api.maisontenacious.com/*` Worker route configuration, then create the required proxied DNS record and deploy only after the production backup/restore rehearsal and release approval. The existing storefront API base must remain unchanged until the new hostname is verified.
 - Record the founder-confirmed physical-device registration, authentication, email-link recovery, and logout/replay tests as completed. Do not repeat them unless the final RP ID/origin configuration changes or a specific failure is found.

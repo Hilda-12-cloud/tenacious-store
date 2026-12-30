@@ -204,7 +204,7 @@ test("existing locale catalogs preserve official brand wording and contain no ma
   }
 });
 
-test("Twi catalogue has complete structural coverage while remaining withheld pending fluent review", () => {
+test("Twi catalog has complete structural coverage while remaining withheld pending fluent review", () => {
   const source = readLocale("en");
   const twi = readLocale("tw");
   const missingKeys = Object.keys(source).filter(key => !Object.prototype.hasOwnProperty.call(twi, key));

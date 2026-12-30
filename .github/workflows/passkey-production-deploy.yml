@@ -70,6 +70,8 @@ jobs:
             echo "api.maisontenacious.com does not resolve. Create and verify its proxied Cloudflare DNS record before retrying."
             exit 1
           fi
+      - name: List pending production passkey migrations
+        run: npx wrangler d1 migrations list tenacious-commerce-db --remote --config wrangler.toml
       - name: Apply the reviewed additive passkey migration
         run: npx wrangler d1 migrations apply tenacious-commerce-db --remote --config wrangler.toml
       - name: Deploy the production passkey Worker

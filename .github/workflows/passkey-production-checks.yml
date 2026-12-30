@@ -1,5 +1,10 @@
 name: Production passkey service checks
 on:
+  pull_request:
+    paths:
+      - "passkeys-production/**"
+      - "migrations/production-passkeys/**"
+      - ".github/workflows/passkey-production-checks.yml"
   push:
     branches: [feature/passkeys-production-integration]
     paths:

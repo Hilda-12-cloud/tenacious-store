@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Maison Tenacious. Resilient by Choice. No address. It finds you. Enter the Maison.">
+<title>Maison Tenacious — No Address. It Finds You.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c5a059;--ink:#f5f1e9;--muted:#aaa49a;--line:rgba(197,160,89,.3)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080808;color:var(--ink);font-family:Montserrat,Arial,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;overflow-x:hidden;background:radial-gradient(ellipse at 50% 42%,#282219 0,#111 42%,#080808 78%)}
+.house{width:min(1100px,calc(100% - 34px));margin:auto;text-align:center;padding:36px 0 28px}.house-nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:18px auto 0}.house-nav a{color:var(--muted);font-size:9px;letter-spacing:.13em;text-transform:uppercase;text-decoration:none}.house-nav a:hover{color:var(--gold)}
+.brand{font:500 17px 'Bodoni Moda',Georgia,serif;letter-spacing:.18em}.brand small{display:block;margin-top:7px;color:var(--gold);font:9px Montserrat,sans-serif;letter-spacing:.34em}
+.eyebrow{margin-top:42px;color:var(--gold);font-size:9px;letter-spacing:.38em;text-transform:uppercase}
+h1{font:400 clamp(38px,7vw,76px)/1.08 'Bodoni Moda',Georgia,serif;letter-spacing:.015em;margin:15px 0 9px}
+.lead{color:var(--muted);font-size:12px;letter-spacing:.04em;margin:0 auto 28px}
+.portal-wrap{width:min(570px,90vw);height:clamp(300px,46vw,440px);margin:0 auto 26px;perspective:1500px;position:relative;display:grid;place-items:center}
+.portal-glow{position:absolute;inset:12% 15%;background:radial-gradient(ellipse,#d5b77730,transparent 68%);filter:blur(18px);opacity:.55;transition:opacity 1.5s ease}
+.portal{position:relative;width:72%;height:92%;border:7px solid #76603a;box-shadow:0 0 0 1px #c5a05966,0 24px 70px #000,0 0 45px #c5a05920;transform-style:preserve-3d;background:linear-gradient(180deg,#201b13,#090909);padding:13px}
+.portal:before{content:"";position:absolute;inset:8px;border:1px solid #c5a05980;pointer-events:none}
+.threshold{position:absolute;inset:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#d8c08b 0,#7a6240 20%,#251f15 55%,#080808 100%);box-shadow:inset 0 0 65px #000}
+.threshold:after{content:"MAISON TENACIOUS";position:absolute;left:0;right:0;top:43%;font:clamp(12px,2vw,19px) 'Bodoni Moda',Georgia,serif;letter-spacing:.22em;color:#f6e8c7;text-shadow:0 2px 18px #000;text-align:center}
+.door{position:absolute;z-index:2;top:0;bottom:0;width:50%;background:linear-gradient(100deg,#302719,#17130d 60%,#4a3a22);border:1px solid #b48e4c;box-shadow:inset 0 0 24px #0008;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.2,.75,.15,1)}
+.door:before{content:"";position:absolute;inset:13px;border:1px solid #c5a0599c;box-shadow:inset 0 0 0 5px #0005,inset 0 0 0 6px #c5a05938}
+.door:after{content:"";position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f7df9e,#8a642b);box-shadow:0 0 12px #c5a059}
+.door.left{left:0;transform-origin:left center}.door.left:after{right:13px}
+.door.right{right:0;transform-origin:right center}.door.right:after{left:13px}
+.open .door.left{transform:rotateY(-112deg)}.open .door.right{transform:rotateY(112deg)}.open .portal-glow{opacity:1}
+.floor{position:absolute;left:5%;right:5%;bottom:0;height:12%;background:linear-gradient(180deg,#9b7c4b22,#0000);transform:perspective(300px) rotateX(55deg);transform-origin:top}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button,.link{border:1px solid var(--gold);background:var(--gold);color:#15110b;padding:14px 20px;font:600 9px Montserrat,sans-serif;letter-spacing:.17em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.link.secondary{background:transparent;color:#e8d6b2}
+button:hover,.link:hover{background:#e1c17e}
+.after{opacity:0;transform:translateY(9px);pointer-events:none;transition:opacity .7s ease,transform .7s ease;margin-top:15px}
+.open+.after{opacity:1;transform:none;pointer-events:auto}
+.after p{font:italic 17px 'Bodoni Moda',Georgia,serif;color:#dfcfad;margin:0 0 14px}
+.note{font-size:9px;color:#81796d;letter-spacing:.08em;margin-top:27px}
+@media(max-width:560px){.house{padding-top:28px}.eyebrow{margin-top:30px}.portal-wrap{height:310px}.portal{width:78%;height:88%}.lead{max-width:300px;line-height:1.8}}
+@media(prefers-reduced-motion:reduce){.door,.after,.portal-glow{transition:none}.open .door.left{transform:rotateY(-105deg)}.open .door.right{transform:rotateY(105deg)}}
+</style>
+</head>
+<body>
+<main class="house">
+<div class="brand">MAISON TENACIOUS<small>RESILIENT BY CHOICE</small></div><nav class="house-nav" aria-label="Maison services"><a href="maison-before-care.html">Before Care</a><a href="maison-after-care.html">After Care</a><a href="personal-concierge.html">Personal Concierge</a><a href="account.html#passport">Maison Passport</a></nav>
+<div class="eyebrow">A place that recognises you</div>
+<h1>No address. It finds you.</h1>
+<p class="lead">An invitation into the Maison — considered, personal and unmistakably yours.</p>
+<div class="portal-wrap" id="portalWrap" aria-label="Maison Tenacious entrance">
+<div class="portal-glow"></div><div class="portal">
+<div class="threshold"></div><div class="door left"></div><div class="door right"></div>
+</div><div class="floor"></div>
+</div>
+<div class="actions" id="entryActions"><button type="button" id="enterButton">Open the doors</button></div>
+<div class="after" id="afterEntry" aria-live="polite">
+<p>Welcome. The Maison is yours to discover.</p>
+<div class="actions"><a class="link" href="index.html">Enter the Maison</a></div>
+</div>
+<p class="note">MAISON TENACIOUS · BUILT TO ENDURE · RESILIENT BY CHOICE</p>
+</main>
+<script>
+(function(){const wrap=document.getElementById('portalWrap'),button=document.getElementById('enterButton'),after=document.getElementById('afterEntry');button.addEventListener('click',function(){wrap.classList.add('open');button.disabled=true;button.textContent='The doors are opening';window.setTimeout(function(){after.style.opacity='1';after.style.transform='none';after.style.pointerEvents='auto';button.textContent='Welcome to the Maison';},1250);});})();
+</script>
+<script src="language.js"></script>
+<script src="hilda.js"></script>
+</body></html>

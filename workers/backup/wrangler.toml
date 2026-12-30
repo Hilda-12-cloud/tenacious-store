@@ -1,0 +1,32 @@
+name = "tenacious-d1-backup"
+main = "worker.js"
+compatibility_date = "2026-12-23"
+account_id = "11bcdb40500dc98c602a66e58cc2ff5e"
+workers_dev = false
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "tenacious-d1-backups"
+
+[vars]
+CF_ACCOUNT_ID = "11bcdb40500dc98c602a66e58cc2ff5e"
+D1_DATABASE_ID = "be1d9fea-8ecc-48dc-9e00-f7900efbacff"
+
+[triggers]
+crons = ["0 3 * * SUN"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = false
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1
+persist = false

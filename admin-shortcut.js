@@ -2,22 +2,12 @@
 (function () {
   "use strict";
 
-  // Show the Administrator menu link only on the exact /admin entry page.
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  const isAdminEntry = path === "/admin";
-
-  document.querySelectorAll(
-    ".admin-entry-link, [data-admin-shortcut]"
-  ).forEach(function (link) {
-    link.hidden = !isAdminEntry;
-
-    if (!isAdminEntry) {
-      link.setAttribute("aria-hidden", "true");
-      link.setAttribute("tabindex", "-1");
-    } else {
-      link.removeAttribute("aria-hidden");
-      link.removeAttribute("tabindex");
-    }
+  // Keep the Admin Dashboard out of all customer navigation.
+  // The separate footer link remains visible on public pages.
+  document.querySelectorAll("[data-admin-shortcut]").forEach(function (link) {
+    link.hidden = true;
+    link.setAttribute("aria-hidden", "true");
+    link.setAttribute("tabindex", "-1");
   });
 
   // Official @TENACIOUS social profiles.

@@ -3,11 +3,47 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { test, expect } = require("@playwright/test");
 
-const localeCodes = ["en", "fr", "es", "de", "pt", "tw", "ar"];
+async function enterStorefront(page) {
+  const entrance = page.locator("#maison-entry");
+  if (await entrance.count()) {
+    const door = entrance.locator(".maison-entry__door-link");
+    if (await door.isVisible()) await door.click();
+  }
+}
+
+const localeCodes = ["en", "fr", "es", "de", "pt", "ar"];
 const releaseLocaleCodes = ["fr", "es", "de", "pt", "ar"];
+const maisonProductTitles = [
+  "The Altitude — Fleece Gilet",
+  "The Aurelian — Recycled Hoodie",
+  "The Chromatique — Oversized Tee",
+  "The Continuance — Fleece Trouser",
+  "The Folio — Protective Sleeve",
+  "The Forme — Sculpted Crop",
+  "The Héritage — Organic Sweatshirt",
+  "The Insignia — Cotton Cap",
+  "The Meridian — Circular Desk Mat",
+  "The Nocturne — Lounge Short",
+  "The Néréide — High-Waist Bikini",
+  "The Passage — Travel Vessel",
+  "The Petit Atelier — Fleece Hoodie",
+  "The Petite Form — Cotton Tee",
+  "The Ruelle — Ribbed Beanie",
+  "The Selene — Women's Swim Layer",
+  "The Serein — Embroidered Throw",
+  "The Stillpoint — Ceramic Cup",
+  "The Tidal — Men's Swim Layer",
+  "The Veil — Convertible Gaiter",
+  "The Vesper — Signature Carryall",
+  "The Étoile — Signature Case"
+];
 const localeDirectory = path.join(__dirname, "..", "locales");
 const brandNames = new Set([
   "Maison",
+  "Maison Tenacious",
+  "Maison Living",
+  "Maison Kids",
+  "Maison Swim",
   "Tenacious Circle",
   "Resilient by Choice",
   "Resilient by Choice.",
@@ -81,7 +117,9 @@ const brandNames = new Set([
   "Instagram",
   "Pinterest",
   "TikTok",
-  "Snap Case for iPhone"
+  "Snap Case for iPhone",
+  ...maisonProductTitles,
+  ...maisonProductTitles.map(title => `${title} | Maison Tenacious`)
 ]);
 
 function readLocale(code) {
@@ -118,6 +156,7 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
           !/^-?\$[\d,.]+$/.test(key) &&
           !/^(?:XXS|XS|S|M|L|XL|\d+XL|\d+XS|\d+T)\s—\s[$€£₵][\d,.]+$/.test(key) &&
           !/^\d+T$/.test(key) &&
+          !/^\d+(?:\.\d+)?\s*oz$/i.test(key) &&
           !/^\d+\s—\s[$€£₵][\d,.]+$/.test(key) &&
           !/^(?:USD|GHS|GBP|EUR)\s—\s[A-Za-z ]+$/.test(key) &&
           !/^\d+\s\/\s[\d,.]+$/.test(key) &&
@@ -128,6 +167,17 @@ test("indexed locale catalogs have matching keys and placeholders", () => {
           !/\b(?:Burro|Heather|Kelly|Royal|Navy|Raspberry|Red|Pink|Burgundy|Cranberry|Charcoal|Spruce|Pebble|Khaki|Pistachio|Burnt Orange)\b.*\b(?:Hoodie|Beanie|Dad Hat|T-Shirt|Sweatshirt|Vest)\b/i.test(key)) {
         expect(locale[key], `${code}.${key} must be translated`).not.toBe(key);
       }
+    }
+  }
+});
+
+test("Maison product titles remain unchanged across supported languages", () => {
+  for (const code of releaseLocaleCodes) {
+    const locale = readLocale(code);
+    for (const title of maisonProductTitles) {
+      expect(locale[title], `${code} preserves Maison product name ${title}`).toBe(title);
+      const documentTitle = `${title} | Maison Tenacious`;
+      expect(locale[documentTitle], `${code} preserves document title ${documentTitle}`).toBe(documentTitle);
     }
   }
 });
@@ -154,9 +204,15 @@ test("existing locale catalogs preserve official brand wording and contain no ma
   }
 });
 
-test("Twi catalog has complete, non-empty translations with matching placeholders", () => {
+test("deferred Twi catalog preserves existing translations while release additions remain deferred", () => {
   const source = readLocale("en");
-  readLocale("tw");
+  const twi = readLocale("tw");
+  const deferredProductTitles = maisonProductTitles;
+  const deferredKeys = [
+    "Maison services",
+    ...deferredProductTitles.flatMap(title => [title, `${title} | Maison Tenacious`])
+  ];
+  const missingKeys = Object.keys(source).filter(key => !Object.prototype.hasOwnProperty.call(twi, key));
   const audit = JSON.parse(execFileSync(
     "python3",
     [path.join(__dirname, "translation-coverage.py")],
@@ -164,14 +220,15 @@ test("Twi catalog has complete, non-empty translations with matching placeholder
   ));
   const coverage = audit.catalogCoverage.tw;
 
+  expect(missingKeys.sort()).toEqual(deferredKeys.sort());
   expect(coverage, [
-    `Twi catalog integrity for ${coverage.sourceKeyCount} English keys:`,
+    `Twi catalogue preservation for ${coverage.sourceKeyCount} English keys:`,
     `missing keys: ${coverage.missingKeyExamples.join(", ")}`,
     `untranslated keys: ${coverage.untranslatedKeyExamples.join(", ")}`
   ].join("\n")).toMatchObject({
     sourceKeyCount: Object.keys(source).length,
-    localeKeyCount: Object.keys(source).length,
-    missingKeyCount: 0,
+    localeKeyCount: Object.keys(source).length - deferredKeys.length,
+    missingKeyCount: deferredKeys.length,
     extraKeyCount: 0,
     emptyValueCount: 0,
     placeholderMismatchCount: 0,
@@ -182,10 +239,8 @@ test("Twi catalog has complete, non-empty translations with matching placeholder
     currencyMismatchCount: 0,
     untranslatedKeyCount: 0
   });
-  expect(audit.languageCoverage.tw, "Twi storefront static copy").toMatchObject({
-    coveragePercent: 100,
-    untranslatedDistinctCount: 0
-  });
+  // All pre-existing Twi entries remain intact. Only the new release titles and service label are deferred.
+  // Twi remains stored for future review and is not a currently supported live locale.
 });
 
 test("customer-facing static copy is indexed for translation", () => {
@@ -195,7 +250,6 @@ test("customer-facing static copy is indexed for translation", () => {
     { encoding: "utf8" }
   ));
   const examples = audit.missingStrings
-    .slice(0, 20)
     .map(example => `${example.pages[0]?.page}: ${example.text}`)
     .join("\n");
 
@@ -244,6 +298,7 @@ test("public support links and customer email forms use the approved address", a
 
 test("contact experience is translated in all languages and keeps Arabic RTL", async ({ page }) => {
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await expect(page.locator('a[href="contact.html"]')).toHaveCount(1);
 
   await page.goto("/contact.html", { waitUntil: "domcontentloaded" });
@@ -320,6 +375,7 @@ test("customer pages expose no direct-contact links and bulk orders use official
   expect(bulkEmailQuery.get("body")).toContain("Bulk test item × 10");
 
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await enterStorefront(page);
   await page.locator("#cartToggle").click();
   const homepageBulkEmailLink = page.locator("#bulkEmailButton");
   await expect(homepageBulkEmailLink).toBeVisible();
@@ -345,7 +401,7 @@ test("known customer-facing dynamic strings are indexed", () => {
   ].join("\n")).toBe(0);
 });
 
-test("Hilda interface copy has translations in all seven website languages", () => {
+test("Hilda interface copy has translations in all six currently supported website languages", () => {
   const audit = JSON.parse(execFileSync(
     "python3",
     [path.join(__dirname, "translation-coverage.py")],
@@ -365,27 +421,24 @@ test("product catalogue copy translates descriptions, specifications, and image 
   await expect(selector).toBeVisible();
   await selector.selectOption("es");
 
-  await expect(page.locator("h1")).toHaveText("Bolso tote grande con bolsillo e impresión integral");
+  await expect(page.locator("h1")).toHaveText("The Vesper — Signature Carryall");
   await expect(page.locator(".description")).toContainText(
-    "Un básico espacioso para el día a día, diseñado para moverte con estilo y resiliencia."
+    "Un compañero espacioso para el día a día, diseñado para acompañarte. Su estampado integral y amplio espacio para tus esenciales reúnen practicidad y estilo con carácter."
   );
   await expect(page.getByAltText("Vista frontal del bolso tote").first()).toBeVisible();
   await expect(page.getByText("• Peso máximo: 44 lbs (20 kg)")).toBeVisible();
   await expect(page.getByLabel("Seleccionar moneda")).toBeVisible();
 });
 
-test("Twi storefront translates product copy without changing the product price", async ({ page }) => {
+test("deferred Twi catalogue remains available but is not offered to customers", async ({ page }) => {
+  const twi = readLocale("tw");
+  expect(Object.keys(twi).length).toBeGreaterThan(0);
   await page.goto("/all-over-print-large-tote-bag.html", { waitUntil: "domcontentloaded" });
   const selector = page.locator("#tenacious-language");
   await expect(selector).toBeVisible();
-  const productPrice = await page.locator(".price").textContent();
-  await selector.selectOption("tw");
-
-  await expect(page.locator("h1")).toHaveText("Kotoku kɛse a wɔde mfonini akata so, a ɛwɔ kotoku mu");
-  await expect(page.locator(".description")).toContainText(
-    "Kotoku kɛse a ɛfata da biara, a wɔyɛe sɛ ɛbɛboa wo ma woatu kwan wɔ ɔkwan a ɛyɛ fɛ na ɛyɛ den so."
-  );
-  await expect(page.locator(".price")).toHaveText(productPrice);
+  await expect(selector.locator('option[value="tw"]')).toHaveCount(0);
+  const response = await page.request.get("/locales/tw.json");
+  expect(response.status()).toBe(200);
 });
 
 test("blanket listing translates product copy without changing its variant price", async ({ page }) => {
@@ -394,9 +447,9 @@ test("blanket listing translates product copy without changing its variant price
   await expect(selector).toBeVisible();
   await selector.selectOption("es");
 
-  await expect(page.locator("h1")).toHaveText("Manta Sherpa premium bordada");
+  await expect(page.locator("h1")).toHaveText("The Serein — Embroidered Throw");
   await expect(page.locator(".description")).toContainText(
-    "Abrígate con la calidez y el confort excepcionales de la manta Sherpa premium bordada."
+    "Disfruta de la calidez y comodidad de esta manta Sherpa premium."
   );
   await expect(page.getByAltText("Parte delantera de la manta Sherpa").first()).toBeVisible();
   const variant = page.locator("option").filter({ hasText: "Talla única — $99.00" });

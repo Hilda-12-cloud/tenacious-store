@@ -8,6 +8,7 @@
   let totalPages = 1;
   let debounceTimer = null;
   let currentCustomers = [];
+  let currentCustomerId = "";
 
   const overlay = document.getElementById("signin-overlay");
   const signinForm = document.getElementById("signin-form");
@@ -41,10 +42,10 @@
     return body;
   }
 
-  async function api(path) {
-    const response = await fetch(API + path, {
-      headers: { Authorization: "Bearer " + adminToken }
-    });
+  async function api(path, options) {
+    const config = options || {};
+    const headers = Object.assign({}, config.headers || {}, { Authorization: "Bearer " + adminToken });
+    const response = await fetch(API + path, Object.assign({}, config, { headers }));
     return readResponse(response);
   }
 
@@ -287,7 +288,100 @@
     return tr;
   }
 
+  function renderPendingReviews(reviews) {
+    const host = document.getElementById("pending-reviews");
+    host.replaceChildren();
+    if (!Array.isArray(reviews) || !reviews.length) {
+      host.appendChild(make("div", "empty", "There are no product reviews awaiting moderation."));
+      return;
+    }
+    reviews.forEach(review => {
+      const card = make("article", "moderation-card");
+      const product = field(review, ["product_name"]) || ("Product " + displayValue(review.product_key));
+      card.appendChild(make("strong", "", product + " · " + displayValue(review.rating) + "/5"));
+      card.appendChild(make("div", "muted", [field(review, ["full_name"]) || field(review, ["email"]), field(review, ["order_ref"]), dateValue(review.created_at)].filter(Boolean).join(" · ")));
+      if (review.title) card.appendChild(make("h4", "", review.title));
+      card.appendChild(make("p", "", review.body || ""));
+      const note = document.createElement("textarea");
+      note.className = "moderation-note";
+      note.maxLength = 500;
+      note.rows = 2;
+      note.placeholder = "Optional moderation note";
+      card.appendChild(note);
+      const actions = make("div", "moderation-actions");
+      const approve = make("button", "small-button", "Approve");
+      approve.type = "button";
+      const reject = make("button", "small-button", "Reject");
+      reject.type = "button";
+      const moderate = async status => {
+        approve.disabled = true;
+        reject.disabled = true;
+        setStatus(document.getElementById("review-moderation-status"), "Saving moderation decision…");
+        try {
+          await api("/admin/reviews/" + encodeURIComponent(String(review.id)) + "/moderate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status, note: note.value.trim() })
+          });
+          await loadPendingReviews();
+          setStatus(document.getElementById("review-moderation-status"), status === "approved" ? "Review approved." : "Review rejected.");
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            denyAccess();
+            return;
+          }
+          setStatus(document.getElementById("review-moderation-status"), error.message || "Could not moderate this review.", true);
+          approve.disabled = false;
+          reject.disabled = false;
+        }
+      };
+      approve.addEventListener("click", () => moderate("approved"));
+      reject.addEventListener("click", () => moderate("rejected"));
+      actions.append(approve, reject);
+      card.appendChild(actions);
+      host.appendChild(card);
+    });
+  }
+
+  async function loadPendingReviews() {
+    setStatus(document.getElementById("review-moderation-status"), "Loading pending reviews…");
+    try {
+      const body = await api("/admin/reviews?status=pending");
+      const data = payloadData(body);
+      renderPendingReviews(data && data.reviews);
+      setStatus(document.getElementById("review-moderation-status"), "");
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        denyAccess();
+        return;
+      }
+      renderPendingReviews([]);
+      setStatus(document.getElementById("review-moderation-status"), error.message || "Could not load pending reviews.", true);
+    }
+  }
+
+  function renderRecommendations(host, recommendations) {
+    host.replaceChildren();
+    if (!Array.isArray(recommendations) || !recommendations.length) {
+      host.appendChild(make("div", "empty", "No recommendations have been recorded for this customer."));
+      return;
+    }
+    recommendations.forEach(recommendation => {
+      const card = make("article", "recommendation-card");
+      card.appendChild(make("strong", "", field(recommendation, ["product_name"]) || ("Product " + displayValue(field(recommendation, ["product_key"])))));
+      card.appendChild(make("div", "muted", [
+        field(recommendation, ["source"]) || "source unavailable",
+        field(recommendation, ["request_type"]) || "type unavailable",
+        field(recommendation, ["status"]) || "status unavailable"
+      ].join(" · ")));
+      if (recommendation.reason) card.appendChild(make("p", "", recommendation.reason));
+      card.appendChild(make("small", "muted", dateValue(recommendation.created_at)));
+      host.appendChild(card);
+    });
+  }
+
   async function loadCustomer(id) {
+    currentCustomerId = String(id);
     detailSection.hidden = false;
     detailSection.scrollIntoView({ behavior: "smooth", block: "start" });
     document.getElementById("detail-name").textContent = "Loading customer…";
@@ -295,6 +389,10 @@
     document.getElementById("detail-id").textContent = "";
     document.getElementById("detail-fields").replaceChildren();
     document.getElementById("detail-orders").replaceChildren();
+    document.getElementById("detail-recommendations").replaceChildren();
+    document.getElementById("pending-reviews").replaceChildren();
+    setStatus(document.getElementById("review-moderation-status"), "");
+    setStatus(document.getElementById("recommendation-status"), "");
     setStatus(detailStatus, "Loading customer details…");
     try {
       const body = await api("/admin/customers/" + encodeURIComponent(String(id)));
@@ -339,6 +437,7 @@
         tableWrap.appendChild(table);
         host.appendChild(tableWrap);
       }
+      renderRecommendations(document.getElementById("detail-recommendations"), data && data.recommendations);
       setStatus(detailStatus, "");
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
@@ -372,6 +471,10 @@
     document.getElementById("detail-id").textContent = "";
     document.getElementById("detail-fields").replaceChildren();
     document.getElementById("detail-orders").replaceChildren();
+    document.getElementById("detail-recommendations").replaceChildren();
+    document.getElementById("pending-reviews").replaceChildren();
+    setStatus(document.getElementById("review-moderation-status"), "");
+    currentCustomerId = "";
   }
 
   signinForm.addEventListener("submit", async function (event) {
@@ -392,6 +495,7 @@
       signinInput.value = "";
       document.getElementById("signout").hidden = false;
       await loadCustomers();
+      await loadPendingReviews();
     } catch (error) {
       sessionStorage.removeItem("tenaciousAdminShortcut");
       adminToken = "";
@@ -425,6 +529,37 @@
       loadCustomers();
     }
   });
+  document.getElementById("recommendation-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (!currentCustomerId) return;
+    const productInput = document.getElementById("recommendation-product-key");
+    const reasonInput = document.getElementById("recommendation-reason");
+    const button = this.querySelector("button[type=submit]");
+    button.disabled = true;
+    setStatus(document.getElementById("recommendation-status"), "Adding recommendation…");
+    try {
+      await api("/admin/customers/" + encodeURIComponent(currentCustomerId) + "/recommendations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_key: productInput.value.trim(), reason: reasonInput.value.trim() })
+      });
+      productInput.value = "";
+      reasonInput.value = "";
+      await loadCustomer(currentCustomerId);
+      setStatus(document.getElementById("recommendation-status"), "Recommendation added.");
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        denyAccess();
+        return;
+      }
+      setStatus(document.getElementById("recommendation-status"), error.message || "Could not add the recommendation.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById("refresh-reviews").addEventListener("click", loadPendingReviews);
+
   document.getElementById("close-detail").addEventListener("click", function () {
     detailSection.hidden = true;
   });
@@ -450,6 +585,8 @@
     document.getElementById("insights-grid").replaceChildren();
     document.getElementById("detail-fields").replaceChildren();
     document.getElementById("detail-orders").replaceChildren();
+    document.getElementById("detail-recommendations").replaceChildren();
+    currentCustomerId = "";
   });
 
   const sidebar = document.getElementById("sidebar");

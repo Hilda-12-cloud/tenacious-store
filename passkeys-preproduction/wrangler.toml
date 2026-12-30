@@ -1,0 +1,19 @@
+name = "tenacious-passkeys-preproduction"
+main = "src/index.ts"
+workers_dev = false
+preview_urls = false
+compatibility_date = "2026-12-20"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tenacious-passkeys-preproduction"
+database_id = "066252d3-a79e-4215-b0d8-5bcf21affd94"
+
+[vars]
+RP_ID = "maisontenacious.com"
+RP_NAME = "Maison Tenacious"
+ALLOWED_ORIGINS = "https://passkeys-preview.maisontenacious.com"
+
+[observability]
+enabled = true

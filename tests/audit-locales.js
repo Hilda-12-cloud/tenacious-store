@@ -6,7 +6,7 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const localeDirectory = path.join(root, "locales");
 const reportPath = path.join(root, "TRANSLATION_AUDIT.md");
-const localeCodes = ["en", "fr", "es", "tw", "nl", "pt", "ar", "de"];
+const localeCodes = ["en", "fr", "es", "tw", "pt", "ar", "de"];
 const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const entityPattern = /&(?:quot|amp|lt|gt|#\d+|#x[0-9a-f]+);/gi;
 const officialBrandPhrases = [
@@ -283,10 +283,6 @@ function formatReport(results, generatedAt) {
     `| ${headers.map(() => "---").join(" | ")} |`,
     ...rows.map(row => `| ${row.join(" | ")} |`)
   ].join("\n");
-  const dutch = results.find(result => result.code === "nl");
-  const dutchStatus = dutch.exists
-    ? `Dutch source catalog is present: ${dutch.translated} values differ from English; ${dutch.missing} source keys are missing; ${dutch.unreviewed} translated values have no recorded human review.`
-    : `Dutch catalog is missing. All ${dutch.sourceStrings} source strings remain untranslated; the selector marks Dutch unavailable and no placeholder catalog is published.`;
   const totalCorrectionCandidates = results.reduce((count, result) =>
     count + result.missing + result.extra + result.duplicates + result.empty +
     result.placeholderMismatches + result.markupMismatches +
@@ -302,8 +298,8 @@ Generated locally: ${generatedAt}
 ## Summary
 
 - Canonical source: \`locales/en.json\` (${results[0].sourceStrings} strings).
-- Supported selector order: en, fr, es, tw, nl, pt, ar, de.
-- ${dutchStatus}
+- Supported selector order: en, fr, es, tw, pt, ar, de.
+- Dutch is intentionally omitted from the selector until a complete, matching, human-reviewed locale catalog is available; it is not a published language or a release blocker.
 - Structural correction candidates across catalogs: ${totalCorrectionCandidates}.
 - Numeric-token differences are reported for manual inspection because valid locale number formatting can alter separators.
 - HTML-entity differences can be valid in prose but must be checked, particularly when source strings contain markup.
@@ -323,8 +319,8 @@ Expected private manifest format:
 
 \`\`\`json
 {
-  "nl": {
-    "reviewer": "Owner-approved Dutch reviewer",
+  "locale-code": {
+    "reviewer": "Owner-approved fluent reviewer",
     "reviewedAt": "YYYY-MM-DD",
     "reviewedKeys": ["English source key"]
   }
@@ -339,7 +335,7 @@ Keep the manifest and translations in the owner-controlled repository. Review ea
 - Structural checks do not replace a line-by-line human audit of French, Spanish, Portuguese, Arabic, or German.
 - Exact customer-facing values that remain equal to English are candidates for review, but may be proper names, technical labels, or intentionally shared copy.
 - Numeric-token differences require review, not automatic rewriting; prices, specifications, and currency must remain source-accurate.
-- Dutch remains unavailable until the owner provides a complete, privately prepared and human-reviewed catalog.
+- Dutch is not offered in the selector; it may be added only after a complete locale catalog matches the English keys and receives human review.
 
 ## Examples requiring inspection
 
@@ -353,7 +349,7 @@ ${results.filter(result => result.exists).map(result => {
 
 ## Local workflow
 
-Run \`npm run audit:locales\` to regenerate this report. The command reads only local JSON files, makes no network requests, and does not change catalog values. Prepare Dutch only from an owner-approved source, then add reviewed keys to the private review manifest. Run the audit and full test suite before requesting production release approval.
+Run \`npm run audit:locales\` to regenerate this report. The command reads only local JSON files, makes no network requests, and does not change catalog values. Add another language to the selector only after its complete locale catalog exists, matches the English source keys, and has been reviewed. Run the audit and full test suite before requesting production release approval.
 `;
 }
 

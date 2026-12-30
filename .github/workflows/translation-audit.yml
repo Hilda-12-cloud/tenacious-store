@@ -1,0 +1,31 @@
+name: Maison locale static-copy audit
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "locales/**"
+      - "*.html"
+      - "stories/**/*.html"
+      - "tests/translation-coverage.py"
+      - "tests/translation-data.spec.js"
+      - ".github/workflows/translation-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  twi-static-copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit customer-facing Twi copy
+        run: python tests/translation-coverage.py

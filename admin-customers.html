@@ -75,6 +75,8 @@
     .detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
     .detail-top p{margin:5px 0 0;color:var(--muted);overflow-wrap:anywhere}
     .detail-id{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+    .moderation-card{padding:16px;border:1px solid var(--line);border-radius:8px}.moderation-card p{margin:8px 0;line-height:1.6}.moderation-actions{display:flex;gap:8px;flex-wrap:wrap}.moderation-note{width:100%;margin:10px 0;padding:10px;background:var(--charcoal);color:var(--white);border:1px solid var(--line);border-radius:6px}
+    .recommendation-list{display:grid;gap:12px;margin:12px 0 22px}.recommendation-card{padding:14px;border:1px solid var(--line);border-radius:8px}.recommendation-card p{margin:8px 0;color:var(--muted);line-height:1.6}.recommendation-form{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:end;margin:16px 0}.recommendation-form label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.recommendation-form input{min-width:0;width:100%;padding:10px;background:var(--charcoal);color:var(--white);border:1px solid var(--line);border-radius:6px}@media(max-width:700px){.recommendation-form{grid-template-columns:1fr}}
     .detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px}
     .detail-item span{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
     .detail-item strong{display:block;margin-top:4px;font-size:12px;font-weight:500;overflow-wrap:anywhere}
@@ -151,6 +153,14 @@
           </div>
         </section>
 
+        <section class="section" id="review-moderation">
+          <div class="section-head"><h2>Pending product reviews</h2><button class="small-button" id="refresh-reviews" type="button">Refresh</button></div>
+          <div class="section-body">
+            <p class="status" id="review-moderation-status" role="status" aria-live="polite"></p>
+            <div id="pending-reviews" class="recommendation-list"></div>
+          </div>
+        </section>
+
         <section class="section detail" id="customer-detail" hidden>
           <div class="section-head"><div class="detail-top"><div><p class="eyebrow">Selected customer</p><h2 id="detail-name"></h2><p id="detail-email"></p></div><span class="detail-id" id="detail-id"></span></div><button class="small-button" id="close-detail" type="button">Close</button></div>
           <div class="section-body">
@@ -158,6 +168,14 @@
             <div class="detail-grid" id="detail-fields"></div>
             <h3 class="detail-subhead">Order history</h3>
             <div id="detail-orders"></div>
+            <h3 class="detail-subhead">Customer recommendations</h3>
+            <div id="detail-recommendations" class="recommendation-list"></div>
+            <form id="recommendation-form" class="recommendation-form">
+              <label>Product key<input id="recommendation-product-key" inputmode="numeric" pattern="[0-9]+" required maxlength="32" placeholder="e.g. 16"></label>
+              <label>Reason for recommendation<input id="recommendation-reason" maxlength="500" placeholder="Add a short internal rationale"></label>
+              <button class="small-button" type="submit">Add recommendation</button>
+            </form>
+            <p class="status" id="recommendation-status" role="status" aria-live="polite"></p>
           </div>
         </section>
       </main>

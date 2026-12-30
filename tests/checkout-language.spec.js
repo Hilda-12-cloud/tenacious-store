@@ -107,14 +107,13 @@ test("checkout preserves each available language through quote and payment retur
 
   await page.goto("/checkout.html", { waitUntil: "domcontentloaded" });
   const languageSelector = page.locator("#tenacious-language");
-  const languages = ["en", "fr", "es", "tw", "pt", "ar", "de"];
+  const languages = ["en", "fr", "es", "pt", "ar", "de"];
   const translatedLanguageLabels = {
     en: "Language",
     fr: "Langue",
     es: "Idioma",
     de: "Sprache",
     pt: "Idioma",
-    tw: "Kasa",
     ar: "اللغة"
   };
 
@@ -164,9 +163,9 @@ test("checkout preserves each available language through quote and payment retur
     await expect(page.locator("html")).toHaveAttribute("dir", code === "ar" ? "rtl" : "ltr");
   }
 
-  expect(quoteRequests).toHaveLength(7);
+  expect(quoteRequests).toHaveLength(languages.length);
   expect(quoteRequests.every(request => request.items.length === 1)).toBe(true);
-  expect(initializeRequests).toHaveLength(7);
+  expect(initializeRequests).toHaveLength(languages.length);
   for (const [index, request] of initializeRequests.entries()) {
     expect(request).toMatchObject({
       quote_id: `saved_quote_${String(index + 1).padStart(8, "0")}`,
@@ -175,7 +174,7 @@ test("checkout preserves each available language through quote and payment retur
     expect(request).not.toHaveProperty("language");
     expect(request).not.toHaveProperty("amount");
   }
-  expect(providerRequests).toHaveLength(7);
+  expect(providerRequests).toHaveLength(languages.length);
   expect(providerRequests.every(url => !url.searchParams.has("language"))).toBe(true);
 });
 

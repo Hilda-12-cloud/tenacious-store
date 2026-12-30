@@ -16,5 +16,5 @@ RP_ID = "maisontenacious.com"
 ALLOWED_ORIGINS = "https://maisontenacious.com,https://www.maisontenacious.com"
 
 [[routes]]
-pattern = "api.maisontenacious.com/*"
-zone_name = "maisontenacious.com"
+pattern = "api.maisontenacious.com"
+custom_domain = true

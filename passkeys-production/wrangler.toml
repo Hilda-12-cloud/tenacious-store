@@ -9,6 +9,7 @@ compatibility_flags = ["nodejs_compat"]
 binding = "DB"
 database_name = "tenacious-commerce-db"
 database_id = "be1d9fea-8ecc-48dc-9e00-f7900efbacff"
+migrations_dir = "../migrations/production-passkeys"
 
 [vars]
 RP_ID = "maisontenacious.com"

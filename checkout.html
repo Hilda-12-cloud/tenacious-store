@@ -276,7 +276,6 @@ function buildPayload() {
   return {
     name: document.getElementById("name").value.trim(),
     email: document.getElementById("email").value.trim(),
-    marketing_opt_in: document.getElementById("marketing-opt-in").checked,
     phone: document.getElementById("phone").value.trim(),
     shipping: {
       address1: document.getElementById("address").value.trim(),
@@ -562,7 +561,7 @@ async function initializePayment(payload) {
     const response = await fetch(PAYMENT_API + "/initialize", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, quote_id: quotedQuoteId, shipping_confirmed: true })
+      body: JSON.stringify({ ...payload, marketing_opt_in: document.getElementById("marketing-opt-in").checked, quote_id: quotedQuoteId, shipping_confirmed: true })
     });
     const result = await readWorkerResponse(response);
     if (!result.data || !result.data.authorization_url) {
@@ -657,8 +656,8 @@ function updateOtherCountryField() {
 
 countrySelect.addEventListener("change", updateOtherCountryField);
 const form = document.getElementById("checkout-form");
-form.addEventListener("input", () => { selectedShippingMethod = "STANDARD"; invalidateQuote(); });
-form.addEventListener("change", () => { selectedShippingMethod = "STANDARD"; invalidateQuote(); });
+form.addEventListener("input", event => { if (event.target && event.target.id === "marketing-opt-in") return; selectedShippingMethod = "STANDARD"; invalidateQuote(); });
+form.addEventListener("change", event => { if (event.target && event.target.id === "marketing-opt-in") return; selectedShippingMethod = "STANDARD"; invalidateQuote(); });
 window.addEventListener("storage", event => {
   if (event.key === "tenaciousCurrency") {
     if (event.oldValue !== event.newValue) {

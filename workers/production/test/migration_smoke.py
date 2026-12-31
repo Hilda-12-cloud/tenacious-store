@@ -7,6 +7,7 @@ recommendations_migration = (root / "migrations" / "0002_customer_recommendation
 maison_migration = (root / "migrations" / "0003_maison_taxonomy_pairings.sql").read_text(encoding="utf-8")
 discovery_migration = (root / "migrations" / "0004_maison_discovery_passport.sql").read_text(encoding="utf-8")
 shipping_migration = (root / "migrations" / "0005_orders_shipping_method.sql").read_text(encoding="utf-8")
+marketing_consent_migration = (root / "migrations" / "0006_customer_marketing_consent.sql").read_text(encoding="utf-8")
 
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys=ON")
@@ -51,7 +52,16 @@ db.executescript(recommendations_migration)
 db.executescript(maison_migration)
 db.executescript(discovery_migration)
 db.executescript(shipping_migration)
+db.executescript(marketing_consent_migration)
 assert db.execute("SELECT shipping_method FROM orders WHERE id='order-1'").fetchone()[0] == "STANDARD"
+db.execute("""
+INSERT INTO customer_marketing_consent_events
+(id,customer_id,email,consent_status,source,consent_text,consent_version,created_at)
+VALUES ('consent-1','customer-1','customer@example.com','subscribed','checkout',
+'I would like to receive Maison Tenacious news and exclusive updates by email. Optional. You can unsubscribe at any time.',
+'2026-12-31-v1','now')
+""")
+assert db.execute("SELECT consent_status,source FROM customer_marketing_consent_events WHERE id='consent-1'").fetchone() == ("subscribed", "checkout")
 assert db.execute("SELECT COUNT(*) FROM schema_migrations WHERE version='2026-12-27-001'").fetchone()[0] == 1
 assert db.execute("SELECT COUNT(*) FROM maison_product_taxonomy").fetchone()[0] == 22
 assert db.execute("SELECT COUNT(*) FROM maison_pairings WHERE active=1").fetchone()[0] == 3
@@ -114,4 +124,4 @@ except sqlite3.IntegrityError:
 db.execute("DELETE FROM order_items WHERE id='item-1'")
 assert db.execute("SELECT COUNT(*) FROM product_reviews").fetchone()[0] == 0
 assert db.execute("SELECT COUNT(*) FROM maison_discovery_events").fetchone()[0] == 1
-print("Commerce migrations passed: verified reviews, admin recommendation records, Maison taxonomy (22 products), three curated pairings, private discovery passport storage, additive Standard-default shipping-method migration, and foreign-key cleanup.")
+print("Commerce migrations passed: verified reviews, admin recommendation records, Maison taxonomy (22 products), three curated pairings, private discovery passport storage, additive Standard-default shipping-method migration, auditable marketing consent, and foreign-key cleanup.")

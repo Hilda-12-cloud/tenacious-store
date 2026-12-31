@@ -1284,6 +1284,9 @@ async function initializeTransaction(request, env) {
   const postcode = String(shipping.postcode || '').trim();
   const country = String(shipping.country || '').trim().toUpperCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Please provide a valid email address.' }, 400);
+  if (Object.prototype.hasOwnProperty.call(body, 'marketing_opt_in') && typeof body.marketing_opt_in !== 'boolean') {
+    return json({ error: 'Marketing preference must be true or false.' }, 400);
+  }
   if (country === 'OTHER') return json({ error: 'Shipping to this destination has not yet been confirmed. Please contact support@maisontenacious.com for a shipping quote. No payment has been taken.' }, 409);
   const supportedCountries = new Set(['GH','US','GB','CA','NG','AU','DE','FR','NL','IT','ES','IE','ZA','AE','SE','CH','BE','PT','DK','NO','NZ','JP']);
   if (name.length < 2 || phone.length < 6 || address1.length < 4 || city.length < 2 || !supportedCountries.has(country)) {
@@ -1356,6 +1359,13 @@ async function initializeTransaction(request, env) {
   const orderId = newId();
   try {
     const customerId = await upsertCustomer(env, { email: email, name: name, phone: phone });
+    if (body.marketing_opt_in === true) {
+      const consentAt = nowIso();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE customers SET subscribed_updates = 1, updated_at = ? WHERE id = ?").bind(consentAt, customerId),
+        env.DB.prepare("INSERT INTO customer_marketing_consent_events (id, customer_id, email, consent_status, source, consent_text, consent_version, created_at) VALUES (?, ?, ?, 'subscribed', 'checkout', ?, '2026-12-31-v1', ?)").bind(newId(), customerId, email, "I would like to receive Maison Tenacious news and exclusive updates by email. Optional. You can unsubscribe at any time.", consentAt)
+      ]);
+    }
     await env.DB.prepare(
       "INSERT INTO orders (id, order_ref, customer_id, status, currency, subtotal_minor, discount_minor, shipping_minor, shipping_method, total_minor, discount_code_id, paystack_reference, ship_name, ship_address1, ship_city, ship_state, ship_postcode, ship_country, created_at, updated_at) VALUES (?, ?, ?, 'pending', 'GHS', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(orderId, orderRef, customerId, quote.subtotal_minor, quote.discount_minor, quote.shipping_minor, quote.shipping_method || "STANDARD", quote.total_minor, quote.discount_code_id || null, txReference,

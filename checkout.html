@@ -82,6 +82,12 @@
           <label for="email">Email Address</label>
           <input id="email" name="email" type="email" autocomplete="email" required>
         </div>
+        <div class="form-group" style="margin-top:-4px;padding:12px 14px;border:1px solid #393939;background:#101010">
+          <label for="marketing-opt-in" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.6">
+            <input id="marketing-opt-in" name="marketing_opt_in" type="checkbox" value="yes" style="width:auto;margin-top:4px;accent-color:#c5a059;flex:0 0 auto">
+            <span>I would like to receive Maison Tenacious news and exclusive updates by email. <span style="display:block;color:#999;font-size:12px;margin-top:3px">Optional. You can unsubscribe at any time.</span></span>
+          </label>
+        </div>
         <div class="form-group">
           <label for="phone">Phone Number (include country code)</label>
           <input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="6" placeholder="+233...">
@@ -270,6 +276,7 @@ function buildPayload() {
   return {
     name: document.getElementById("name").value.trim(),
     email: document.getElementById("email").value.trim(),
+    marketing_opt_in: document.getElementById("marketing-opt-in").checked,
     phone: document.getElementById("phone").value.trim(),
     shipping: {
       address1: document.getElementById("address").value.trim(),

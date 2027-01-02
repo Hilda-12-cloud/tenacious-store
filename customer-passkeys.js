@@ -177,8 +177,13 @@
     }
   });
 
-  // Keep passkey actions visible on the live account page. Browser support is
-  // checked when the customer selects an action, rather than hiding the option.
-  signInButton.hidden = false;
-  registerButton.hidden = false;
+  // Keep both actions hidden until the browser and first-party service are ready.
+  // Email-link sign-in remains available whenever passkeys are unavailable.
+  signInButton.hidden = true;
+  registerButton.hidden = true;
+  serviceAvailable().then(available => {
+    if (!available) return;
+    signInButton.hidden = false;
+    registerButton.hidden = false;
+  });
 })();

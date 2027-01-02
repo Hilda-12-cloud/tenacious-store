@@ -5383,8 +5383,26 @@ transform: translate3d(-100%, 0, 0);
     }
 
     .navbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
       height: 92px;
-      gap: clamp(18px, 2.2vw, 34px);
+      gap: clamp(12px, 1.4vw, 22px);
+    }
+
+    .nav-left,
+    .nav-right {
+      min-width: 0;
+      flex: initial;
+    }
+
+    .logo {
+      position: static;
+      left: auto;
+      transform: none;
+      justify-self: center;
+      font-size: clamp(19px, 1.75vw, 25px);
+      letter-spacing: clamp(2px, .32vw, 4.5px);
     }
 
     .nav-left,
